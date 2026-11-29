@@ -500,6 +500,8 @@ from werkzeug.security import generate_password_hash, check_password_hash
 # (git-ignored), so tokens survive restarts without being hard-coded in the repo.
 TOKEN_MAX_AGE = 60 * 60 * 24 * 30  # 30 days
 USERNAME_RE = re.compile(r"^[A-Za-z0-9_@.\-]{3,32}$")
+PASSWORD_RE = re.compile(r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,128}$")
+PASSWORD_HINT = "Password must be at least 8 characters with an uppercase letter, a lowercase letter, a number and a special character."
 
 
 def _load_signing_key():
@@ -573,8 +575,8 @@ def register():
         return jsonify({"success": False, "error": "Username and password required"}), 400
     if not USERNAME_RE.match(username):
         return jsonify({"success": False, "error": "Username must be 3-32 characters: letters, numbers, _, @, . or -."}), 400
-    if len(password) < 6:
-        return jsonify({"success": False, "error": "Password must be at least 6 characters."}), 400
+    if not PASSWORD_RE.match(password):
+        return jsonify({"success": False, "error": PASSWORD_HINT}), 400
 
     hashed_pw = generate_password_hash(password)
 
