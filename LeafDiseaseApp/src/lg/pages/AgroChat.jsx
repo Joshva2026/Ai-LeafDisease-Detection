@@ -1,0 +1,79 @@
+import { useState, useRef, useEffect } from "react";
+import { Send } from "lucide-react";
+import api from "../../api/api";
+import { useApp } from "../useApp";
+import { t } from "../i18n";
+import { localAnswer } from "../knowledge";
+
+const SUGGESTIONS = [
+  "Tomato early blight",
+  "Apple scab symptoms",
+  "Corn gray leaf spot treatment",
+  "Potato late blight prevention",
+];
+
+export default function AgroChat() {
+  const { lang, user } = useApp();
+  const [messages, setMessages] = useState([{ from: "bot", text: t(lang, "chat_intro") }]);
+  const [input, setInput] = useState("");
+  const [busy, setBusy] = useState(false);
+  const endRef = useRef(null);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages]);
+
+  const send = async (text) => {
+    const question = (text ?? input).trim();
+    if (!question || busy) return;
+    setInput("");
+    setMessages((m) => [...m, { from: "user", text: question }]);
+    setBusy(true);
+
+    let reply = null;
+    // Signed-in users use the server's guide (same knowledge base, plus any optional AI key you configure).
+    if (user) {
+      try {
+        const { data } = await api.post("/api/chat", { question, lang });
+        if (data.success && data.reply) reply = data.reply;
+      } catch {
+        reply = null;
+      }
+    }
+    if (!reply) reply = localAnswer(question);
+
+    setMessages((m) => [...m, { from: "bot", text: reply }]);
+    setBusy(false);
+  };
+
+  return (
+    <div>
+      <h1 className="lg-h1">{t(lang, "chat_title")}</h1>
+      <p className="lg-sub">{t(lang, "chat_intro")}</p>
+
+      <section className="lg-card lg-card-pad">
+        <div className="lg-chat" style={{ minHeight: 320 }}>
+          {messages.map((m, i) => (
+            <div key={i} className={`lg-msg ${m.from === "user" ? "lg-msg-user" : "lg-msg-bot"}`}>{m.text}</div>
+          ))}
+          {busy && <div className="lg-msg lg-msg-bot lg-muted">…</div>}
+          <div ref={endRef} />
+        </div>
+
+        <div className="lg-pill-row" style={{ marginTop: 14 }}>
+          {SUGGESTIONS.map((s) => (
+            <button key={s} className="lg-chip-btn" onClick={() => send(s)} type="button">{s}</button>
+          ))}
+        </div>
+
+        <form className="lg-composer" onSubmit={(e) => { e.preventDefault(); send(); }} style={{ marginTop: 12 }}>
+          <input className="lg-input" value={input} onChange={(e) => setInput(e.target.value)}
+            placeholder={t(lang, "chat_placeholder")} aria-label={t(lang, "chat_placeholder")} />
+          <button className="lg-btn" type="submit" disabled={busy || !input.trim()}>
+            <Send size={16} /> {t(lang, "chat_send")}
+          </button>
+        </form>
+      </section>
+    </div>
+  );
+}

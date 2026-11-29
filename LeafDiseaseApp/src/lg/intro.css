@@ -1,0 +1,51 @@
+.lg-intro {
+  position: fixed; inset: 0; z-index: 200; overflow: hidden;
+  display: grid; place-items: center;
+  background:
+    radial-gradient(900px 600px at 50% 35%, #15803d 0%, #0b3d1f 55%, #051a0e 100%);
+  color: #ecfdf3; cursor: pointer;
+}
+.lg-intro-glow {
+  position: absolute; width: 60vmin; height: 60vmin; border-radius: 50%;
+  background: radial-gradient(circle, rgba(74,222,128,0.35), transparent 70%);
+  filter: blur(20px); animation: lg-breathe 4s ease-in-out infinite;
+}
+@keyframes lg-breathe { 0%,100% { transform: scale(0.9); opacity: .6 } 50% { transform: scale(1.1); opacity: 1 } }
+
+.lg-intro-particle {
+  position: absolute; bottom: -20px; border-radius: 50%;
+  background: rgba(134, 239, 172, 0.55); animation: lg-rise linear infinite; opacity: 0;
+}
+@keyframes lg-rise {
+  0% { transform: translateY(0) translateX(0); opacity: 0; }
+  15% { opacity: .9; }
+  100% { transform: translateY(-110vh) translateX(40px); opacity: 0; }
+}
+
+.lg-intro-stage { position: relative; display: grid; justify-items: center; gap: 14px; padding: 24px; text-align: center; }
+.lg-intro-mark { position: relative; width: 150px; height: 150px; overflow: hidden; border-radius: 36px;
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(134,239,172,0.25); display: grid; place-items: center;
+  box-shadow: 0 0 60px rgba(74,222,128,0.25); }
+.lg-intro-svg { width: 104px; height: 104px; }
+.lg-intro-beam {
+  position: absolute; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, transparent, #bbf7d0, transparent);
+  box-shadow: 0 0 18px #4ade80;
+}
+.lg-intro-ring { position: absolute; inset: 0; border-radius: 36px; border: 2px solid #4ade80; }
+
+.lg-intro-name {
+  margin: 8px 0 0; font-size: clamp(34px, 7vw, 56px); font-weight: 800; letter-spacing: -0.01em;
+  background: linear-gradient(90deg, #ffffff, #bbf7d0 60%, #4ade80);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.lg-intro-tagline { margin: 0; font-size: 16px; color: #bbf7d0; display: flex; gap: 8px; align-items: center; justify-content: center; font-family: "LG Tamil", system-ui, sans-serif; }
+.lg-intro-icons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+.lg-intro-icons span {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(134,239,172,0.25); font-size: 13px; font-weight: 600; color: #dcfce7;
+}
+.lg-intro-skip { position: absolute; bottom: 28px; font-size: 12px; color: rgba(220,252,231,0.6); letter-spacing: 0.08em; }
+@media (prefers-reduced-motion: reduce) {
+  .lg-intro-particle, .lg-intro-glow { animation: none; }
+}

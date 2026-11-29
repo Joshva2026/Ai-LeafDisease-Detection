@@ -1,0 +1,86 @@
+import { NavLink, useNavigate } from "react-router-dom";
+import { Leaf, ScanLine, MessageCircle, BookOpen, CloudSun, ClipboardList, LogIn, LogOut, Phone } from "lucide-react";
+import { useApp } from "./useApp";
+import { t } from "./i18n";
+import "./leafguard.css";
+
+const NAV = [
+  { to: "/", key: "nav_scanner", Icon: ScanLine, end: true },
+  { to: "/chat", key: "nav_chat", Icon: MessageCircle },
+  { to: "/guide", key: "nav_encyclopedia", Icon: BookOpen },
+  { to: "/advisory", key: "nav_advisory", Icon: CloudSun },
+  { to: "/records", key: "nav_records", Icon: ClipboardList },
+];
+
+export default function AppShell({ children }) {
+  const { lang, setLang, user, signOut } = useApp();
+  const navigate = useNavigate();
+
+  const handleSignOut = () => {
+    signOut();
+    navigate("/");
+  };
+
+  return (
+    <div>
+      <header className="lg-header">
+        <div className="lg-header-inner">
+          <NavLink to="/" className="lg-brand" aria-label="LeafGuard AI home">
+            <span className="lg-brand-mark"><Leaf size={20} /></span>
+            <span>
+              <div className="lg-brand-name">{t(lang, "brand")}</div>
+              <div className="lg-brand-tag">{t(lang, "tagline")}</div>
+            </span>
+          </NavLink>
+
+          <nav className="lg-nav" aria-label="Main">
+            {NAV.map(({ to, key, end }) => (
+              <NavLink key={to} to={to} end={end}>{t(lang, key)}</NavLink>
+            ))}
+          </nav>
+
+          <div className="lg-header-actions">
+            <div className="lg-tabs" role="group" aria-label="Language">
+              <button className={lang === "en" ? "active" : ""} onClick={() => setLang("en")}>English</button>
+              <button className={lang === "ta" ? "active" : ""} onClick={() => setLang("ta")}>தமிழ்</button>
+            </div>
+            {user ? (
+              <button className="lg-chip-btn" onClick={handleSignOut} title={t(lang, "sign_out")}>
+                <LogOut size={15} /> <span className="lg-hide-mobile">{user.username}</span>
+              </button>
+            ) : (
+              <NavLink className="lg-chip-btn" to="/login"><LogIn size={15} /> {t(lang, "sign_in")}</NavLink>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <main className="lg-main">{children}</main>
+
+      <footer className="lg-footer">
+        <div className="lg-footer-inner">
+          <div>
+            <strong>{t(lang, "brand")}</strong>
+            <div>{t(lang, "footer_disclaimer")}</div>
+          </div>
+          <div className="lg-row">
+            <Phone size={15} /> <span><strong>{t(lang, "footer_helpline")}:</strong> 1800-180-1551</span>
+          </div>
+          <div>
+            {!user && <div>{t(lang, "guest_note")}</div>}
+            <div>© {new Date().getFullYear()} LeafGuard AI</div>
+          </div>
+        </div>
+      </footer>
+
+      <nav className="lg-bottom-nav" aria-label="Mobile">
+        {NAV.map(({ to, key, Icon, end }) => (
+          <NavLink key={to} to={to} end={end}>
+            <Icon size={20} />
+            <span>{t(lang, key).split(" ")[0]}</span>
+          </NavLink>
+        ))}
+      </nav>
+    </div>
+  );
+}

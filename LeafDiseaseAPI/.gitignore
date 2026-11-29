@@ -40,3 +40,6 @@ model/leaf_disease_model.tflite
 .idea/
 .DS_Store
 Thumbs.db
+# Local signing key and runtime data (never commit)
+instance/
+*.db
