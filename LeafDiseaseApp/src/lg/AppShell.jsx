@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from "react-router-dom";
-import { Leaf, ScanLine, MessageCircle, BookOpen, CloudSun, ClipboardList, LogIn, LogOut, Phone } from "lucide-react";
+import { Leaf, ScanLine, MessageCircle, BookOpen, CloudSun, ClipboardList, LogIn, LogOut, Phone, UserRound } from "lucide-react";
 import { useApp } from "./useApp";
 import { t } from "./i18n";
 import "./leafguard.css";
@@ -23,6 +23,7 @@ export default function AppShell({ children }) {
 
   return (
     <div>
+      <div className="lg-bg" aria-hidden="true" />
       <header className="lg-header">
         <div className="lg-header-inner">
           <NavLink to="/" className="lg-brand" aria-label="LeafGuard AI home">
@@ -45,9 +46,14 @@ export default function AppShell({ children }) {
               <button className={lang === "ta" ? "active" : ""} onClick={() => setLang("ta")}>தமிழ்</button>
             </div>
             {user ? (
-              <button className="lg-chip-btn" onClick={handleSignOut} title={t(lang, "sign_out")}>
-                <LogOut size={15} /> <span className="lg-hide-mobile">{user.username}</span>
-              </button>
+              <>
+                <NavLink className="lg-chip-btn" to="/profile" title="Profile">
+                  <UserRound size={15} /> <span className="lg-hide-mobile">{user.username}</span>
+                </NavLink>
+                <button className="lg-chip-btn" onClick={handleSignOut} title={t(lang, "sign_out")}>
+                  <LogOut size={15} />
+                </button>
+              </>
             ) : (
               <NavLink className="lg-chip-btn" to="/login"><LogIn size={15} /> {t(lang, "sign_in")}</NavLink>
             )}
@@ -68,6 +74,7 @@ export default function AppShell({ children }) {
           </div>
           <div>
             {!user && <div>{t(lang, "guest_note")}</div>}
+            <div className="lg-credit">Background photos: Bence Balla-Schottner, Dreamy Robin, Nandhu Kumar on Unsplash</div>
             <div>© {new Date().getFullYear()} LeafGuard AI</div>
           </div>
         </div>

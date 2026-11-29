@@ -10,6 +10,7 @@ import DiseaseGuide from "./lg/pages/DiseaseGuide";
 import Advisory from "./lg/pages/Advisory";
 import Records from "./lg/pages/Records";
 import Login from "./lg/pages/Login";
+import Profile from "./lg/pages/Profile";
 import ErrorBoundary from "./components/ErrorBoundary/ErrorBoundary";
 
 // Shown on every app open: the cinematic intro, then the sign-in page (or home if already signed in).
@@ -50,6 +51,7 @@ export default function App() {
                 <Route path="/advisory" element={<Advisory />} />
                 <Route path="/records" element={<Records />} />
                 <Route path="/login" element={<Login />} />
+                <Route path="/profile" element={<Profile />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </AppShell>
