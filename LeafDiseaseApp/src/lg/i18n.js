@@ -3,6 +3,7 @@ const STRINGS = {
   en: {
     brand: "LeafGuard AI",
     tagline: "Leaf disease detection for farmers",
+    nav_home: "Home",
     nav_scanner: "Leaf Scanner",
     nav_chat: "AgroBot Chat",
     nav_encyclopedia: "Disease Guide",
@@ -77,6 +78,7 @@ const STRINGS = {
   ta: {
     brand: "LeafGuard AI",
     tagline: "விவசாயிகளுக்கான இலை நோய் கண்டறிதல்",
+    nav_home: "முகப்பு",
     nav_scanner: "இலை ஸ்கேனர்",
     nav_chat: "AgroBot உரையாடல்",
     nav_encyclopedia: "நோய் வழிகாட்டி",

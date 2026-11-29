@@ -191,7 +191,10 @@ export default function LeafScanner() {
                 const list = (v) => (Array.isArray(v) ? v : v ? [v] : []);
                 return (
                   <>
-                    <div className="lg-badge" style={{ marginTop: 14 }}>
+                    <div className="lg-advisory-title">
+                      {parsed.healthy ? `${result.plant}: healthy leaf` : `${result.plant}: ${parsed.condition}`}
+                    </div>
+                    <div className="lg-badge" style={{ marginTop: 10 }}>
                       {aiReport.provider === "nvidia_ai" ? "AI advisory (NVIDIA)" : aiReport.provider === "gemini_ai" ? "AI advisory (Gemini)" : "Advisory"}
                     </div>
                     {r.summary && <p style={{ marginTop: 10 }}>{r.summary}</p>}
