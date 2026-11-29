@@ -338,3 +338,26 @@ body { font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; color: var(-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ── Header: brand left, nav centred, actions right (one grid, no competing auto margins) ── */
+.lg-header-inner { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; }
+.lg-nav { margin: 0 auto; }
+.lg-header-actions { margin-left: 0; justify-self: end; }
+.lg-chip-btn, .lg-tabs { height: 40px; box-sizing: border-box; }
+.lg-chip-btn { padding: 0 14px; }
+@media (max-width: 860px) {
+  .lg-header-inner { grid-template-columns: 1fr auto; }
+}
+
+/* ── Login stage: the farmer walks in here ── */
+.lg-stage { position: relative; height: 170px; overflow: hidden; border-radius: 16px; background: linear-gradient(180deg, #e8f1e2 0%, #f7f9f3 100%); margin-bottom: 14px; }
+.lg-stage-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; background: #cfe0c3; }
+.lg-farmer { position: absolute; left: 50%; bottom: 14px; margin-left: -60px; }
+
+/* ── Home: the hero builds up in one sequence ── */
+.lg-home .lg-hero-title { animation: lg-fade-up 0.7s ease both; }
+.lg-home .lg-hero-lede { animation: lg-fade-up 0.7s ease 0.15s both; }
+.lg-home .lg-hero-ta { animation: lg-fade-up 0.7s ease 0.3s both; }
+.lg-home .lg-hero-actions { animation: lg-fade-up 0.7s ease 0.45s both; }
+.lg-home .lg-hero-photo { animation: lg-fade-up 0.9s ease 0.2s both; }
+.lg-home .lg-rows { animation: lg-fade-up 0.7s ease 0.6s both; }

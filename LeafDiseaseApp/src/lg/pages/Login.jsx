@@ -1,4 +1,5 @@
 import { useState } from "react";
+import FarmerWalker from "../FarmerWalker";
 import { useNavigate } from "react-router-dom";
 import { Camera, CloudSun, ShieldCheck, Leaf, ArrowRight, UserRound, KeyRound, MapPin } from "lucide-react";
 import { login, register } from "../../services/authService";
@@ -20,6 +21,7 @@ export default function Login() {
   const [form, setForm] = useState({ username: "", password: "", location: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [phase, setPhase] = useState("enter");
 
   const update = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -27,13 +29,15 @@ export default function Login() {
     e.preventDefault();
     setBusy(true);
     setError("");
+    setPhase("busy");
     try {
       if (mode === "login") await login(form.username.trim(), form.password);
       else await register({ username: form.username.trim(), password: form.password, location: form.location.trim() });
       signedIn(getSession());
-      navigate("/");
+      setPhase("leave"); // the farmer walks off; navigation happens when he has gone
     } catch (err) {
       setError(err.message);
+      setPhase("idle");
     } finally {
       setBusy(false);
     }
@@ -53,10 +57,14 @@ export default function Login() {
             </li>
           ))}
         </ul>
-        <div className="lg-auth-foot"><MapPin size={14} /> Tamil Nadu · Kisan Call 1800-180-1551</div>
       </aside>
 
       <div className="lg-auth-card">
+        <FarmerWalker
+          phase={phase}
+          onEntered={() => setPhase((p) => (p === "enter" ? "idle" : p))}
+          onLeft={() => navigate("/", { replace: true })}
+        />
         <div className="lg-auth-tabs" role="tablist">
           <button role="tab" aria-selected={mode === "login"} className={mode === "login" ? "active" : ""}
             onClick={() => { setMode("login"); setError(""); }}>{t(lang, "sign_in")}</button>

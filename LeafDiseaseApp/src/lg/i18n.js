@@ -72,7 +72,6 @@ const STRINGS = {
     no_account: "New here? Create an account",
     have_account: "Already registered? Sign in",
     continue_guest: "Continue as guest",
-    footer_helpline: "Kisan Call Centre (toll free)",
     footer_disclaimer: "LeafGuard AI supports, but does not replace, advice from agriculture experts.",
   },
   ta: {
@@ -147,7 +146,6 @@ const STRINGS = {
     no_account: "புதியவரா? கணக்கு உருவாக்கவும்",
     have_account: "ஏற்கனவே கணக்கு உள்ளதா? உள்நுழையவும்",
     continue_guest: "விருந்தினராகத் தொடரவும்",
-    footer_helpline: "கிசான் அழைப்பு மையம் (இலவசம்)",
     footer_disclaimer: "LeafGuard AI வேளாண் நிபுணர்களின் ஆலோசனைக்கு மாற்றாக அல்ல, துணையாக மட்டுமே.",
   },
 };

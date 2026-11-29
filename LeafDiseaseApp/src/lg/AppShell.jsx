@@ -1,5 +1,6 @@
-import { NavLink, useNavigate } from "react-router-dom";
-import { Home, Leaf, ScanLine, MessageCircle, BookOpen, CloudSun, ClipboardList, LogIn, LogOut, Phone, UserRound } from "lucide-react";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import { Home, Leaf, ScanLine, MessageCircle, BookOpen, CloudSun, ClipboardList, LogIn, LogOut, UserRound } from "lucide-react";
 import { useApp } from "./useApp";
 import { t } from "./i18n";
 import "@fontsource/literata/400.css";
@@ -20,6 +21,7 @@ const NAV = [
 export default function AppShell({ children }) {
   const { lang, setLang, user, signOut } = useApp();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleSignOut = () => {
     signOut();
@@ -66,16 +68,25 @@ export default function AppShell({ children }) {
         </div>
       </header>
 
-      <main className="lg-main">{children}</main>
+      <main className="lg-main">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {children}
+          </motion.div>
+        </AnimatePresence>
+      </main>
 
       <footer className="lg-footer">
         <div className="lg-footer-inner">
           <div>
             <strong>{t(lang, "brand")}</strong>
             <div>{t(lang, "footer_disclaimer")}</div>
-          </div>
-          <div className="lg-row">
-            <Phone size={15} /> <span><strong>{t(lang, "footer_helpline")}:</strong> 1800-180-1551</span>
           </div>
           <div>
             {!user && <div>{t(lang, "guest_note")}</div>}
