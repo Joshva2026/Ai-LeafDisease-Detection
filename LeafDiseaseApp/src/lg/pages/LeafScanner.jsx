@@ -17,6 +17,9 @@ export default function LeafScanner() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
+  const [aiReport, setAiReport] = useState(null);
+  const [reportLoading, setReportLoading] = useState(false);
+  const reportRequest = useRef(0);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
@@ -25,6 +28,7 @@ export default function LeafScanner() {
     if (!picked) return;
     setError("");
     setResult(null);
+    setAiReport(null);
     setSaved(false);
     setFile(picked);
     setPreview(URL.createObjectURL(picked));
@@ -34,6 +38,7 @@ export default function LeafScanner() {
     setFile(null);
     setPreview("");
     setResult(null);
+    setAiReport(null);
     setError("");
     setSaved(false);
     if (fileInput.current) fileInput.current.value = "";
@@ -58,6 +63,20 @@ export default function LeafScanner() {
         return;
       }
       setResult(data);
+
+      // Signed-in users get an advisory written for this exact disease (NVIDIA route, local data as fallback).
+      if (historyUser) {
+        const requestId = ++reportRequest.current;
+        setReportLoading(true);
+        api.post("/api/ai/farmer-report", { plant: data.plant, disease: data.disease, confidence: data.confidence })
+          .then(({ data: r }) => {
+            if (requestId === reportRequest.current && r.success && r.structured_report) setAiReport(r);
+          })
+          .catch(() => {})
+          .finally(() => {
+            if (requestId === reportRequest.current) setReportLoading(false);
+          });
+      }
 
       // Keep a small thumbnail on this device so the record survives without the server copy.
       const thumbCanvas = await resizeToCanvas(file, 240);
@@ -161,7 +180,31 @@ export default function LeafScanner() {
                 <div className="lg-bar" style={{ marginTop: 6 }}><span style={{ width: `${Math.min(100, result.confidence)}%` }} /></div>
               </div>
 
-              {info && (
+              {reportLoading && (
+                <div className="lg-alert lg-alert-info" style={{ marginTop: 14 }}>
+                  <Loader2 size={15} /> Preparing an advisory for this leaf…
+                </div>
+              )}
+
+              {aiReport?.structured_report && (() => {
+                const r = aiReport.structured_report;
+                const list = (v) => (Array.isArray(v) ? v : v ? [v] : []);
+                return (
+                  <>
+                    <div className="lg-badge" style={{ marginTop: 14 }}>
+                      {aiReport.provider === "nvidia_ai" ? "AI advisory (NVIDIA)" : aiReport.provider === "gemini_ai" ? "AI advisory (Gemini)" : "Advisory"}
+                    </div>
+                    {r.summary && <p style={{ marginTop: 10 }}>{r.summary}</p>}
+                    {list(r.symptoms).length > 0 && (<><div className="lg-section-title">Symptoms</div><ul className="lg-list">{list(r.symptoms).map((x) => <li key={x}>{x}</li>)}</ul></>)}
+                    {!parsed.healthy && list(r.immediate_actions).length > 0 && (<><div className="lg-section-title">Immediate actions</div><ul className="lg-list">{list(r.immediate_actions).map((x) => <li key={x}>{x}</li>)}</ul></>)}
+                    {!parsed.healthy && list(r.treatment).length > 0 && (<><div className="lg-section-title">{t(lang, "treatment")}</div><ul className="lg-list">{list(r.treatment).map((x) => <li key={x}>{x}</li>)}</ul></>)}
+                    {list(r.prevention).length > 0 && (<><div className="lg-section-title">{t(lang, "prevention")}</div><ul className="lg-list">{list(r.prevention).map((x) => <li key={x}>{x}</li>)}</ul></>)}
+                    {list(r.farmer_advice).length > 0 && (<><div className="lg-section-title">Farmer advice</div><ul className="lg-list">{list(r.farmer_advice).map((x) => <li key={x}>{x}</li>)}</ul></>)}
+                  </>
+                );
+              })()}
+
+              {!aiReport && info && (
                 <>
                   <p style={{ marginTop: 14 }}>{info.description}</p>
                   {!parsed.healthy && (

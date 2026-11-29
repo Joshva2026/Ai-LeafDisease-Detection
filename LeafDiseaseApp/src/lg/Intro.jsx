@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Leaf, ScanLine, Sparkles } from "lucide-react";
 import "./intro.css";
@@ -8,6 +8,8 @@ const TOTAL_MS = 3600;
 // Cinematic splash: a leaf draws itself, a scan beam sweeps across it, the name resolves,
 // then the whole frame lifts away. Pure CSS/SVG + framer-motion: works offline, no video file.
 export default function Intro({ onDone }) {
+  // The intro leaves through its own exit animation; onDone runs only after that finishes.
+  const [show, setShow] = useState(true);
   const particles = useMemo(
     () => Array.from({ length: 18 }, (_, i) => ({
       id: i,
@@ -20,22 +22,24 @@ export default function Intro({ onDone }) {
   );
 
   useEffect(() => {
-    const timer = setTimeout(onDone, TOTAL_MS);
+    const timer = setTimeout(() => setShow(false), TOTAL_MS);
     return () => clearTimeout(timer);
-  }, [onDone]);
+  }, []);
 
   const name = "LeafGuard AI".split("");
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={onDone}>
+      {show && (
       <motion.div
         key="intro"
         className="lg-intro"
         role="presentation"
-        onClick={onDone}
-        initial={{ opacity: 1 }}
-        exit={{ opacity: 0, scale: 1.04, filter: "blur(6px)" }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        onClick={() => setShow(false)}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0, scale: 1.02, filter: "blur(10px)" }}
+        transition={{ duration: 1.1, ease: [0.4, 0, 0.2, 1] }}
       >
         <div className="lg-intro-glow" aria-hidden="true" />
         {particles.map((p) => (
@@ -116,6 +120,7 @@ export default function Intro({ onDone }) {
 
         <span className="lg-intro-skip">Tap to continue</span>
       </motion.div>
+      )}
     </AnimatePresence>
   );
 }
