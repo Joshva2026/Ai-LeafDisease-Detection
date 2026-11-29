@@ -28,4 +28,5 @@ openai
 werkzeug
 
 # Environment Configuration
-python-dotenv==1.0.1itsdangerous
+python-dotenv==1.0.1
+itsdangerous
