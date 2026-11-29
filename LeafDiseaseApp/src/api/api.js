@@ -1,48 +1,30 @@
 import axios from "axios";
+import { getSession } from "../services/session";
 
-// Resolve API base URL from Vite env.
-// VITE_API_URL MUST be set in production (Vercel/Render environment variables).
-// No silent fallback to avoid misconfiguration.
-const getApiBaseUrl = () => {
-  const url = (typeof import.meta !== "undefined" &&
-    import.meta.env &&
-    import.meta.env.VITE_API_URL) || "";
-
-  if (!url && import.meta.env.PROD) {
-    console.error("[LeafGuard] VITE_API_URL is not set in production! API calls will fail.");
-  }
-  return url;
-};
-
-export const API_BASE_URL = getApiBaseUrl();
+// Backend base URL. Set VITE_API_URL in .env.production (e.g. your Render URL).
+// Empty in dev means requests go to the same origin.
+export const API_BASE_URL = import.meta.env.VITE_API_URL || "";
 
 const api = axios.create({
   baseURL: API_BASE_URL || undefined,
-  timeout: 120000,
-  headers: {
-    "ngrok-skip-browser-warning": "69420",
-    "Accept": "application/json",
-  },
+  timeout: 90000,
+  headers: { Accept: "application/json" },
 });
 
-// Request timestamp for debugging cold starts
+// Attach the signed-in user's token (only present after login).
 api.interceptors.request.use((config) => {
-  config.headers["X-Request-Time"] = new Date().toISOString();
+  const session = getSession();
+  if (session?.token) {
+    config.headers.Authorization = `Bearer ${session.token}`;
+  }
   return config;
 });
 
-// Response interceptor: surface clear error messages
-api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (!error.response) {
-      // Network error — server likely offline / cold-starting
-      error.message = "Unable to reach the analysis server. It may be waking up. Please try again in a moment.";
-    } else if (error.response?.status === 404 && !API_BASE_URL) {
-      error.message = "API base URL not configured. Set VITE_API_URL environment variable.";
-    }
-    return Promise.reject(error);
+export function errorMessage(err, fallback = "Something went wrong. Please try again.") {
+  if (!err.response) {
+    return "Cannot reach the LeafGuard server. Check your internet connection, or try again in a minute (the free server may be waking up).";
   }
-);
+  return err.response?.data?.error || fallback;
+}
 
 export default api;

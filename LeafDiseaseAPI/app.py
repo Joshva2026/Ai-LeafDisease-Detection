@@ -19,13 +19,16 @@ os.environ.setdefault('TF_ENABLE_ONEDNN_OPTS', '0')  # Disable oneDNN optimizati
 os.environ.setdefault('CUDA_VISIBLE_DEVICES', '-1')  # Force CPU-only mode
 
 import sys
+import re
 import sqlite3
+import secrets
 import uuid
 import datetime
 import traceback
 
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
+from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 from werkzeug.utils import secure_filename
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
@@ -49,7 +52,12 @@ app = Flask(__name__)
 # ── CORS ──────────────────────────────────────────────────────────────────
 # Allow the deployed frontend (Vercel) + localhost dev.  Update with your
 # production domain(s) as needed.
-_cors_origins = os.getenv("CORS_ORIGINS", "*")
+# Only the local dev server and the Capacitor Android/iOS web views may call the API by default.
+# Set CORS_ORIGINS in the environment to add your deployed web domain (comma-separated).
+_cors_origins = os.getenv(
+    "CORS_ORIGINS",
+    "http://localhost:5173,http://localhost:4173,http://localhost,https://localhost,capacitor://localhost"
+)
 CORS(app, resources={r"/*": {"origins": _cors_origins.split(",") if _cors_origins != "*" else "*"}})
 
 # ── Register AI blueprint ─────────────────────────────────────────────────
@@ -486,28 +494,96 @@ def get_image_base64(filename):
 
 from werkzeug.security import generate_password_hash, check_password_hash
 
+# ── Session tokens ───────────────────────────────────────────────────────
+# Signed, expiring tokens (itsdangerous ships with Flask, no extra service needed).
+# The signing key comes from LEAFGUARD_SECRET, or is generated once into instance/secret.key
+# (git-ignored), so tokens survive restarts without being hard-coded in the repo.
+TOKEN_MAX_AGE = 60 * 60 * 24 * 30  # 30 days
+USERNAME_RE = re.compile(r"^[A-Za-z0-9_]{3,32}$")
+
+
+def _load_signing_key():
+    env_key = os.getenv("LEAFGUARD_SECRET", "").strip()
+    if env_key:
+        return env_key
+    key_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "instance")
+    key_path = os.path.join(key_dir, "secret.key")
+    os.makedirs(key_dir, exist_ok=True)
+    if not os.path.exists(key_path):
+        with open(key_path, "w") as fh:
+            fh.write(secrets.token_hex(32))
+    with open(key_path) as fh:
+        return fh.read().strip()
+
+
+_token_serializer = URLSafeTimedSerializer(_load_signing_key(), salt="leafguard-session")
+
+
+def issue_token(username):
+    return _token_serializer.dumps({"u": username})
+
+
+def username_from_request():
+    """Return the username encoded in a valid 'Authorization: Bearer <token>' header, else None."""
+    header = request.headers.get("Authorization", "")
+    if not header.startswith("Bearer "):
+        return None
+    try:
+        data = _token_serializer.loads(header[7:], max_age=TOKEN_MAX_AGE)
+        return data.get("u")
+    except (BadSignature, SignatureExpired):
+        return None
+
+
+@app.before_request
+def require_login_for_ai_routes():
+    """AI report and chat endpoints are only for signed-in users."""
+    if request.path.startswith("/api/ai/") or request.path == "/api/chat":
+        if request.method != "OPTIONS" and not username_from_request():
+            return jsonify({"success": False, "error": "Please sign in to use this feature."}), 401
+    return None
+
+
+from contextlib import contextmanager
+
+
+@contextmanager
+def db_conn():
+    """One SQLite connection per request: waits for locks, rolls back on error, always closes."""
+    conn = sqlite3.connect(DATABASE_PATH, timeout=15)
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
 @app.route("/api/auth/register", methods=["POST"])
 def register():
     data = request.json or {}
-    username = data.get("username")
-    password = data.get("password")
-    location = data.get("location", "")
+    username = (data.get("username") or "").strip()
+    password = data.get("password") or ""
+    location = (data.get("location") or "")[:120]
     profile_image = data.get("profile_image", "")
 
     if not username or not password:
         return jsonify({"success": False, "error": "Username and password required"}), 400
+    if not USERNAME_RE.match(username):
+        return jsonify({"success": False, "error": "Username must be 3-32 letters, numbers or underscores."}), 400
+    if len(password) < 6:
+        return jsonify({"success": False, "error": "Password must be at least 6 characters."}), 400
 
     hashed_pw = generate_password_hash(password)
 
     try:
-        conn = sqlite3.connect(DATABASE_PATH)
-        cursor = conn.cursor()
-        cursor.execute(
-            "INSERT INTO users (username, password_hash, location, profile_image) VALUES (?, ?, ?, ?)",
-            (username, hashed_pw, location, profile_image)
-        )
-        conn.commit()
-        conn.close()
+        with db_conn() as conn:
+            conn.execute(
+                "INSERT INTO users (username, password_hash, location, profile_image) VALUES (?, ?, ?, ?)",
+                (username, hashed_pw, location, profile_image)
+            )
         return jsonify({"success": True, "message": "User registered successfully"})
     except sqlite3.IntegrityError:
         return jsonify({"success": False, "error": "Username already exists"}), 400
@@ -525,15 +601,15 @@ def login():
         return jsonify({"success": False, "error": "Username and password required"}), 400
 
     try:
-        conn = sqlite3.connect(DATABASE_PATH)
-        cursor = conn.cursor()
-        cursor.execute("SELECT id, password_hash, location, profile_image FROM users WHERE username = ?", (username,))
-        user = cursor.fetchone()
-        conn.close()
+        with db_conn() as conn:
+            user = conn.execute(
+                "SELECT id, password_hash, location, profile_image FROM users WHERE username = ?", (username,)
+            ).fetchone()
 
         if user and check_password_hash(user[1], password):
             return jsonify({
                 "success": True,
+                "token": issue_token(username),
                 "user": {
                     "id": user[0],
                     "username": username,
@@ -541,8 +617,7 @@ def login():
                     "profile_image": user[3] or ""
                 }
             })
-        else:
-            return jsonify({"success": False, "error": "Invalid username or password"}), 401
+        return jsonify({"success": False, "error": "Invalid username or password"}), 401
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
@@ -551,34 +626,30 @@ def login():
 def update_profile():
     data = request.json or {}
     username = data.get("username")
-    location = data.get("location", "")
+    location = (data.get("location") or "")[:120]
     profile_image = data.get("profile_image", "")
 
     if not username:
         return jsonify({"success": False, "error": "Username is required"}), 400
+    # Users may only change their own profile.
+    if username_from_request() != username:
+        return jsonify({"success": False, "error": "Please sign in again to update your profile."}), 401
 
     try:
-        conn = sqlite3.connect(DATABASE_PATH)
-        cursor = conn.cursor()
-        if profile_image:
-            cursor.execute(
-                "UPDATE users SET location = ?, profile_image = ? WHERE username = ?",
-                (location, profile_image, username)
-            )
-        else:
-            cursor.execute(
-                "UPDATE users SET location = ? WHERE username = ?",
-                (location, username)
-            )
-        conn.commit()
-        conn.close()
+        with db_conn() as conn:
+            if profile_image:
+                conn.execute(
+                    "UPDATE users SET location = ?, profile_image = ? WHERE username = ?",
+                    (location, profile_image, username)
+                )
+            else:
+                conn.execute("UPDATE users SET location = ? WHERE username = ?", (location, username))
+            user_row = conn.execute(
+                "SELECT id, location, profile_image FROM users WHERE username = ?", (username,)
+            ).fetchone()
 
-        conn = sqlite3.connect(DATABASE_PATH)
-        cursor = conn.cursor()
-        cursor.execute("SELECT id, location, profile_image FROM users WHERE username = ?", (username,))
-        user_row = cursor.fetchone()
-        conn.close()
-
+        if not user_row:
+            return jsonify({"success": False, "error": "Account not found. Please sign in again."}), 404
         return jsonify({
             "success": True,
             "user": {
