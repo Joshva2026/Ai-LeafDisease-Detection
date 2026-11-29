@@ -72,7 +72,9 @@ export default function Login() {
           <label className="lg-field">
             <span><KeyRound size={15} /> {t(lang, "password")}</span>
             <input className="lg-input" type="password" value={form.password} onChange={update("password")}
-              autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "register" ? 6 : undefined} />
+              autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "register" ? 8 : undefined}
+              pattern={mode === "register" ? "(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,128}" : undefined}
+              title="At least 8 characters: uppercase, lowercase, a number and a special character." />
           </label>
           {mode === "register" && (
             <label className="lg-field">
