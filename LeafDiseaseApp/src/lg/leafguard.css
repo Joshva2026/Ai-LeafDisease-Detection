@@ -286,3 +286,55 @@ img { max-width: 100%; display: block; }
 .lg-recent li { display: flex; align-items: center; gap: 12px; }
 .lg-recent img { border-radius: 10px; object-fit: cover; }
 @media (max-width: 860px) { .lg-profile-stats { grid-template-columns: repeat(2, 1fr); } }
+
+/* ── Visual refresh: field palette, two legible typefaces, home page ───────────
+   Literata for headings (warm, print-like), Atkinson Hyperlegible for everything else
+   (designed for low-vision and small-screen reading). Bundled, so it works offline. */
+:root {
+  --lg-green: #2f6b3f;
+  --lg-green-dark: #1e4a2a;
+  --lg-green-soft: #e4eedd;
+  --lg-bg: #edf1e7;
+  --lg-ink: #17261c;
+  --lg-turmeric: #d9a21b;
+}
+body { font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; color: var(--lg-ink); }
+.lg-h1, .lg-brand-name, .lg-hero-title, .lg-advisory-title { font-family: 'Literata', Georgia, serif; }
+:focus-visible { outline: 3px solid var(--lg-turmeric); outline-offset: 2px; }
+
+/* Lighter wash so the farm photo is visible behind the content */
+.lg-bg {
+  background:
+    linear-gradient(180deg, rgba(237, 241, 231, 0.78) 0%, rgba(237, 241, 231, 0.86) 70%, rgba(237, 241, 231, 0.93) 100%),
+    url("https://images.unsplash.com/photo-1666545743813-e692fb2b2430?crop=entropy&cs=srgb&fm=jpg&q=80&w=1920") center / cover no-repeat fixed;
+}
+
+.lg-home { max-width: 1000px; margin: 0 auto; }
+.lg-hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 36px; align-items: center; padding: 28px 0 12px; }
+.lg-hero-title { font-size: clamp(30px, 5vw, 52px); line-height: 1.08; margin: 0 0 14px; font-weight: 700; letter-spacing: -0.01em; max-width: 16ch; }
+.lg-hero-lede { font-size: 19px; line-height: 1.5; max-width: 40ch; margin: 0; }
+.lg-hero-ta { color: var(--lg-green-dark); font-weight: 700; margin: 8px 0 22px; }
+.lg-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.lg-btn-lg { min-height: 56px; padding: 0 22px; font-size: 17px; }
+.lg-home-last { margin-top: 18px; font-size: 15px; }
+.lg-hero-photo {
+  height: 380px; border-radius: 22px; box-shadow: 0 18px 40px rgba(20, 40, 25, 0.18);
+  background: url("https://images.unsplash.com/photo-1547936785-c57315d64694?crop=entropy&cs=srgb&fm=jpg&q=80&w=1200") center / cover no-repeat;
+}
+.lg-rows { margin-top: 28px; border-top: 1px solid var(--lg-line); }
+.lg-row-link {
+  display: grid; grid-template-columns: 28px 1fr 18px; gap: 14px; align-items: center;
+  padding: 18px 4px; min-height: 64px; border-bottom: 1px solid var(--lg-line); color: var(--lg-ink); text-decoration: none;
+}
+.lg-row-link > span { display: grid; gap: 2px; }
+.lg-row-link:hover { background: rgba(255, 255, 255, 0.6); }
+.lg-msg-tag { display: block; margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--lg-green-dark); }
+.lg-advisory-title { font-size: 20px; font-weight: 700; margin-top: 14px; }
+
+@media (max-width: 860px) {
+  .lg-hero { grid-template-columns: 1fr; gap: 20px; padding-top: 12px; }
+  .lg-hero-photo { height: 200px; order: -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -1,11 +1,16 @@
 import { NavLink, useNavigate } from "react-router-dom";
-import { Leaf, ScanLine, MessageCircle, BookOpen, CloudSun, ClipboardList, LogIn, LogOut, Phone, UserRound } from "lucide-react";
+import { Home, Leaf, ScanLine, MessageCircle, BookOpen, CloudSun, ClipboardList, LogIn, LogOut, Phone, UserRound } from "lucide-react";
 import { useApp } from "./useApp";
 import { t } from "./i18n";
+import "@fontsource/literata/400.css";
+import "@fontsource/literata/700.css";
+import "@fontsource/atkinson-hyperlegible/400.css";
+import "@fontsource/atkinson-hyperlegible/700.css";
 import "./leafguard.css";
 
 const NAV = [
-  { to: "/", key: "nav_scanner", Icon: ScanLine, end: true },
+  { to: "/", key: "nav_home", Icon: Home, end: true },
+  { to: "/scan", key: "nav_scanner", Icon: ScanLine },
   { to: "/chat", key: "nav_chat", Icon: MessageCircle },
   { to: "/guide", key: "nav_encyclopedia", Icon: BookOpen },
   { to: "/advisory", key: "nav_advisory", Icon: CloudSun },

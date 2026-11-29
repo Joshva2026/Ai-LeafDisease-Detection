@@ -5,6 +5,7 @@ import { useApp } from "./lg/useApp";
 import AppShell from "./lg/AppShell";
 import Intro from "./lg/Intro";
 import LeafScanner from "./lg/pages/LeafScanner";
+import Home from "./lg/pages/Home";
 import AgroChat from "./lg/pages/AgroChat";
 import DiseaseGuide from "./lg/pages/DiseaseGuide";
 import Advisory from "./lg/pages/Advisory";
@@ -45,7 +46,8 @@ export default function App() {
           <IntroGate>
             <AppShell>
               <Routes>
-                <Route path="/" element={<LeafScanner />} />
+                <Route path="/" element={<Home />} />
+                <Route path="/scan" element={<LeafScanner />} />
                 <Route path="/chat" element={<AgroChat />} />
                 <Route path="/guide" element={<DiseaseGuide />} />
                 <Route path="/advisory" element={<Advisory />} />

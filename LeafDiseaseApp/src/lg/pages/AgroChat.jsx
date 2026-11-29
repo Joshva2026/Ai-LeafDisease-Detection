@@ -31,18 +31,22 @@ export default function AgroChat() {
     setBusy(true);
 
     let reply = null;
+    let source = "guide";
     // Signed-in users use the server's guide (same knowledge base, plus any optional AI key you configure).
     if (user) {
       try {
         const { data } = await api.post("/api/chat", { question, lang });
-        if (data.success && data.reply) reply = data.reply;
+        if (data.success && data.reply) {
+          reply = data.reply;
+          source = data.provider === "nvidia_ai" || data.provider === "gemini_ai" ? "ai" : "guide";
+        }
       } catch {
         reply = null;
       }
     }
     if (!reply) reply = localAnswer(question);
 
-    setMessages((m) => [...m, { from: "bot", text: reply }]);
+    setMessages((m) => [...m, { from: "bot", text: reply, source }]);
     setBusy(false);
   };
 
@@ -54,7 +58,11 @@ export default function AgroChat() {
       <section className="lg-card lg-card-pad">
         <div className="lg-chat" style={{ minHeight: 320 }}>
           {messages.map((m, i) => (
-            <div key={i} className={`lg-msg ${m.from === "user" ? "lg-msg-user" : "lg-msg-bot"}`}>{m.text}</div>
+            <div key={i} className={`lg-msg ${m.from === "user" ? "lg-msg-user" : "lg-msg-bot"}`}>
+              {m.text}
+              {m.source === "ai" && <span className="lg-msg-tag">AI answer</span>}
+              {m.source === "guide" && m.from === "bot" && i > 0 && <span className="lg-msg-tag">Built-in guide</span>}
+            </div>
           ))}
           {busy && <div className="lg-msg lg-msg-bot lg-muted">…</div>}
           <div ref={endRef} />
