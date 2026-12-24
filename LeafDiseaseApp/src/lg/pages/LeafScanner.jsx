@@ -1,12 +1,23 @@
 import { useRef, useState, useEffect } from "react";
-import { Camera, ImagePlus, Loader2, RotateCcw, CheckCircle2, AlertTriangle, Save } from "lucide-react";
+import { Camera, ImagePlus, Loader2, RotateCcw, CheckCircle2, AlertTriangle, Save, Sun, Focus, Scan, Leaf } from "lucide-react";
 import api, { API_BASE_URL, errorMessage } from "../../api/api";
 import diseaseData from "../../data/diseaseData";
 import { addScan } from "../../services/historyService";
 import { resizeToCanvas, canvasToBlob } from "../../utils/imageTools";
 import { parseClass } from "../../utils/classNames";
 import { useApp } from "../useApp";
-import { t, SEVERITY_KEYS } from "../i18n";
+import { t, CONFIDENCE_KEYS } from "../i18n";
+
+const STAGES = ["checking", "analysing"];
+const STAGE_KEYS = { checking: "stage_checking", analysing: "stage_analysing" };
+
+// Server gives the tier; fall back to the same thresholds for older servers.
+function confidenceTier(result) {
+  if (result.confidence_level) return result.confidence_level;
+  if (result.confidence >= 85) return "High";
+  if (result.confidence >= 65) return "Medium";
+  return "Low";
+}
 
 export default function LeafScanner() {
   const { lang, historyUser } = useApp();
@@ -15,8 +26,10 @@ export default function LeafScanner() {
   const [preview, setPreview] = useState("");
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [stage, setStage] = useState("");
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
+  const [view, setView] = useState("heatmap");
   const [aiReport, setAiReport] = useState(null);
   const [reportLoading, setReportLoading] = useState(false);
   const reportRequest = useRef(0);
@@ -48,8 +61,11 @@ export default function LeafScanner() {
   const analyse = async () => {
     if (!file) return;
     setLoading(true);
+    setStage("checking");
     setError("");
     setSaved(false);
+    setResult(null);
+    setAiReport(null);
     try {
       // Resize on the device first: smaller upload, same input size the model uses.
       const canvas = await resizeToCanvas(file, 1024);
@@ -57,11 +73,13 @@ export default function LeafScanner() {
       const form = new FormData();
       form.append("image", blob, "leaf.jpg");
 
+      setStage("analysing");
       const { data } = await api.post("/predict", form, { headers: { "Content-Type": "multipart/form-data" } });
       if (!data.success) {
         setError(data.error || "The leaf could not be analysed.");
         return;
       }
+      setView("heatmap");
       setResult(data);
 
       // Signed-in users get an advisory written for this exact disease (NVIDIA route, local data as fallback).
@@ -95,14 +113,16 @@ export default function LeafScanner() {
       setError(err.message && !err.response ? err.message : errorMessage(err));
     } finally {
       setLoading(false);
+      setStage("");
     }
   };
 
   const info = result ? diseaseData[result.disease] : null;
   const parsed = result ? parseClass(result.disease) : null;
-  const severityLabel = result ? t(lang, SEVERITY_KEYS[result.severity] || "severity") : "";
-  const severityText = result?.severity === "Healthy" ? t(lang, "healthy") : severityLabel;
+  const tier = result ? confidenceTier(result) : "";
   const gradcamSrc = result?.gradcam_url ? `${API_BASE_URL}${result.gradcam_url}` : "";
+  // Heatmap view needs the server Grad-CAM image; otherwise show the photo the user picked.
+  const photoSrc = view === "heatmap" && gradcamSrc ? gradcamSrc : preview;
 
   return (
     <div>
@@ -113,20 +133,23 @@ export default function LeafScanner() {
         {/* Capture card */}
         <section className="lg-card lg-card-pad">
           {!preview ? (
-            <div className="lg-split" style={{ marginBottom: 10 }}>
-              <button className="lg-drop" onClick={() => fileInput.current?.click()} type="button">
-                <ImagePlus size={30} color="#15803d" />
-                <strong>{t(lang, "upload")}</strong>
-                <span className="lg-muted">JPG, PNG, WEBP</span>
-              </button>
-              <button className="lg-drop" onClick={() => cameraInput.current?.click()} type="button">
-                <Camera size={30} color="#15803d" />
-                <strong>{t(lang, "camera")}</strong>
-                <span className="lg-muted">Phone / tablet</span>
-              </button>
-            </div>
+            <>
+              <div className="lg-split" style={{ marginBottom: 10 }}>
+                <button className="lg-drop" onClick={() => fileInput.current?.click()} type="button">
+                  <ImagePlus size={30} color="#15803d" />
+                  <strong>{t(lang, "upload")}</strong>
+                  <span className="lg-muted">{t(lang, "upload_hint")}</span>
+                </button>
+                <button className="lg-drop" onClick={() => cameraInput.current?.click()} type="button">
+                  <Camera size={30} color="#15803d" />
+                  <strong>{t(lang, "camera")}</strong>
+                  <span className="lg-muted">{t(lang, "camera_hint")}</span>
+                </button>
+              </div>
+              <PhotoTips lang={lang} />
+            </>
           ) : (
-            <img src={preview} alt="Selected leaf" className="lg-preview" />
+            <img src={preview} alt={t(lang, "scanner_title")} className="lg-preview" />
           )}
 
           <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" hidden
@@ -145,9 +168,13 @@ export default function LeafScanner() {
             </div>
           )}
 
+          {loading && <Progress lang={lang} stage={stage} />}
+
           {error && (
-            <div className="lg-alert lg-alert-error lg-row" style={{ marginTop: 14 }}>
-              <AlertTriangle size={18} /> <span>{error}</span>
+            <div className="lg-alert lg-alert-error" style={{ marginTop: 14 }}>
+              <div className="lg-row"><AlertTriangle size={18} /> <strong>{t(lang, "error_title")}</strong></div>
+              <p style={{ margin: "6px 0 0" }}>{error}</p>
+              <PhotoTips lang={lang} />
             </div>
           )}
         </section>
@@ -157,32 +184,38 @@ export default function LeafScanner() {
           {!result ? (
             <div className="lg-empty">
               <Leaf3D />
-              <p style={{ marginTop: 12 }}>{t(lang, "result_title")}: —</p>
+              <p style={{ marginTop: 12 }}>{t(lang, "scanner_placeholder")}</p>
             </div>
           ) : (
             <>
-              <div className="lg-row" style={{ justifyContent: "space-between" }}>
+              <div className="lg-row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
                 <span className="lg-muted">{parsed.plant}</span>
-                <span className={`lg-badge ${result.health_status === "Healthy" ? "" : result.severity === "Severe" ? "lg-badge-danger" : "lg-badge-warn"}`}>
+                <span className={`lg-badge ${result.health_status === "Healthy" ? "" : "lg-badge-warn"}`}>
                   {result.health_status === "Healthy" ? <CheckCircle2 size={14} /> : <AlertTriangle size={14} />}
-                  {result.health_status === "Healthy" ? t(lang, "healthy") : t(lang, "diseased")} · {severityText}
+                  {result.health_status === "Healthy" ? t(lang, "healthy") : t(lang, "diseased")}
                 </span>
               </div>
               <h2 className="lg-h1" style={{ fontSize: 22, marginTop: 6 }}>
                 {parsed.healthy ? t(lang, "healthy") : parsed.condition}
               </h2>
+              {!parsed.healthy && <p className="lg-muted" style={{ margin: "4px 0 0" }}>{t(lang, "unassessed")}</p>}
 
               <div style={{ marginTop: 14 }}>
                 <div className="lg-row" style={{ justifyContent: "space-between" }}>
                   <span className="lg-muted">{t(lang, "confidence")}</span>
-                  <strong>{result.confidence}%</strong>
+                  <strong>
+                    {t(lang, CONFIDENCE_KEYS[tier])} · {result.confidence}%
+                  </strong>
                 </div>
                 <div className="lg-bar" style={{ marginTop: 6 }}><span style={{ width: `${Math.min(100, result.confidence)}%` }} /></div>
+                {tier === "Low" && (
+                  <div className="lg-alert lg-alert-warn" style={{ marginTop: 10 }}>{t(lang, "confidence_hint_low")}</div>
+                )}
               </div>
 
               {reportLoading && (
                 <div className="lg-alert lg-alert-info" style={{ marginTop: 14 }}>
-                  <Loader2 size={15} /> Preparing an advisory for this leaf…
+                  <Loader2 size={15} className="lg-spin" /> {t(lang, "advice_loading")}
                 </div>
               )}
 
@@ -192,17 +225,42 @@ export default function LeafScanner() {
                 return (
                   <>
                     <div className="lg-advisory-title">
-                      {parsed.healthy ? `${result.plant}: healthy leaf` : `${result.plant}: ${parsed.condition}`}
+                      {parsed.healthy ? `${result.plant}: ${t(lang, "healthy_leaf")}` : `${result.plant}: ${parsed.condition}`}
                     </div>
                     <div className="lg-badge" style={{ marginTop: 10 }}>
-                      {aiReport.provider === "nvidia_ai" ? "AI advisory (NVIDIA)" : aiReport.provider === "gemini_ai" ? "AI advisory (Gemini)" : "Advisory"}
+                      {aiReport.provider === "nvidia_ai" ? `${t(lang, "ai_advisory")} (NVIDIA)` : aiReport.provider === "gemini_ai" ? `${t(lang, "ai_advisory")} (Gemini)` : t(lang, "advisory")}
                     </div>
                     {r.summary && <p style={{ marginTop: 10 }}>{r.summary}</p>}
-                    {list(r.symptoms).length > 0 && (<><div className="lg-section-title">Symptoms</div><ul className="lg-list">{list(r.symptoms).map((x) => <li key={x}>{x}</li>)}</ul></>)}
-                    {!parsed.healthy && list(r.immediate_actions).length > 0 && (<><div className="lg-section-title">Immediate actions</div><ul className="lg-list">{list(r.immediate_actions).map((x) => <li key={x}>{x}</li>)}</ul></>)}
-                    {!parsed.healthy && list(r.treatment).length > 0 && (<><div className="lg-section-title">{t(lang, "treatment")}</div><ul className="lg-list">{list(r.treatment).map((x) => <li key={x}>{x}</li>)}</ul></>)}
-                    {list(r.prevention).length > 0 && (<><div className="lg-section-title">{t(lang, "prevention")}</div><ul className="lg-list">{list(r.prevention).map((x) => <li key={x}>{x}</li>)}</ul></>)}
-                    {list(r.farmer_advice).length > 0 && (<><div className="lg-section-title">Farmer advice</div><ul className="lg-list">{list(r.farmer_advice).map((x) => <li key={x}>{x}</li>)}</ul></>)}
+                    {!parsed.healthy && list(r.immediate_actions).length > 0 && (
+                      <>
+                        <div className="lg-section-title">{t(lang, "do_today")}</div>
+                        <ul className="lg-list">{list(r.immediate_actions).map((x) => <li key={x}>{x}</li>)}</ul>
+                      </>
+                    )}
+                    {list(r.symptoms).length > 0 && (
+                      <>
+                        <div className="lg-section-title">{t(lang, "symptoms")}</div>
+                        <ul className="lg-list">{list(r.symptoms).map((x) => <li key={x}>{x}</li>)}</ul>
+                      </>
+                    )}
+                    {!parsed.healthy && list(r.treatment).length > 0 && (
+                      <>
+                        <div className="lg-section-title">{t(lang, "treatment")}</div>
+                        <ul className="lg-list">{list(r.treatment).map((x) => <li key={x}>{x}</li>)}</ul>
+                      </>
+                    )}
+                    {list(r.prevention).length > 0 && (
+                      <>
+                        <div className="lg-section-title">{t(lang, "prevention")}</div>
+                        <ul className="lg-list">{list(r.prevention).map((x) => <li key={x}>{x}</li>)}</ul>
+                      </>
+                    )}
+                    {list(r.farmer_advice).length > 0 && (
+                      <>
+                        <div className="lg-section-title">{t(lang, "farmer_advice")}</div>
+                        <ul className="lg-list">{list(r.farmer_advice).map((x) => <li key={x}>{x}</li>)}</ul>
+                      </>
+                    )}
                   </>
                 );
               })()}
@@ -212,25 +270,25 @@ export default function LeafScanner() {
                   <p style={{ marginTop: 14 }}>{info.description}</p>
                   {!parsed.healthy && (
                     <>
-                      <div className="lg-section-title">{t(lang, "treatment")}</div>
+                      <div className="lg-section-title">{t(lang, "do_today")}</div>
                       <div className="lg-advice">{info.treatment}</div>
-                      <div className="lg-section-title">{t(lang, "prevention")}</div>
-                      <div className="lg-advice">{info.prevention}</div>
                     </>
                   )}
-                  {parsed.healthy && (
-                    <div className="lg-section-title">{t(lang, "prevention")}</div>
-                  )}
-                  {parsed.healthy && <div className="lg-advice">{info.prevention}</div>}
+                  <div className="lg-section-title">{t(lang, "prevention")}</div>
+                  <div className="lg-advice">{info.prevention}</div>
                 </>
               )}
 
               {result.top_predictions?.length > 1 && (
                 <>
                   <div className="lg-section-title">{t(lang, "top_matches")}</div>
-                  <ul className="lg-list">
+                  <ul className="lg-matches">
                     {result.top_predictions.slice(1).map((p) => (
-                      <li key={p.disease}>{p.formatted_name} — {p.confidence}%</li>
+                      <li key={p.disease}>
+                        <span>{p.formatted_name}</span>
+                        <span className="lg-muted">{p.confidence}%</span>
+                        <div className="lg-bar lg-bar-thin"><span style={{ width: `${Math.min(100, p.confidence)}%` }} /></div>
+                      </li>
                     ))}
                   </ul>
                 </>
@@ -239,7 +297,16 @@ export default function LeafScanner() {
               {gradcamSrc && (
                 <>
                   <div className="lg-section-title">{t(lang, "gradcam")}</div>
-                  <img src={gradcamSrc} alt="Grad-CAM heatmap of model attention" className="lg-thumb" style={{ aspectRatio: "auto" }} />
+                  <div className="lg-seg" role="group" aria-label={t(lang, "gradcam")}>
+                    <button type="button" className={view === "heatmap" ? "active" : ""} onClick={() => setView("heatmap")}>
+                      {t(lang, "heatmap_tab")}
+                    </button>
+                    <button type="button" className={view === "original" ? "active" : ""} onClick={() => setView("original")}>
+                      {t(lang, "original_tab")}
+                    </button>
+                  </div>
+                  <img src={photoSrc} alt={t(lang, "gradcam")} className="lg-thumb" style={{ aspectRatio: "auto", marginTop: 8 }} />
+                  {view === "heatmap" && <p className="lg-muted" style={{ fontSize: 13, marginTop: 6 }}>{t(lang, "heatmap_note")}</p>}
                 </>
               )}
 
@@ -247,11 +314,47 @@ export default function LeafScanner() {
                 <p className="lg-muted lg-row" style={{ marginTop: 14 }}><Save size={14} /> {t(lang, "saved_locally")}</p>
               )}
               <div className="lg-alert lg-alert-warn" style={{ marginTop: 14 }}>{t(lang, "disclaimer")}</div>
+              <button className="lg-btn lg-btn-ghost" onClick={reset} type="button" style={{ marginTop: 12, width: "100%" }}>
+                <RotateCcw size={16} /> {t(lang, "try_again")}
+              </button>
             </>
           )}
         </section>
       </div>
     </div>
+  );
+}
+
+function PhotoTips({ lang }) {
+  const items = [
+    { Icon: Scan, text: t(lang, "tip_one") },
+    { Icon: Sun, text: t(lang, "tip_light") },
+    { Icon: Focus, text: t(lang, "tip_focus") },
+    { Icon: Leaf, text: t(lang, "tip_plain") },
+  ];
+  return (
+    <div className="lg-tips">
+      <div className="lg-section-title" style={{ marginTop: 0 }}>{t(lang, "tips_title")}</div>
+      <ul className="lg-tip-list">
+        {items.map(({ Icon, text }) => (
+          <li key={text}><Icon size={18} color="#15803d" /><span>{text}</span></li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Progress({ lang, stage }) {
+  const current = STAGES.indexOf(stage);
+  return (
+    <ol className="lg-steps" aria-live="polite" style={{ marginTop: 14 }}>
+      {STAGES.map((s, i) => (
+        <li key={s} className={i < current ? "done" : i === current ? "current" : ""}>
+          {i < current ? <CheckCircle2 size={16} /> : i === current ? <Loader2 size={16} className="lg-spin" /> : <span className="lg-dot" />}
+          <span>{t(lang, STAGE_KEYS[s])}</span>
+        </li>
+      ))}
+    </ol>
   );
 }
 

@@ -361,3 +361,42 @@ body { font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; color: var(-
 .lg-home .lg-hero-actions { animation: lg-fade-up 0.7s ease 0.45s both; }
 .lg-home .lg-hero-photo { animation: lg-fade-up 0.9s ease 0.2s both; }
 .lg-home .lg-rows { animation: lg-fade-up 0.7s ease 0.6s both; }
+
+/* ── Scanner: photo tips, progress steps, heatmap toggle, match bars ── */
+.lg-tips { margin-top: 16px; padding: 14px 16px; background: var(--lg-green-soft); border-radius: var(--lg-radius); }
+.lg-tip-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lg-tip-list li { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.lg-tip-list li svg { flex: none; }
+
+.lg-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lg-steps li { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--lg-muted); }
+.lg-steps li.current { color: var(--lg-ink); }
+.lg-steps li.done { color: var(--lg-green-dark); }
+.lg-steps li.done svg { color: var(--lg-green); }
+.lg-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--lg-line); flex: none; }
+
+.lg-seg { display: inline-flex; background: var(--lg-green-soft); padding: 4px; border-radius: 999px; gap: 4px; }
+.lg-seg button {
+  border: 0; background: transparent; color: var(--lg-muted); font-weight: 600;
+  padding: 8px 14px; border-radius: 999px; min-height: 40px; cursor: pointer;
+}
+.lg-seg button.active { background: #fff; color: var(--lg-green-dark); box-shadow: var(--lg-shadow); }
+.lg-seg button:focus-visible { outline: 3px solid var(--lg-green); outline-offset: 2px; }
+
+.lg-matches { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 10px; }
+.lg-matches li { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; }
+.lg-matches .lg-bar { grid-column: 1 / -1; }
+.lg-bar-thin { height: 6px; }
+
+/* ── Home: how it works ── */
+.lg-how { margin-top: 28px; }
+.lg-how-steps { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; grid-template-columns: 1fr; }
+.lg-how-step {
+  position: relative; display: grid; gap: 6px; padding: 18px; background: var(--lg-card);
+  border: 1px solid var(--lg-line); border-radius: var(--lg-radius); box-shadow: var(--lg-shadow);
+}
+.lg-how-num {
+  position: absolute; top: 14px; right: 14px; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--lg-green-soft); color: var(--lg-green-dark); font-weight: 700; display: grid; place-items: center; font-size: 14px;
+}
+@media (min-width: 720px) { .lg-how-steps { grid-template-columns: repeat(3, 1fr); } }

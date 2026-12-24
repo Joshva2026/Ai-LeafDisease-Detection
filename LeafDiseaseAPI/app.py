@@ -422,11 +422,15 @@ def predict():
         is_healthy = "healthy" in disease_formatted.lower()
         health_status = "Healthy" if is_healthy else "Diseased"
 
-        severity = "Healthy"
-        if not is_healthy:
-            if confidence > 90: severity = "Severe"
-            elif confidence > 65: severity = "Moderate"
-            else: severity = "Mild"
+        # Softmax confidence says how sure the model is, not how bad the infection is,
+        # so no severity grade is inferred from it. Report confidence as a tier instead.
+        severity = "Healthy" if is_healthy else "Unassessed"
+        if confidence >= 85.0:
+            confidence_level = "High"
+        elif confidence >= 65.0:
+            confidence_level = "Medium"
+        else:
+            confidence_level = "Low"
 
         top_diff = (prediction[0][top_indices[0]] - prediction[0][top_indices[1]]) * 100 if len(top_indices) > 1 else confidence
 
@@ -460,6 +464,7 @@ def predict():
             "disease_formatted": disease_formatted if not is_healthy else "No disease detected",
             "severity": severity,
             "confidence": confidence,
+            "confidence_level": confidence_level,
             "top_predictions": top_predictions,
             "gradcam_url": gradcam_url,
             "original_url": f"/uploads/{safe_filename}"
