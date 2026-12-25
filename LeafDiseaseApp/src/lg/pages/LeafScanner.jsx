@@ -98,7 +98,7 @@ export default function LeafScanner() {
       // Keep a small thumbnail on this device so the record survives without the server copy.
       const thumbCanvas = await resizeToCanvas(file, 240);
       const thumb = thumbCanvas.toDataURL("image/jpeg", 0.6);
-      addScan(historyUser, {
+      const record = addScan(historyUser, {
         disease: data.disease,
         plant: data.plant,
         health_status: data.health_status,
@@ -107,7 +107,7 @@ export default function LeafScanner() {
         top_predictions: data.top_predictions,
         thumb,
       });
-      setSaved(true);
+      setSaved(Boolean(record));
     } catch (err) {
       setError(err.message && !err.response ? err.message : errorMessage(err));
     } finally {
@@ -303,6 +303,7 @@ export default function LeafScanner() {
                 </>
               )}
 
+              {!saved && !loading && <p role="alert">{t(lang, "storage_failed")}</p>}
               {saved && (
                 <p className="lg-muted lg-row" style={{ marginTop: 14 }}><Save size={14} /> {t(lang, "saved_locally")}</p>
               )}

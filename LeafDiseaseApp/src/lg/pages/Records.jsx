@@ -9,12 +9,14 @@ export default function Records() {
   const { lang, historyUser, user } = useApp();
   const [scans, setScans] = useState(() => getScans(historyUser));
 
+  const [failed, setFailed] = useState(false);
   const remove = (id) => {
-    deleteScan(historyUser, id);
+    setFailed(!deleteScan(historyUser, id));
     setScans(getScans(historyUser));
   };
   const clearAll = () => {
-    clearScans(historyUser);
+    if (!clearScans(historyUser)) return setFailed(true);
+    setFailed(false);
     setScans([]);
   };
 
@@ -23,6 +25,7 @@ export default function Records() {
       <h1 className="lg-h1">{t(lang, "rec_title")}</h1>
       <p className="lg-sub">{user ? user.username : t(lang, "guest")} · {t(lang, "guest_note")}</p>
 
+      {failed && <p role="alert">{t(lang, "storage_failed")}</p>}
       {scans.length === 0 ? (
         <div className="lg-card lg-empty">{t(lang, "rec_empty")}</div>
       ) : (
@@ -30,7 +33,7 @@ export default function Records() {
           <div className="lg-row" style={{ justifyContent: "flex-end", marginBottom: 12 }}>
             <button className="lg-btn lg-btn-danger" onClick={clearAll}>{t(lang, "rec_clear")}</button>
           </div>
-          <div className="lg-stats" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}>
+          <div className="lg-stats" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 280px), 1fr))" }}>
             {scans.map((s) => {
               const p = parseClass(s.disease);
               return (

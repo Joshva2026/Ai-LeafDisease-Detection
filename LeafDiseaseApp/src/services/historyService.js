@@ -2,12 +2,12 @@
 // Nothing is sent to a server or cloud database.
 const MAX_ENTRIES = 50;
 
-const keyFor = (username) => `leafguard_history_${username || "guest"}`;
+const keyFor = (username) => `leafguard_history_${username === "guest" ? "user:guest" : username || "guest"}`;
 
 export function getScans(username) {
   try {
     const list = JSON.parse(localStorage.getItem(keyFor(username)) || "[]");
-    return Array.isArray(list) ? list : [];
+    return Array.isArray(list) ? list.filter((item) => typeof item?.disease === "string") : [];
   } catch {
     return [];
   }
@@ -29,16 +29,19 @@ export function addScan(username, entry) {
     createdAt: new Date().toISOString(),
   };
   const list = [item, ...getScans(username)];
-  if (!write(username, list)) {
-    write(username, list.slice(0, 10)); // keep the newest few if the device is low on space
-  }
+  if (!write(username, list)) return null;
   return item;
 }
 
 export function deleteScan(username, id) {
-  write(username, getScans(username).filter((s) => s.id !== id));
+  return write(username, getScans(username).filter((s) => s.id !== id));
 }
 
 export function clearScans(username) {
-  localStorage.removeItem(keyFor(username));
+  try {
+    localStorage.removeItem(keyFor(username));
+    return true;
+  } catch {
+    return false;
+  }
 }

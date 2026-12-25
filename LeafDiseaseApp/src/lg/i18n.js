@@ -1,6 +1,8 @@
 // Interface text in English and Tamil. Disease names come from the model's 38 classes (English).
 const STRINGS = {
   en: {
+    switch_camera: "Switch camera",
+    storage_failed: "Could not save changes to this device.",
     capture: "Take photo",
     cancel_camera: "Close camera",
     camera_denied: "Camera access denied. Allow access in settings or choose a photo below.",
@@ -22,7 +24,7 @@ const STRINGS = {
     guest: "Guest",
     guest_note: "Guest scans are saved on this device only.",
     scanner_title: "Scan a leaf",
-    scanner_help: "Take a clear, close photo of one leaf in good daylight. The photo is analysed by the LeafGuard model on the server and is not stored there.",
+    scanner_help: "Take a clear, close photo of one leaf in good daylight. The server analyses the photo. Anyone with the image link can view the processed image for up to one hour.",
     upload: "Choose photo",
     camera: "Open camera",
     analyse: "Analyse leaf",
@@ -165,6 +167,8 @@ const STRINGS = {
     prof_diseased_scans: "Diseased scans",
   },
   ta: {
+    switch_camera: "கேமராவை மாற்று",
+    storage_failed: "இந்தச் சாதனத்தில் மாற்றங்களைச் சேமிக்க முடியவில்லை.",
     capture: "படம் எடு",
     cancel_camera: "கேமராவை மூடு",
     camera_denied: "கேமரா அனுமதி மறுக்கப்பட்டது. அமைப்புகளில் அனுமதிக்கவும் அல்லது கீழே ஒரு படத்தைத் தேர்ந்தெடுக்கவும்.",
@@ -186,7 +190,7 @@ const STRINGS = {
     guest: "விருந்தினர்",
     guest_note: "விருந்தினர் ஸ்கேன்கள் இந்தச் சாதனத்தில் மட்டும் சேமிக்கப்படும்.",
     scanner_title: "இலையை ஸ்கேன் செய்க",
-    scanner_help: "பகல் வெளிச்சத்தில் ஒரு இலையை அருகில் இருந்து தெளிவாகப் படம் எடுக்கவும். படம் சேவையகத்தில் பகுப்பாய்வு செய்யப்படும், சேமிக்கப்படாது.",
+    scanner_help: "பகல் வெளிச்சத்தில் ஒரு இலையை அருகில் இருந்து தெளிவாகப் படம் எடுக்கவும். சேவையகம் படத்தை ஆய்வு செய்யும். பட இணைப்பு உள்ளவர்கள் பதப்படுத்திய படத்தை ஒரு மணி நேரம் வரை பார்க்கலாம்.",
     upload: "படம் தேர்வு செய்க",
     camera: "கேமரா திற",
     analyse: "இலையை ஆய்வு செய்",
