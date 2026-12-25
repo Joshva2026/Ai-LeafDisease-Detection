@@ -1,0 +1,134 @@
+{
+  "n": 14,
+  "exact_or_abstain": 3,
+  "cited": 0,
+  "median_ms": 1.4665,
+  "rows": [
+    {
+      "query": "tomato early blight symptoms",
+      "expected": "Tomato___Early_blight",
+      "observed": "Tomato___Early_blight",
+      "match": true,
+      "cited": false,
+      "evidence_status": null,
+      "elapsed_ms": 7.25
+    },
+    {
+      "query": "potato early blight symptoms",
+      "expected": "Potato___Early_blight",
+      "observed": "Tomato___Early_blight",
+      "match": false,
+      "cited": false,
+      "evidence_status": null,
+      "elapsed_ms": 3.034
+    },
+    {
+      "query": "தக்காளி முன்பருவ இலைக்கருகல் அறிகுறி",
+      "expected": "Tomato___Early_blight",
+      "observed": "",
+      "match": false,
+      "cited": false,
+      "evidence_status": null,
+      "elapsed_ms": 1.576
+    },
+    {
+      "query": "உருளைக்கிழங்கு பின்பருவ அழுகல் அறிகுறி",
+      "expected": "Potato___Late_blight",
+      "observed": "",
+      "match": false,
+      "cited": false,
+      "evidence_status": null,
+      "elapsed_ms": 1.704
+    },
+    {
+      "query": "squash powdery mildew treatment",
+      "expected": "Squash___Powdery_mildew",
+      "observed": "Squash___Powdery_mildew",
+      "match": true,
+      "cited": false,
+      "evidence_status": null,
+      "elapsed_ms": 1.392
+    },
+    {
+      "query": "blueberry powdery mildew symptoms",
+      "expected": "",
+      "observed": "Squash___Powdery_mildew",
+      "match": false,
+      "cited": false,
+      "evidence_status": null,
+      "elapsed_ms": 1.1
+    },
+    {
+      "query": "rose powdery mildew symptoms",
+      "expected": "",
+      "observed": "Squash___Powdery_mildew",
+      "match": false,
+      "cited": false,
+      "evidence_status": null,
+      "elapsed_ms": 1.315
+    },
+    {
+      "query": "early blight symptoms",
+      "expected": "",
+      "observed": "Tomato___Early_blight",
+      "match": false,
+      "cited": false,
+      "evidence_status": null,
+      "elapsed_ms": 1.661
+    },
+    {
+      "query": "apple late blight symptoms",
+      "expected": "",
+      "observed": "Tomato___Late_blight",
+      "match": false,
+      "cited": false,
+      "evidence_status": null,
+      "elapsed_ms": 0.924
+    },
+    {
+      "query": "tomato mosaic symptoms",
+      "expected": "Tomato___Tomato_mosaic_virus",
+      "observed": "",
+      "match": false,
+      "cited": false,
+      "evidence_status": null,
+      "elapsed_ms": 1.146
+    },
+    {
+      "query": "bell pepper bacterial spot treatment",
+      "expected": "Pepper,_bell___Bacterial_spot",
+      "observed": "Tomato___Bacterial_spot",
+      "match": false,
+      "cited": false,
+      "evidence_status": null,
+      "elapsed_ms": 1.541
+    },
+    {
+      "query": "தக்காளி பாக்டீரியா புள்ளி அறிகுறி",
+      "expected": "Tomato___Bacterial_spot",
+      "observed": "",
+      "match": false,
+      "cited": false,
+      "evidence_status": null,
+      "elapsed_ms": 1.338
+    },
+    {
+      "query": "tomato early blight or tomato late blight",
+      "expected": "",
+      "observed": "Tomato___Early_blight",
+      "match": false,
+      "cited": false,
+      "evidence_status": null,
+      "elapsed_ms": 1.341
+    },
+    {
+      "query": "price of airplane ticket",
+      "expected": "",
+      "observed": "",
+      "match": true,
+      "cited": false,
+      "evidence_status": null,
+      "elapsed_ms": 1.743
+    }
+  ]
+}

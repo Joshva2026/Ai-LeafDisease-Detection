@@ -1,0 +1,273 @@
+{
+  "import_s": 6.1757,
+  "load_s": 21.0198,
+  "peak_rss_mib": 859.5,
+  "warm_median_s": 1.2462,
+  "warm_n": 5,
+  "samples": [
+    {
+      "group": "known_crop_photo",
+      "file": "apple_leaf.jpg",
+      "http": 200,
+      "elapsed_s": 2.1999,
+      "label": "Apple___healthy",
+      "confidence": 99.99,
+      "reason": null,
+      "heatmap_valid": true,
+      "response_bytes": 806
+    },
+    {
+      "group": "known_crop_photo",
+      "file": "blueberry_leaf.jpg",
+      "http": 200,
+      "elapsed_s": 0.8379,
+      "label": "Blueberry___healthy",
+      "confidence": 99.98,
+      "reason": null,
+      "heatmap_valid": true,
+      "response_bytes": 881
+    },
+    {
+      "group": "known_crop_photo",
+      "file": "cherry_leaf.jpg",
+      "http": 200,
+      "elapsed_s": 0.6289,
+      "label": "Cherry_(including_sour)___healthy",
+      "confidence": 100.0,
+      "reason": null,
+      "heatmap_valid": true,
+      "response_bytes": 932
+    },
+    {
+      "group": "known_crop_photo",
+      "file": "corn_leaf.jpg",
+      "http": 200,
+      "elapsed_s": 0.8286,
+      "label": "Corn_(maize)___healthy",
+      "confidence": 99.99,
+      "reason": null,
+      "heatmap_valid": true,
+      "response_bytes": 842
+    },
+    {
+      "group": "known_crop_photo",
+      "file": "grape_leaf.jpg",
+      "http": 200,
+      "elapsed_s": 0.6274,
+      "label": "Grape___healthy",
+      "confidence": 65.07,
+      "reason": null,
+      "heatmap_valid": true,
+      "response_bytes": 833
+    },
+    {
+      "group": "known_crop_photo",
+      "file": "orange_leaf.jpg",
+      "http": 200,
+      "elapsed_s": 0.8033,
+      "label": "Orange___Haunglongbing_(Citrus_greening)",
+      "confidence": 100.0,
+      "reason": null,
+      "heatmap_valid": true,
+      "response_bytes": 911
+    },
+    {
+      "group": "known_crop_photo",
+      "file": "peach_leaf.jpg",
+      "http": 200,
+      "elapsed_s": 0.9234,
+      "label": "Peach___healthy",
+      "confidence": 100.0,
+      "reason": null,
+      "heatmap_valid": true,
+      "response_bytes": 813
+    },
+    {
+      "group": "known_crop_photo",
+      "file": "pepper_leaf.jpg",
+      "http": 200,
+      "elapsed_s": 0.9301,
+      "label": "Pepper,_bell___healthy",
+      "confidence": 99.72,
+      "reason": null,
+      "heatmap_valid": true,
+      "response_bytes": 907
+    },
+    {
+      "group": "known_crop_photo",
+      "file": "potato_leaf.jpg",
+      "http": 200,
+      "elapsed_s": 1.6889,
+      "label": "Potato___healthy",
+      "confidence": 74.01,
+      "reason": null,
+      "heatmap_valid": true,
+      "response_bytes": 813
+    },
+    {
+      "group": "known_crop_photo",
+      "file": "raspberry_leaf.jpg",
+      "http": 400,
+      "elapsed_s": 0.7384,
+      "label": null,
+      "confidence": null,
+      "reason": "crop_reference_disagreement",
+      "heatmap_valid": false,
+      "response_bytes": 710
+    },
+    {
+      "group": "known_crop_photo",
+      "file": "soybean_leaf.jpg",
+      "http": 400,
+      "elapsed_s": 1.161,
+      "label": null,
+      "confidence": null,
+      "reason": "crop_reference_disagreement",
+      "heatmap_valid": false,
+      "response_bytes": 710
+    },
+    {
+      "group": "known_crop_photo",
+      "file": "squash_leaf.jpg",
+      "http": 200,
+      "elapsed_s": 1.2213,
+      "label": "Squash___Powdery_mildew",
+      "confidence": 100.0,
+      "reason": null,
+      "heatmap_valid": true,
+      "response_bytes": 825
+    },
+    {
+      "group": "known_crop_photo",
+      "file": "strawberry_leaf.jpg",
+      "http": 200,
+      "elapsed_s": 1.9227,
+      "label": "Strawberry___healthy",
+      "confidence": 99.95,
+      "reason": null,
+      "heatmap_valid": true,
+      "response_bytes": 828
+    },
+    {
+      "group": "known_crop_photo",
+      "file": "tomato_leaf.jpg",
+      "http": 200,
+      "elapsed_s": 1.1306,
+      "label": "Tomato___healthy",
+      "confidence": 99.96,
+      "reason": null,
+      "heatmap_valid": true,
+      "response_bytes": 874
+    },
+    {
+      "group": "named_nonleaf_probe",
+      "file": "test_car.jpg",
+      "http": 400,
+      "elapsed_s": 0.0185,
+      "label": null,
+      "confidence": null,
+      "reason": null,
+      "heatmap_valid": false,
+      "response_bytes": 878
+    },
+    {
+      "group": "named_nonleaf_probe",
+      "file": "test_face.jpg",
+      "http": 400,
+      "elapsed_s": 0.6567,
+      "label": null,
+      "confidence": null,
+      "reason": "unfamiliar_leaf",
+      "heatmap_valid": false,
+      "response_bytes": 635
+    },
+    {
+      "group": "named_nonleaf_probe",
+      "file": "test_scattered.jpg",
+      "http": 400,
+      "elapsed_s": 0.017,
+      "label": null,
+      "confidence": null,
+      "reason": null,
+      "heatmap_valid": false,
+      "response_bytes": 259
+    },
+    {
+      "group": "named_nonleaf_probe",
+      "file": "test_sky.jpg",
+      "http": 400,
+      "elapsed_s": 0.0201,
+      "label": null,
+      "confidence": null,
+      "reason": null,
+      "heatmap_valid": false,
+      "response_bytes": 381
+    },
+    {
+      "group": "named_nonleaf_probe",
+      "file": "test_soil.jpg",
+      "http": 400,
+      "elapsed_s": 0.9781,
+      "label": null,
+      "confidence": null,
+      "reason": "unfamiliar_leaf",
+      "heatmap_valid": false,
+      "response_bytes": 635
+    },
+    {
+      "group": "warm_repeat",
+      "file": "apple_leaf.jpg",
+      "http": 200,
+      "elapsed_s": 1.2462,
+      "label": "Apple___healthy",
+      "confidence": 99.99,
+      "reason": null,
+      "heatmap_valid": true,
+      "response_bytes": 806
+    },
+    {
+      "group": "warm_repeat",
+      "file": "apple_leaf.jpg",
+      "http": 200,
+      "elapsed_s": 1.2807,
+      "label": "Apple___healthy",
+      "confidence": 99.99,
+      "reason": null,
+      "heatmap_valid": true,
+      "response_bytes": 806
+    },
+    {
+      "group": "warm_repeat",
+      "file": "apple_leaf.jpg",
+      "http": 200,
+      "elapsed_s": 0.9002,
+      "label": "Apple___healthy",
+      "confidence": 99.99,
+      "reason": null,
+      "heatmap_valid": true,
+      "response_bytes": 806
+    },
+    {
+      "group": "warm_repeat",
+      "file": "apple_leaf.jpg",
+      "http": 200,
+      "elapsed_s": 0.983,
+      "label": "Apple___healthy",
+      "confidence": 99.99,
+      "reason": null,
+      "heatmap_valid": true,
+      "response_bytes": 806
+    },
+    {
+      "group": "warm_repeat",
+      "file": "apple_leaf.jpg",
+      "http": 200,
+      "elapsed_s": 1.7294,
+      "label": "Apple___healthy",
+      "confidence": 99.99,
+      "reason": null,
+      "heatmap_valid": true,
+      "response_bytes": 806
+    }
+  ]
+}
