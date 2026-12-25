@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from "react";
-import { MessageSquare, X, Send, Bot, User, Loader2, Mic, MicOff, Volume2, VolumeX, ClipboardCheck, AlertCircle } from "lucide-react";
+import { MessageSquare, X, Send, Bot, User, Loader2, Mic, MicOff, ClipboardCheck } from "lucide-react";
 import api from "../../api/api";
-import { t } from "../../data/translations";
 import "./Chatbot.css";
 
 function Chatbot({ currentDisease }) {
@@ -15,7 +14,7 @@ function Chatbot({ currentDisease }) {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
-  const [recognition, setRecognition] = useState(null);
+
   const chatEndRef = useRef(null);
 
   // Auto-scroll to the bottom of the chat list
@@ -26,7 +25,7 @@ function Chatbot({ currentDisease }) {
   }, [messages, loading]);
 
   // Initialize Speech Recognition
-  useEffect(() => {
+  const [recognition] = useState(() => {
     if (typeof window !== "undefined") {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (SpeechRecognition) {
@@ -50,10 +49,11 @@ function Chatbot({ currentDisease }) {
           setIsListening(false);
         };
         
-        setRecognition(recog);
+        return recog;
       }
     }
-  }, []);
+    return null;
+  });
 
   const startListening = () => {
     if (recognition && !isListening) {

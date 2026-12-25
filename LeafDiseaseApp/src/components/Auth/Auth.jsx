@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { 
-  User, Lock, ArrowRight, Leaf, ShieldAlert, MapPin, Camera, 
-  BrainCircuit, Eye, ShieldCheck, ChevronDown, Sparkles, Activity, 
-  Layers, Scan, CheckCircle2, ArrowDown, Play
+  User, Lock, ArrowRight, Leaf, ShieldAlert, MapPin,
+  BrainCircuit, Activity,
+  Layers, Scan, ArrowDown, Play
 } from "lucide-react";
 import api from "../../api/api";
 import "./Auth.css";

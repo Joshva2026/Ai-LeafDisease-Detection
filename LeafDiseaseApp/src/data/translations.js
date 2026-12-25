@@ -208,7 +208,6 @@ export const translations = {
 
     // Additional UI strings
     cancel: "Cancel",
-    saveChanges: "Save Changes",
     settingsPreferences: "Settings & Preferences",
     profilePhoto: "Profile Photo",
     saving: "Saving...",
@@ -455,7 +454,6 @@ export const translations = {
 
     // Additional UI strings
     cancel: "முடி",
-    saveChanges: "மாற்றங்களைச் சேமிக்கவும்",
     settingsPreferences: "அமைப்புகள் & விருப்பங்கள்",
     profilePhoto: "சுயவிவர படம்",
     saving: "சேமிக்கிறது...",
@@ -505,7 +503,6 @@ export const translations = {
     clearHistoryConfirm: "அனைத்து வரலாற்றையும் நீக்க விரும்புகிறீர்களா? இந்தச் செயலை மீண்டும் மாற்ற முடியாது.",
     delete: "நீக்கு",
     deleting: "நீக்குகிறது...",
-    openReport: "அறிக்கை திற",
   }
 };
 

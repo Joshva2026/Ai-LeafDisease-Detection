@@ -9,20 +9,12 @@ import {
   LogOut, 
   User, 
   Bell, 
-  Menu,
   X,
   Globe,
   Sun,
   Moon,
   HelpCircle,
-  Shield,
-  TrendingUp,
-  Calendar,
-  MessageSquare,
-  LayoutDashboard,
   FileText,
-  Search,
-  Plus
 } from "lucide-react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { t } from "../../data/translations";

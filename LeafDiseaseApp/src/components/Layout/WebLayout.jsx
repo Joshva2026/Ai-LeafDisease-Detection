@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { 
-  Home, 
   Search, 
   History, 
   Leaf, 
@@ -12,15 +11,10 @@ import {
   ChevronLeft, 
   ChevronRight,
   Menu,
-  X,
   Globe,
   Sun,
   Moon,
   HelpCircle,
-  Shield,
-  TrendingUp,
-  Calendar,
-  MessageSquare,
   LayoutDashboard,
   FileText
 } from "lucide-react";
@@ -46,7 +40,6 @@ const userNavigation = [
 ];
 
 export function WebLayout({ children, user, onLogout, lang, onLangChange }) {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [theme, setTheme] = useState(() => localStorage.getItem("theme") || "light");

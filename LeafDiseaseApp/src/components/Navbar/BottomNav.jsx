@@ -1,4 +1,4 @@
-import { Home, Camera, Library, History, User2 } from "lucide-react";
+import { Home, Camera, History, User2 } from "lucide-react";
 import { t } from "../../data/translations";
 import "./BottomNav.css";
 

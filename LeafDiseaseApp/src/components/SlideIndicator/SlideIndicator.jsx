@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import './SlideIndicator.css';
 
 function SlideIndicator({ containerSelector = '.scroll-container', sectionSelector = '.slide-section' }) {
