@@ -40,3 +40,15 @@ test("English and Tamil translation keys match, strings are populated",()=>{
   const en=translationKeys("en"),ta=translationKeys("ta");assert.deepEqual(en,ta);
   for(const key of en){assert.ok(t("en",key).trim());assert.ok(t("ta",key).trim());assert.notEqual(t("ta",key),key);}
 });
+
+test("field-journal text and controls meet WCAG AA contrast for token pairs", async()=>{
+  const {readFile}=await import("node:fs/promises");
+  const source=await readFile(new URL("../src/lg/leafguard.css",import.meta.url),"utf8");
+  const parse=block=>Object.fromEntries([...block.matchAll(/(--lg-[\w-]+)\s*:\s*(#[\da-f]{6})(?=\s*;)/gi)].map(m=>[m[1],m[2]]));
+  const light=parse(source.split("/* Field Journal")[1].split('[data-theme="dark"]')[0]);
+  const dark=parse(source.split("/* Field Journal")[1].split('[data-theme="dark"]')[1].split("}")[0]);
+  const luminance=hex=>{const values=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*values[0]+.7152*values[1]+.0722*values[2]};
+  const contrast=(a,b)=>{const l=[luminance(a),luminance(b)].sort((x,y)=>y-x);return (l[0]+.05)/(l[1]+.05)};
+  const pairs=[["ink","card"],["ink","bg"],["muted","card"],["muted","bg"],["green-dark","card"],["green-dark","green-soft"],["on-green","green"],["warn","warn-soft"],["danger","danger-soft"],["film","forest"],["hero-muted","forest"]];
+  for(const [theme,tokens] of [["light",light],["dark",dark]])for(const [fg,bg] of pairs)assert.ok(contrast(tokens["--lg-"+fg],tokens["--lg-"+bg])>=4.5,`${theme}: ${fg} on ${bg}`);
+});

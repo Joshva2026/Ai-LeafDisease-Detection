@@ -82,3 +82,24 @@ describe("App shell theme and language",()=>{
   });
   it("English and Tamil have identical interface keys",()=>expect(translationKeys("en")).toEqual(translationKeys("ta")));
 });
+
+describe("Lazy camera component",()=>{
+  it("shows a translated permission-denied state and offers upload fallback",async()=>{
+    const {default:LiveCamera}=await import("../src/lg/pages/LiveCamera.jsx");
+    const show=HTMLDialogElement.prototype.showModal,close=HTMLDialogElement.prototype.close;
+    HTMLDialogElement.prototype.showModal=function(){this.open=true};
+    HTMLDialogElement.prototype.close=function(){this.open=false};
+    const original=Object.getOwnPropertyDescriptor(navigator,"mediaDevices");
+    Object.defineProperty(navigator,"mediaDevices",{configurable:true,value:{getUserMedia:vi.fn().mockRejectedValue({name:"NotAllowedError"})}});
+    const upload=vi.fn();
+    try{
+      wrapper(<LiveCamera lang="en" onClose={vi.fn()} onCapture={vi.fn()} onUpload={upload}/>);
+      expect(await screen.findByRole("alert")).toHaveProperty("textContent",t("en","camera_denied"));
+      fireEvent.click(screen.getByRole("button",{name:t("en","camera_fallback")}));
+      expect(upload).toHaveBeenCalledOnce();
+    }finally{
+      cleanup();HTMLDialogElement.prototype.showModal=show;HTMLDialogElement.prototype.close=close;
+      if(original)Object.defineProperty(navigator,"mediaDevices",original);else delete navigator.mediaDevices;
+    }
+  });
+});

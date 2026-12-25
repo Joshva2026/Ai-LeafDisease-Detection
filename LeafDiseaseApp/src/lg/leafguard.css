@@ -569,3 +569,4 @@ body,.lg-bg{background:var(--lg-bg)}.lg-bg{display:none}
  .lg-hero-copy{padding:18px 18px 21px}.lg-hero .lg-kicker{margin-bottom:3px}.lg-hero-title{font-size:clamp(29px,8.4vw,36px);margin:9px 0 10px}.lg-hero-lede{font-size:15px;margin-bottom:14px}.lg-hero-actions{gap:7px}.lg-field-note{margin-top:10px}
  .lg-tip-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lg-tip-list li{gap:6px;font-size:12.5px;line-height:1.45}.lg-tips{padding:12px}.lg-scan-heading{margin-bottom:13px}.lg-scan-heading .lg-sub{font-size:15px;line-height:1.4}.lg-scan-heading .lg-h1{font-size:29px}.lg-bottom-nav a{min-height:57px}
 }
+@media(max-width:859px){.lg-hero-photo{width:100%;align-self:stretch}.lg-hero-copy{width:100%}}
