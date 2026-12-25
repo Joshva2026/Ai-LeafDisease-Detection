@@ -23,7 +23,8 @@ load_dotenv()
 
 # Test configuration
 API_DIR = Path(__file__).resolve().parent / "LeafDiseaseAPI"
-BASE_URL = "http://127.0.0.1:10000"
+PORT = int(os.getenv("LEAFGUARD_TEST_PORT", "10000"))
+BASE_URL = f"http://127.0.0.1:{PORT}"
 HEALTH_ENDPOINT = f"{BASE_URL}/health"
 CHAT_ENDPOINT = f"{BASE_URL}/api/chat"
 REPORT_ENDPOINT = f"{BASE_URL}/api/ai/farmer-report"
@@ -92,7 +93,7 @@ class NVIDIATester:
         env["CUDA_VISIBLE_DEVICES"] = "-1"
        
         self.storage = tempfile.TemporaryDirectory()
-        env.update(PORT="10000", DATABASE_PATH=os.path.join(self.storage.name, "test.db"),
+        env.update(PORT=str(PORT), DATABASE_PATH=os.path.join(self.storage.name, "test.db"),
                    UPLOAD_FOLDER=self.storage.name, LEAFGUARD_SECRET=secrets.token_hex(32))
         self.server_process = subprocess.Popen(
             [sys.executable, "app.py"],
@@ -307,7 +308,9 @@ class NVIDIATester:
                 # Check disease-specific content
                 diagnosis = structured_report.get("diagnosis", "")
                 diagnosis_expected = disease_test.get("diagnosis_expected", "")
-                diagnosis_correct = diagnosis_expected.lower() in diagnosis.lower()
+                # Offline reports separate the plant and condition with an em dash.
+                normalized = " ".join(diagnosis.replace("—", " ").casefold().split())
+                diagnosis_correct = diagnosis_expected.casefold() in normalized
                 
                 # Healthy check
                 is_healthy = "healthy" in disease_test["disease"].lower()

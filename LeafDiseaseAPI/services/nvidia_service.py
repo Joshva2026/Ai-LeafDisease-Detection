@@ -1,7 +1,7 @@
 import os
 import json
 import logging
-from openai import OpenAI, APITimeoutError, APIConnectionError, AuthenticationError, RateLimitError, APIError
+
 
 # Set up logging
 logger = logging.getLogger(__name__)
@@ -18,10 +18,12 @@ def call_nvidia_ai_service(user_prompt, system_prompt, response_format=None, tem
     if not nvidia_key or nvidia_key in ("YOUR_NVIDIA_KEY_HERE", "YOUR_API_KEY_HERE"):
         return None, f"NVIDIA API key not configured"
 
+    from openai import OpenAI, APITimeoutError, APIConnectionError, AuthenticationError, RateLimitError, APIError
     try:
         client = OpenAI(
             base_url="https://integrate.api.nvidia.com/v1",
             api_key=nvidia_key,
+            max_retries=0,
             timeout=timeout
         )
 
@@ -49,11 +51,6 @@ def call_nvidia_ai_service(user_prompt, system_prompt, response_format=None, tem
 
         if completion and completion.choices and len(completion.choices) > 0:
             content = completion.choices[0].message.content
-            try:
-                with open("llm_debug.txt", "w", encoding="utf-8") as f:
-                    f.write(content)
-            except Exception:
-                pass
             return content.strip() if content else None, None
 
     except APITimeoutError:

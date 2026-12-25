@@ -43,3 +43,4 @@ Thumbs.db
 # Local signing key and runtime data (never commit)
 instance/
 *.db
+llm_debug.txt

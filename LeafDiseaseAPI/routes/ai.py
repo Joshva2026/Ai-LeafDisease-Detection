@@ -314,6 +314,11 @@ def translate_report():
     if not english_report or not isinstance(english_report, dict):
         return jsonify({"success": False, "error": "Valid English report JSON required"}), 400
 
+    if len(english_report) > 20 or sum(
+        len(value) if isinstance(value, list) else 1 for value in english_report.values()
+    ) > 80:
+        return jsonify(success=False, error="Report contains too many sections or items"), 400
+
     if target_language not in ["ta", "tamil", "தமிழ்"]:
         return jsonify({"success": False, "error": "Only Tamil (ta) is supported for translation currently"}), 400
 
