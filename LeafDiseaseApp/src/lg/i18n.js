@@ -1,6 +1,7 @@
 // Interface text in English and Tamil. Disease names come from the model's 38 classes (English).
 const STRINGS = {
   en: {
+    dark_theme: "Dark theme",
     registry_version: "Registry version",
     brand: "LeafGuard AI",
     tagline: "Leaf disease detection for farmers",
@@ -159,6 +160,7 @@ const STRINGS = {
     prof_diseased_scans: "Diseased scans",
   },
   ta: {
+    dark_theme: "இருண்ட தோற்றம்",
     registry_version: "பதிவேட்டுப் பதிப்பு",
     brand: "LeafGuard AI",
     tagline: "விவசாயிகளுக்கான இலை நோய் கண்டறிதல்",

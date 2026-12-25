@@ -5,7 +5,9 @@ import { getSession, clearSession } from "../services/session";
 
 
 export function AppProvider({ children }) {
-  const [lang, setLangState] = useState(() => localStorage.getItem("lg_lang") || "en");
+  const [lang, setLangState] = useState(() => {
+    try { return localStorage.getItem("lg_lang") || "en"; } catch { return "en"; }
+  });
   const [registry, setRegistry] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -24,7 +26,7 @@ export function AppProvider({ children }) {
   const [session, setSession] = useState(() => getSession());
 
   const setLang = useCallback((next) => {
-    localStorage.setItem("lg_lang", next);
+    try { localStorage.setItem("lg_lang", next); } catch { /* Session only. */ }
     setLangState(next);
   }, []);
 
