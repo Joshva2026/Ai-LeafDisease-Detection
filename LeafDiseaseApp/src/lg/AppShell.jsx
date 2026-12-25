@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Sun, Moon, Home, Leaf, ScanLine, MessageCircle, BookOpen, CloudSun, ClipboardList, LogIn, LogOut, UserRound } from "lucide-react";
 import { useApp } from "./useApp";
+import { useTheme } from "./theme";
 import { t } from "./i18n";
 import "@fontsource/literata/400.css";
 import "@fontsource/literata/700.css";
@@ -11,31 +12,8 @@ import "@fontsource/atkinson-hyperlegible/700.css";
 import "./leafguard.css";
 
 function ThemeToggle({ lang }) {
-  const [choice, setChoice] = useState(() => {
-    try {
-      const saved = localStorage.getItem("lg_theme") ?? localStorage.getItem("leafguard-theme");
-      if (saved === "light" || saved === "dark") return saved;
-    } catch { /* Storage may be disabled. */ }
-    return null;
-  });
-  const [system, setSystem] = useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches);
-  const dark = choice ? choice === "dark" : system;
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const update = () => setSystem(media.matches);
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
-  useEffect(() => {
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
-  }, [dark]);
-
-  function toggle() {
-    const next = dark ? "light" : "dark";
-    setChoice(next);
-    try { localStorage.setItem("lg_theme", next); } catch { /* Keep the in-memory choice. */ }
-  }
+  const { theme, toggle } = useTheme();
+  const dark = theme === "dark";
 
   return (
     <button

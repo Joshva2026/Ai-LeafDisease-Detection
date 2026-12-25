@@ -3,13 +3,16 @@ import { Search, Leaf, BookOpen } from "lucide-react";
 import diseaseData from "../../data/diseaseData";
 import { parseClass } from "../../utils/classNames";
 import { useApp } from "../useApp";
+import { useRegistry } from "../registry";
 import { t } from "../i18n";
 
 const fallback = Object.keys(diseaseData).map(id => ({ id, ...parseClass(id) }));
 const photos = { Apple: "apple", Blueberry: "blueberry", Cherry: "cherry", Corn: "corn", Grape: "grape", Orange: "orange", Peach: "peach", Pepper: "pepper", Potato: "potato", Raspberry: "raspberry", Soybean: "soybean", Squash: "squash", Strawberry: "strawberry", Tomato: "tomato" };
 
 export default function DiseaseGuide() {
-  const { lang, registry } = useApp();
+  const { lang, registry: ctxRegistry } = useApp();
+  const hookRegistry = useRegistry();
+  const registry = ctxRegistry ?? hookRegistry;
   const [query, setQuery] = useState(""), [plant, setPlant] = useState("all"), [status, setStatus] = useState("all");
   const entries = useMemo(() => (registry?.classes ?? fallback).map(e => ({ ...e, info: diseaseData[e.id] })), [registry]);
   const plants = useMemo(() => [...new Set(entries.map(e => e.plant))].sort(), [entries]);

@@ -5,8 +5,10 @@ export const nextTheme = (current) => current === "dark" ? "light" : "dark";
 export function resolveTheme(saved, systemDark) { return saved === "light" || saved === "dark" ? saved : systemDark ? "dark" : "light"; }
 
 function getPreference() {
-  try { const saved = window.localStorage.getItem(THEME_KEY); return saved === "light" || saved === "dark" ? saved : null; }
-  catch { return null; }
+  try {
+    const saved = window.localStorage.getItem(THEME_KEY) ?? window.localStorage.getItem("lg_theme");
+    return saved === "light" || saved === "dark" ? saved : null;
+  } catch { return null; }
 }
 
 export function useTheme() {
