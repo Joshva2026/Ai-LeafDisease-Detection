@@ -19,7 +19,7 @@ const NAV = [
 ];
 
 export default function AppShell({ children }) {
-  const { lang, setLang, user, signOut } = useApp();
+  const { registry, lang, setLang, user, signOut } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -91,6 +91,7 @@ export default function AppShell({ children }) {
           <div>
             {!user && <div>{t(lang, "guest_note")}</div>}
             <div className="lg-credit">Background photos: Bence Balla-Schottner, Dreamy Robin, Nandhu Kumar on Unsplash</div>
+            {registry && <div>{t(lang, "registry_version")} {registry.registry_version}</div>}
             <div>© {new Date().getFullYear()} LeafGuard AI</div>
           </div>
         </div>

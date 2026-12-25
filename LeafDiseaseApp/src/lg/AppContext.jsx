@@ -1,10 +1,26 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
+import api from "../api/api";
 import { AppContext } from "./context";
 import { getSession, clearSession } from "../services/session";
 
 
 export function AppProvider({ children }) {
   const [lang, setLangState] = useState(() => localStorage.getItem("lg_lang") || "en");
+  const [registry, setRegistry] = useState(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    api.get("/api/v1/classes", { signal: controller.signal })
+      .then(({ data }) => {
+        const valid = data?.success && typeof data.registry_version === "string"
+          && Array.isArray(data.classes) && data.classes.length
+          && data.classes.every((item) => item && typeof item.healthy === "boolean"
+            && [item.id, item.plant, item.condition].every((v) => typeof v === "string" && v.trim()));
+        if (valid && !controller.signal.aborted) setRegistry(data);
+      })
+      .catch(() => { /* The guide has a bundled offline list. */ });
+    return () => controller.abort();
+  }, []);
+
   const [session, setSession] = useState(() => getSession());
 
   const setLang = useCallback((next) => {
@@ -24,7 +40,7 @@ export function AppProvider({ children }) {
   const historyUser = user?.username || null;
 
   return (
-    <AppContext.Provider value={{ lang, setLang, user, historyUser, signedIn, signOut }}>
+    <AppContext.Provider value={{ registry, lang, setLang, user, historyUser, signedIn, signOut }}>
       {children}
     </AppContext.Provider>
   );
