@@ -1,31 +1,32 @@
 import { useEffect, useState } from "react";
 
-const KEY = "leafguard-theme";
+export const THEME_KEY = "leafguard-theme";
+export const nextTheme = (current) => current === "dark" ? "light" : "dark";
+export function resolveTheme(saved, systemDark) { return saved === "light" || saved === "dark" ? saved : systemDark ? "dark" : "light"; }
 
-// Reads the saved choice; falls back to the system setting. Storage can be
-// blocked (private mode, embedded frames), so every access is guarded.
-function initialTheme() {
-  try {
-    const saved = window.localStorage.getItem(KEY);
-    if (saved === "light" || saved === "dark") return saved;
-  } catch {
-    /* storage unavailable: use the system setting */
-  }
-  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+function getPreference() {
+  try { const saved = window.localStorage.getItem(THEME_KEY); return saved === "light" || saved === "dark" ? saved : null; }
+  catch { return null; }
 }
 
 export function useTheme() {
-  const [theme, setTheme] = useState(initialTheme);
-
+  const [choice, setChoice] = useState(getPreference);
+  const [systemDark, setSystemDark] = useState(() => window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false);
+  const theme = resolveTheme(choice,systemDark);
+  useEffect(() => {
+    const media = window.matchMedia?.("(prefers-color-scheme: dark)");
+    const listener = (e) => setSystemDark(e.matches);
+    media?.addEventListener?.("change", listener);
+    return () => media?.removeEventListener?.("change",listener);
+  },[]);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    try {
-      window.localStorage.setItem(KEY, theme);
-    } catch {
-      /* ignore: the choice still applies for this visit */
-    }
-  }, [theme]);
-
-  const toggle = () => setTheme((current) => (current === "dark" ? "light" : "dark"));
-  return { theme, toggle };
+    document.documentElement.style.colorScheme = theme;
+  },[theme]);
+  const toggle = () => {
+    const next = nextTheme(theme);
+    setChoice(next);
+    try { window.localStorage.setItem(THEME_KEY,next); } catch { /* preference still applies */ }
+  };
+  return { theme,toggle };
 }

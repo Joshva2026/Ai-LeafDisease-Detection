@@ -15,7 +15,7 @@ const STRINGS = {
     guest: "Guest",
     guest_note: "Guest scans are saved on this device only.",
     scanner_title: "Scan a leaf",
-    scanner_help: "Take a clear, close photo of one leaf in good daylight. The photo is analysed by the LeafGuard model on the server and is not stored there.",
+    scanner_help: "One clear leaf in daylight. The LeafGuard server analyses your photo without storing it.",
     upload: "Choose photo",
     camera: "Open camera",
     analyse: "Analyse leaf",
@@ -183,7 +183,7 @@ const STRINGS = {
     guest: "விருந்தினர்",
     guest_note: "விருந்தினர் ஸ்கேன்கள் இந்தச் சாதனத்தில் மட்டும் சேமிக்கப்படும்.",
     scanner_title: "இலையை ஸ்கேன் செய்க",
-    scanner_help: "பகல் வெளிச்சத்தில் ஒரு இலையை அருகில் இருந்து தெளிவாகப் படம் எடுக்கவும். படம் சேவையகத்தில் பகுப்பாய்வு செய்யப்படும், சேமிக்கப்படாது.",
+    scanner_help: "பகல் வெளிச்சத்தில் ஓர் இலையைத் தெளிவாகப் படம் எடுக்கவும். சேவையகம் படத்தை ஆய்வு செய்யும்; சேமிக்காது.",
     upload: "படம் தேர்வு செய்க",
     camera: "கேமரா திற",
     analyse: "இலையை ஆய்வு செய்",
@@ -254,10 +254,10 @@ const STRINGS = {
     how_3_title: "இன்றே நடவடிக்கை எடுங்கள்",
     how_3_text: "சிகிச்சை படிகள், தவிர்க்க வேண்டியவை, அதிகாரியை எப்போது அணுக வேண்டும் என்பதைப் பாருங்கள்.",
     tips_title: "படம் எடுக்க குறிப்புகள்",
-    tip_one: "ஒரு இலை, படத்தின் பெரும்பகுதியை நிரப்புமாறு",
-    tip_light: "பிரகாசமான பகல் வெளிச்சம், ஃபிளாஷ் வேண்டாம்",
-    tip_focus: "கை அசையாமல், தெளிவாக ஃபோகஸ் செய்யுங்கள்",
-    tip_plain: "முடிந்தால் எளிய பின்னணி",
+    tip_one: "ஓர் இலை முழுமையாகத் தெரியட்டும்",
+    tip_light: "பகல் வெளிச்சம்; ஃபிளாஷ் வேண்டாம்",
+    tip_focus: "கை அசையாமல் தெளிவாக எடுக்கவும்",
+    tip_plain: "எளிய பின்னணி",
     camera_hint: "உங்கள் போன் கேமரா",
     upload_hint: "JPG, PNG அல்லது WEBP",
     stage_checking: "படம் சரிபார்க்கப்படுகிறது…",
@@ -343,3 +343,33 @@ export function t(lang, key) {
 }
 
 export const CONFIDENCE_KEYS = { High: "confidence_high", Medium: "confidence_medium", Low: "confidence_low" };
+
+const EXTRA = {
+  en: {
+    nav_primary: "Main navigation", nav_mobile: "Mobile navigation", nav_tools: "Field tools", nav_language: "Language", nav_profile: "Profile", language_en: "English", language_ta: "தமிழ்",
+    nav_short_home: "Home", nav_short_scan: "Scan", nav_short_chat: "Chat", nav_short_guide: "Guide", nav_short_advisory: "Weather", nav_short_records: "Records",
+    skip_main: "Skip to content", route_loading: "Loading page…", intro_skip: "Continue to LeafGuard", intro_scan: "Scan", intro_diagnose: "Diagnose", intro_advise: "Advise",
+    hero_eyebrow: "Field intelligence · Leaf health", hero_caption: "Observe. Understand. Act.", hero_photo_alt: "A farmer examines a leaf in a crop field", hero_specimen: "Photo-based leaf analysis", hero_last_empty: "No scans yet", hero_last_desc: "Your most recent scan will appear here.", hero_journal: "Your field journal", home_tools_title: "Explore your field tools", home_unavailable: "No local scan available", home_tip: "Start with one clear leaf in daylight",
+    scanner_step: "Field scan / Capture", scanner_pick: "Choose how to capture", scanner_preview: "Photo ready", scanner_camera_device: "Device camera", scanner_retake: "Retake / reset", scanner_ready: "Ready to analyse", scanner_result_eyebrow: "Your leaf report", scanner_pending: "Waiting for an image", scanner_pending_text: "Upload or capture a leaf to see the diagnosis and actionable advice.",
+    camera_opening: "Starting camera…", camera_fallback: "Choose photo instead", camera_dialog: "Live leaf camera", camera_close_dialog: "Close live camera", camera_capture_unavailable: "The camera is not ready yet.", camera_photo_failed: "Unable to capture a photo. Try again or upload a file.",
+    predict_400: "The server could not accept this photo. Check the photo tips and try a clearer image.", predict_503: "The model is temporarily unavailable. Please try again shortly.", predict_504: "The analysis took too long. Please try another photo.", predict_network: "Cannot reach the LeafGuard server. Check your connection and try again.", predict_unknown: "The analysis could not be completed. Please try again.", predict_decode: "This image cannot be read. Choose a JPG, PNG or WebP file.", predict_details: "Server details", action_unavailable: "No treatment guidance is available for this condition yet. Consult an agriculture officer.", action_healthy: "Monitor the leaf and inspect nearby plants regularly.", data_language_note: "Disease and treatment details are provided by the model or guide in their available language.", source_registry: "Live model registry", source_bundled: "Offline disease guide", guide_no_info: "Detailed guidance is not yet available for this condition.", guide_status: "Leaf status", guide_all_status: "All conditions",
+    weather_source: "Open-Meteo forecast", weather_rain_short: "Rain", weather_humidity_short: "Humidity", weather_error: "Unable to load the forecast. Please try again.", weather_retry: "Retry forecast", account_error: "Unable to complete this request. Please try again.", auth_error_login: "Sign in failed. Check your details and try again.", auth_error_register: "Could not create the account. Check your details and try again.",
+    record_confirm_clear: "Clear all scan records saved on this device?", records_local_note: "Scan records are stored on this device.", chat_busy: "Preparing a reply…", chat_guide_no_match: "No matching condition in the local guide. Try a crop name and symptom.", chat_guide_healthy: "Healthy leaf", chat_guide_confirm: "Confirm with a local agriculture officer before applying treatment.", chat_guide_lang: "Local reference information is in English.", chat_message_log: "Conversation", chat_assistant: "Field assistant",
+    footer_copyright: "LeafGuard AI"
+  },
+  ta: {
+    nav_primary: "முதன்மை வழிசெலுத்தல்", nav_mobile: "கைப்பேசி வழிசெலுத்தல்", nav_tools: "கள கருவிகள்", nav_language: "மொழி", nav_profile: "சுயவிவரம்", language_en: "English", language_ta: "தமிழ்",
+    nav_short_home: "முகப்பு", nav_short_scan: "ஸ்கேன்", nav_short_chat: "அரட்டை", nav_short_guide: "நோய்கள்", nav_short_advisory: "வானிலை", nav_short_records: "பதிவு",
+    skip_main: "உள்ளடக்கத்திற்குச் செல்க", route_loading: "பக்கம் ஏற்றப்படுகிறது…", intro_skip: "LeafGuard-க்கு தொடர்க", intro_scan: "ஸ்கேன்", intro_diagnose: "கண்டறிதல்", intro_advise: "ஆலோசனை",
+    hero_eyebrow: "கள அறிவு · இலை ஆரோக்கியம்", hero_caption: "கவனி. புரிந்துகொள். செயல்படு.", hero_photo_alt: "வயலில் இலையை ஆராயும் விவசாயி", hero_specimen: "படத்தின் மூலம் இலை ஆய்வு", hero_last_empty: "இதுவரை ஸ்கேன் இல்லை", hero_last_desc: "உங்கள் சமீபத்திய ஸ்கேன் இங்கே தோன்றும்.", hero_journal: "உங்கள் களப் பதிவேடு", home_tools_title: "களக் கருவிகள்", home_unavailable: "உள்ளூர் ஸ்கேன் இல்லை", home_tip: "பகல் வெளிச்சத்தில் தெளிவான ஓர் இலையுடன் தொடங்கவும்",
+    scanner_step: "கள ஸ்கேன் / படம்", scanner_pick: "படம் எடுக்கும் முறையைத் தேர்வு செய்க", scanner_preview: "படம் தயார்", scanner_camera_device: "சாதன கேமரா", scanner_retake: "மீண்டும் எடு / மீட்டமை", scanner_ready: "ஆய்வுக்குத் தயார்", scanner_result_eyebrow: "உங்கள் இலை அறிக்கை", scanner_pending: "படத்திற்காக காத்திருக்கிறது", scanner_pending_text: "கண்டறிதலையும் ஆலோசனையையும் பார்க்க ஓர் இலையின் படத்தைத் தேர்வு செய்யவும்.",
+    camera_opening: "கேமரா தொடங்குகிறது…", camera_fallback: "வேறு படம் தேர்வு செய்க", camera_dialog: "நேரடி இலை கேமரா", camera_close_dialog: "கேமராவை மூடு", camera_capture_unavailable: "கேமரா இன்னும் தயாராகவில்லை.", camera_photo_failed: "படம் எடுக்க முடியவில்லை. மீண்டும் முயற்சி செய்க அல்லது படத்தைத் தேர்வு செய்க.",
+    predict_400: "இந்தப் படத்தைச் சேவையகம் ஏற்கவில்லை. குறிப்புகளைப் பார்த்து தெளிவான படத்தை முயற்சி செய்யவும்.", predict_503: "மாதிரி தற்காலிகமாக கிடைக்கவில்லை. சிறிது நேரம் கழித்து முயற்சி செய்யவும்.", predict_504: "ஆய்வு அதிக நேரம் எடுத்தது. வேறு படத்தை முயற்சிக்கவும்.", predict_network: "LeafGuard சேவையகத்தை அணுக முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சி செய்க.", predict_unknown: "ஆய்வை முடிக்க முடியவில்லை. மீண்டும் முயற்சி செய்க.", predict_decode: "படத்தைப் படிக்க முடியவில்லை. JPG, PNG அல்லது WebP கோப்பைத் தேர்வு செய்க.", predict_details: "சேவையக விவரங்கள்", action_unavailable: "இந்த நிலைக்கான சிகிச்சை வழிகாட்டல் இன்னும் இல்லை. வேளாண் அலுவலரை அணுகவும்.", action_healthy: "இலையையும் அருகிலுள்ள செடிகளையும் தொடர்ந்து கவனியுங்கள்.", data_language_note: "நோய் மற்றும் சிகிச்சை விவரங்கள் மாதிரி அல்லது வழிகாட்டியில் உள்ள மொழியில் வழங்கப்படுகின்றன.", source_registry: "நேரடி மாதிரி பதிவேடு", source_bundled: "இணைப்பில்லா நோய் வழிகாட்டி", guide_no_info: "இந்த நிலைக்கான விரிவான வழிகாட்டல் இன்னும் இல்லை.", guide_status: "இலை நிலை", guide_all_status: "அனைத்து நிலைகள்",
+    weather_source: "Open-Meteo முன்னறிவிப்பு", weather_rain_short: "மழை", weather_humidity_short: "ஈரப்பதம்", weather_error: "வானிலை முன்னறிவிப்பை ஏற்ற முடியவில்லை. மீண்டும் முயற்சி செய்க.", weather_retry: "மீண்டும் ஏற்று", account_error: "கோரிக்கையை முடிக்க முடியவில்லை. மீண்டும் முயற்சி செய்யவும்.", auth_error_login: "உள்நுழைவு தோல்வி. விவரங்களைச் சரிபார்த்து முயற்சி செய்க.", auth_error_register: "கணக்கு உருவாக்க முடியவில்லை. விவரங்களைச் சரிபார்க்கவும்.",
+    record_confirm_clear: "இந்தச் சாதனத்தில் சேமித்த அனைத்து ஸ்கேன் பதிவுகளையும் அழிக்கவா?", records_local_note: "ஸ்கேன் பதிவுகள் இந்தச் சாதனத்தில் சேமிக்கப்பட்டுள்ளன.", chat_busy: "பதில் தயாரிக்கப்படுகிறது…", chat_guide_no_match: "உள்ளூர் வழிகாட்டியில் பொருத்தம் இல்லை. பயிர்ப் பெயர் மற்றும் அறிகுறியை முயற்சி செய்க.", chat_guide_healthy: "ஆரோக்கியமான இலை", chat_guide_confirm: "சிகிச்சைக்கு முன் உள்ளூர் வேளாண் அலுவலரிடம் உறுதி செய்க.", chat_guide_lang: "உள்ளூர் குறிப்பு விவரங்கள் ஆங்கிலத்தில் உள்ளன.", chat_message_log: "உரையாடல்", chat_assistant: "கள உதவியாளர்",
+    footer_copyright: "LeafGuard AI"
+  }
+};
+Object.assign(STRINGS.en, EXTRA.en);
+Object.assign(STRINGS.ta, EXTRA.ta);
+export function translationKeys(lang) { return Object.keys(STRINGS[lang] ?? {}).sort(); }

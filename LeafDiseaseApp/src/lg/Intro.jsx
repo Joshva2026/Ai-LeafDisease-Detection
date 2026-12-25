@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Leaf, ScanLine, Sparkles } from "lucide-react";
 import "./intro.css";
+import { useApp } from "./useApp";
+import { t } from "./i18n";
 
 const TOTAL_MS = 3600;
 
@@ -9,6 +11,8 @@ const TOTAL_MS = 3600;
 // then the whole frame lifts away. Pure CSS/SVG + framer-motion: works offline, no video file.
 export default function Intro({ onDone }) {
   // The intro leaves through its own exit animation; onDone runs only after that finishes.
+  const {lang}=useApp();
+  const reduce=useReducedMotion();
   const [show, setShow] = useState(true);
   const particles = useMemo(
     () => Array.from({ length: 18 }, (_, i) => ({
@@ -22,11 +26,11 @@ export default function Intro({ onDone }) {
   );
 
   useEffect(() => {
-    const timer = setTimeout(() => setShow(false), TOTAL_MS);
+    const timer = setTimeout(() => setShow(false), reduce ? 0 : TOTAL_MS);
     return () => clearTimeout(timer);
-  }, []);
+  }, [reduce]);
 
-  const name = "LeafGuard AI".split("");
+  const name = t(lang,"brand").split("");
 
   return (
     <AnimatePresence onExitComplete={onDone}>
@@ -34,12 +38,13 @@ export default function Intro({ onDone }) {
       <motion.div
         key="intro"
         className="lg-intro"
-        role="presentation"
+        role="dialog" aria-modal="true" aria-label={t(lang,"brand")}
         onClick={() => setShow(false)}
+        onKeyDown={e => { if (e.key === "Escape") setShow(false); if(e.key==="Tab"){e.preventDefault();e.currentTarget.querySelector(".lg-intro-skip")?.focus();} }}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0, scale: 1.02, filter: "blur(10px)" }}
-        transition={{ duration: 1.1, ease: [0.4, 0, 0.2, 1] }}
+        transition={{ duration: reduce ? 0 : 1.1, ease: [0.4, 0, 0.2, 1] }}
       >
         <div className="lg-intro-glow" aria-hidden="true" />
         {particles.map((p) => (
@@ -88,7 +93,7 @@ export default function Intro({ onDone }) {
             />
           </motion.div>
 
-          <h1 className="lg-intro-name" aria-label="LeafGuard AI">
+          <h1 className="lg-intro-name" aria-label={t(lang,"brand")}>
             {name.map((ch, i) => (
               <motion.span
                 key={i}
@@ -108,17 +113,17 @@ export default function Intro({ onDone }) {
             animate={{ opacity: 1, letterSpacing: "0.12em" }}
             transition={{ duration: 1.2, delay: 2.7 }}
           >
-            <Sparkles size={14} /> விவசாயிகளுக்கான இலை நோய் கண்டறிதல் <Sparkles size={14} />
+            <Sparkles size={14} /> {t(lang,"tagline")} <Sparkles size={14} />
           </motion.p>
 
           <motion.div className="lg-intro-icons" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 3.0, duration: 0.6 }}>
-            <span><ScanLine size={16} /> Scan</span>
-            <span><Leaf size={16} /> Diagnose</span>
-            <span><Sparkles size={16} /> Advise</span>
+            <span><ScanLine size={16} /> {t(lang,"intro_scan")}</span>
+            <span><Leaf size={16} /> {t(lang,"intro_diagnose")}</span>
+            <span><Sparkles size={16} /> {t(lang,"intro_advise")}</span>
           </motion.div>
         </div>
 
-        <span className="lg-intro-skip">Tap to continue</span>
+        <button type="button" className="lg-intro-skip" autoFocus onClick={()=>setShow(false)}>{t(lang,"intro_skip")}</button>
       </motion.div>
       )}
     </AnimatePresence>

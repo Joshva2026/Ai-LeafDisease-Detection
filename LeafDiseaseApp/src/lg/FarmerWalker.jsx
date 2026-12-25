@@ -1,10 +1,11 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 // Cartoon village farmer. He walks in when the sign-in page opens, stands while you sign in,
 // and walks off to the right after a successful sign-in (onLeft then opens the app).
 // phase: "enter" | "idle" | "busy" | "leave"
 export default function FarmerWalker({ phase, onEntered, onLeft }) {
-  const walking = phase !== "idle";
+  const reduce = useReducedMotion();
+  const walking = !reduce && phase !== "idle";
 
   const legSwing = walking
     ? { rotate: [-22, 22, -22], transition: { duration: 0.7, repeat: Infinity, ease: "easeInOut" } }
@@ -21,7 +22,7 @@ export default function FarmerWalker({ phase, onEntered, onLeft }) {
         initial={{ x: -260 }}
         animate={{ x: phase === "leave" ? 420 : 0 }}
         transition={
-          phase === "leave"
+          reduce ? {duration: 0} : phase === "leave"
             ? { duration: 1.6, ease: "easeIn" }
             : { duration: 1.8, ease: [0.22, 1, 0.36, 1] }
         }
