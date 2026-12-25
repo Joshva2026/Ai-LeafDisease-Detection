@@ -48,6 +48,7 @@ cv2 = None
 _load_lock = Lock()
 model = None
 grad_model = None
+feature_model = None
 last_conv_layer_name = None
 _model_loading = False
 _model_load_error = None
@@ -66,7 +67,7 @@ def start_request():
 
 @app.after_request
 def log_request(response):
-    if request.endpoint in {"serve_upload", "get_image_base64", "login", "update_profile", "predict"}:
+    if request.path.startswith("/api/ai/") or request.path == "/api/chat" or request.endpoint in {"serve_upload", "get_image_base64", "login", "update_profile", "predict"}:
         response.headers["Cache-Control"] = "private, no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Request-ID"] = g.request_id
@@ -80,15 +81,30 @@ def log_request(response):
 
 
 # ── CORS ──────────────────────────────────────────────────────────────────
-# Allow the deployed frontend (Vercel) + localhost dev.  Update with your
-# production domain(s) as needed.
-# Only the local dev server and the Capacitor Android/iOS web views may call the API by default.
-# Set CORS_ORIGINS in the environment to add your deployed web domain (comma-separated).
-_cors_origins = os.getenv(
-    "CORS_ORIGINS",
-    "http://localhost:5173,http://localhost:4173,http://localhost,https://localhost,capacitor://localhost"
-)
-CORS(app, expose_headers=["X-Request-ID"], resources={r"/*": {"origins": _cors_origins.split(",") if _cors_origins != "*" else "*"}})
+PRODUCTION = os.getenv("LEAFGUARD_ENV") == "production" or os.getenv("RENDER") == "true"
+
+
+def cors_origins(configured, production):
+    from urllib.parse import urlsplit
+    origins = ["https://localhost", "capacitor://localhost"]
+    if not production:
+        origins.extend(["http://localhost:5173", "http://localhost:4173", "http://localhost"])
+    for item in configured.split(","):
+        origin = item.strip().rstrip("/")
+        if not origin:
+            continue
+        if origin == "*" and not production:
+            return "*"
+        url = urlsplit(origin)
+        if (not url.hostname or url.username is not None or url.path or url.query or url.fragment
+                or url.scheme not in ({"https"} if production else {"https", "http", "capacitor"})
+                or re.search(r"[^a-zA-Z0-9.:_-]", url.netloc)):
+            raise ValueError("CORS_ORIGINS must contain exact web origins")
+        origins.append(origin)
+    return origins
+
+
+CORS(app, expose_headers=["X-Request-ID"], origins=cors_origins(os.getenv("CORS_ORIGINS", ""), PRODUCTION))
 
 # ── Register AI blueprint ─────────────────────────────────────────────────
 from routes.ai import ai_bp
@@ -152,14 +168,16 @@ def init_db():
         conn.close()
         print("[OK] Database initialized")
     except Exception as e:
+        if PRODUCTION:
+            raise RuntimeError("Account database unavailable") from e
         print(f"[WARN] Database init failed: {e}")
 
 init_db()
 
 # ── Lazy model loader ────────────────────────────────────────────────────
 def _load_model():
-    """Load TensorFlow model lazily on first prediction request."""
-    global tf, np, Image, cv2, model, grad_model, last_conv_layer_name, _model_loading, _model_load_error
+    """Load the selected runtime lazily on the first eligible prediction."""
+    global tf, np, Image, cv2, model, grad_model, feature_model, last_conv_layer_name, _model_loading, _model_load_error
 
     if model is not None:
         return True
@@ -172,12 +190,10 @@ def _load_model():
     try:
         if model is not None:
             return True
-        import tensorflow as tf_mod
         import numpy as np_mod
         from PIL import Image as Image_mod
         import cv2 as cv2_mod
 
-        tf = tf_mod
         np = np_mod
         Image = Image_mod
         cv2 = cv2_mod
@@ -187,6 +203,13 @@ def _load_model():
             print(f"[WARN] {_model_load_error}")
             return False
 
+        if directory := os.getenv("LEAFGUARD_LITE_DIR"):
+            from lite import LiteModel
+            model = LiteModel(directory, MODEL_PATH)
+            return True
+
+        import tensorflow as tf_mod
+        tf = tf_mod
         candidate = tf.keras.models.load_model(MODEL_PATH, compile=False)
         if candidate.input_shape != (None, 224, 224, 3) or candidate.output_shape != (None, len(class_names)):
             raise ValueError("Unexpected model input or registry size")
@@ -196,6 +219,9 @@ def _load_model():
         grad_model = tf.keras.models.Model(
             inputs=candidate.input,
             outputs=[candidate.get_layer(last_conv_layer_name).output, candidate.output]
+        )
+        feature_model = tf.keras.Model(
+            candidate.input, [candidate.output, candidate.get_layer("global_average_pooling2d").output]
         )
         model = candidate
         print("[OK] Grad-CAM explainability model initialized")
@@ -256,7 +282,21 @@ def home():
         "model_path": MODEL_PATH
     })
 
+@app.route("/ready")
+@limiter.exempt
+def ready():
+    # Check prerequisites without forcing a TensorFlow cold start.
+    ok = not _model_load_error and os.path.isfile(MODEL_PATH)
+    try:
+        with db_conn() as conn:
+            conn.execute("SELECT id FROM users LIMIT 1")
+    except sqlite3.Error:
+        ok = False
+    return jsonify(ready=ok, model_loaded=model is not None), 200 if ok else 503
+
+
 @app.route("/health")
+@limiter.exempt
 def health_check():
     return jsonify({
         "status": "healthy",
@@ -357,6 +397,8 @@ def is_likely_leaf(img):
 # ── Grad-CAM ─────────────────────────────────────────────────────────────
 
 def make_gradcam_heatmap(img_array, grad_model, pred_index=None):
+    if grad_model is None:
+        raise ValueError("Missing Grad-CAM model")
     import tensorflow as tf_mod
     with tf_mod.GradientTape() as tape:
         last_conv_layer_output, preds = grad_model(img_array)
@@ -400,6 +442,7 @@ app.config["INFERENCE_TIMEOUT_SECONDS"] = _inference_timeout()
 # completion, even after the HTTP response, so no unbounded queue accumulates.
 _inference_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="inference")
 _inference_slots = BoundedSemaphore(1)
+_decode_slot = BoundedSemaphore(1)
 
 
 class InferenceTimeout(Exception):
@@ -407,20 +450,32 @@ class InferenceTimeout(Exception):
 
 
 def _run_inference(deadline, fn, *args, **kwargs):
+    slots = _inference_slots
     remaining = deadline - time.monotonic()
-    if remaining <= 0 or not _inference_slots.acquire(timeout=remaining):
+    if remaining <= 0 or not slots.acquire(timeout=remaining):
         raise InferenceTimeout
     try:
         future = _inference_pool.submit(fn, *args, **kwargs)
     except Exception:
-        _inference_slots.release()
+        slots.release()
         raise
-    future.add_done_callback(lambda _: _inference_slots.release())
+    future.add_done_callback(lambda _: slots.release())
     done, _ = wait([future], timeout=max(0, deadline - time.monotonic()))
     if not done:
         future.cancel()
         raise InferenceTimeout
     return future.result()
+
+
+def _predict_features(batch):
+    # One forward pass per classification. Keep all model calls inside the
+    # existing single-slot worker, including the LiteRT interpreter.
+    if hasattr(model, "evaluate_leaf"):
+        return model.evaluate_leaf(batch)
+    if feature_model is not None:
+        probabilities, embedding = feature_model(batch, training=False)
+        return probabilities.numpy(), None, embedding.numpy()
+    return model.predict(batch, verbose=0), None, None
 
 
 @app.route("/predict", methods=["POST"])
@@ -440,7 +495,9 @@ def predict():
         return jsonify({"success": False, "error": "Unsupported file format. Please upload JPG, PNG, or WEBP."}), 400
 
     try:
-        img = images.decode(file.stream, ext)
+        # Limit simultaneous full-resolution buffers, independently of inference.
+        with _decode_slot:
+            img = images.decode(file.stream, ext)
     except (OSError, ValueError, SyntaxError, images.Image.DecompressionBombError):
         return jsonify({"success": False, "error": "Invalid or corrupted image file."}), 400
 
@@ -463,7 +520,14 @@ def predict():
         img_array = np.expand_dims(img_array, axis=0)
 
         deadline = time.monotonic() + app.config["INFERENCE_TIMEOUT_SECONDS"]
-        prediction = _run_inference(deadline, model.predict, img_array, verbose=0)
+        prediction, heatmap, embedding = _run_inference(deadline, _predict_features, img_array)
+        if embedding is not None:
+            from novelty import resembles_leaf
+            if not resembles_leaf(embedding):
+                return jsonify(success=False, error=(
+                    "This photo does not resemble the supported leaf examples. Try a clear close-up. / "
+                    "படம் ஆதரிக்கப்படும் இலை மாதிரிகளுடன் பொருந்தவில்லை. இலையை அருகில் தெளிவாகப் படம் எடுக்கவும்."
+                )), 400
 
         top_indices = np.argsort(prediction[0])[-3:][::-1]
         top_predictions = []
@@ -516,9 +580,10 @@ def predict():
         img.save(filepath, format=images.FORMATS[ext], quality=95)
         gradcam_url = None
         try:
-            heatmap = _run_inference(
-                deadline, make_gradcam_heatmap, img_array, grad_model, pred_index=int(top_indices[0])
-            )
+            if heatmap is None:
+                heatmap = _run_inference(
+                    deadline, make_gradcam_heatmap, img_array, grad_model, pred_index=int(top_indices[0])
+                )
             gradcam_filename = f"gradcam_{safe_filename}"
             gradcam_path = os.path.join(UPLOAD_FOLDER, gradcam_filename)
             save_and_display_gradcam(filepath, heatmap, gradcam_path)
@@ -590,16 +655,21 @@ PASSWORD_HINT = "Password must be at least 8 characters with an uppercase letter
 
 def _load_signing_key():
     env_key = os.getenv("LEAFGUARD_SECRET", "").strip()
+    if PRODUCTION and len(env_key) < 32:
+        raise RuntimeError("Provide a strong LEAFGUARD_SECRET of at least 32 characters")
     if env_key:
         return env_key
     key_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "instance")
     key_path = os.path.join(key_dir, "secret.key")
     os.makedirs(key_dir, exist_ok=True)
     if not os.path.exists(key_path):
-        with open(key_path, "w") as fh:
+        with os.fdopen(os.open(key_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as fh:
             fh.write(secrets.token_hex(32))
     with open(key_path) as fh:
-        return fh.read().strip()
+        key = fh.read().strip()
+        if not key:
+            raise RuntimeError("Empty signing key")
+        return key
 
 
 _token_serializer = URLSafeTimedSerializer(_load_signing_key(), salt="leafguard-session")
@@ -628,6 +698,8 @@ def require_login_for_ai_routes():
         if request.method != "OPTIONS" and not username_from_request():
             return jsonify({"success": False, "error": "Please sign in to use this feature."}), 401
     if request.method == "POST" and request.path.startswith("/api/"):
+        if request.path.startswith("/api/ai/") or request.path == "/api/chat":
+            request.max_content_length = min(app.config["MAX_CONTENT_LENGTH"], 128 * 1024)
         data = request.get_json(silent=True)
         if not isinstance(data, dict):
             return jsonify(success=False, error="Expected a JSON object."), 400
@@ -639,7 +711,7 @@ def require_login_for_ai_routes():
             return jsonify(success=False, error="Invalid text field."), 400
         if request.path == "/api/chat":
             history = data.get("history", [])
-            if not isinstance(history, list) or any(
+            if not isinstance(history, list) or len(history) > 100 or any(
                 not isinstance(item, dict) or not isinstance(item.get("content", ""), str)
                 or not isinstance(item.get("role", ""), str) for item in history
             ):

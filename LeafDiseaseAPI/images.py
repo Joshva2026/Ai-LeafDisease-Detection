@@ -18,7 +18,10 @@ def decode(stream, ext):
     with Image.open(stream, formats=[FORMATS[ext]]) as source:
         if source.width * source.height > MAX_PIXELS or getattr(source, "is_animated", False):
             raise ValueError("Expected a single, bounded photograph")
-        photo = ImageOps.exif_transpose(source).convert("RGB")
+        ImageOps.exif_transpose(source, in_place=True)
+        if source.mode == "RGB":
+            source.thumbnail((1024, 1024))
+        photo = source.convert("RGB")
         photo.thumbnail((1024, 1024))
         photo.info.clear()
         return photo
