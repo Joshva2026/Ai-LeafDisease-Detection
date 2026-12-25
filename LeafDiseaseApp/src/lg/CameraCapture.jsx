@@ -34,6 +34,7 @@ export default function CameraCapture({ lang, onPhoto }) {
 
   async function start(deviceId) {
     if (!navigator.mediaDevices?.getUserMedia) {
+      setError("camera_unsupported");
       nativeInput.current.click();
       return;
     }
@@ -67,7 +68,10 @@ export default function CameraCapture({ lang, onPhoto }) {
         }
       }
     } catch (err) {
-      if (id === attempt.current) close(err.name === "NotAllowedError" ? "camera_denied" : "camera_failed");
+      if (id !== attempt.current) return;
+      if (["NotAllowedError", "SecurityError"].includes(err.name)) close("camera_denied");
+      else if (["NotFoundError", "OverconstrainedError"].includes(err.name)) close("camera_none");
+      else close("camera_error");
     }
   }
 
@@ -94,8 +98,12 @@ export default function CameraCapture({ lang, onPhoto }) {
     <>
       <input ref={nativeInput} type="file" accept="image/*" capture="environment" hidden
         onChange={(event) => onPhoto(event.target.files?.[0])} />
-      <video ref={video} hidden={!open} className="lg-preview" muted playsInline
-        onCanPlay={() => setReady(true)} aria-label={t(lang, "camera")} />
+      <div className="lg-live" hidden={!open}>
+        <video ref={video} className="lg-preview" muted playsInline
+          onCanPlay={() => setReady(true)} aria-label={t(lang, "camera")} />
+        {ready && <div className="lg-live-frame" aria-hidden="true" />}
+        <p className="lg-live-hint">{t(lang, "camera_frame_hint")}</p>
+      </div>
       {open ? (
         <div className="lg-row">
           <button type="button" className="lg-btn" disabled={!ready} onClick={capture}>{t(lang, "capture")}</button>

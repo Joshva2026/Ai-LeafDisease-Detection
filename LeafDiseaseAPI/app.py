@@ -53,12 +53,14 @@ _model_loading = False
 _model_load_error = None
 
 app = Flask(__name__)
-app.logger.setLevel(logging.INFO)
+app.logger.setLevel(os.getenv("LOG_LEVEL", "INFO").upper())
+_REQUEST_ID_RE = re.compile(r"[A-Za-z0-9._-]{1,64}")
 
 
 @app.before_request
 def start_request():
-    g.request_id = uuid.uuid4().hex
+    incoming = request.headers.get("X-Request-ID", "")
+    g.request_id = incoming if _REQUEST_ID_RE.fullmatch(incoming) else uuid.uuid4().hex
     g.started_at = time.monotonic()
 
 
@@ -387,7 +389,7 @@ def save_and_display_gradcam(img_path, heatmap, cam_path, alpha=0.4):
 
 def _inference_timeout():
     try:
-        seconds = float(os.getenv("INFERENCE_TIMEOUT_SECONDS", "30"))
+        seconds = float(os.getenv("INFERENCE_TIMEOUT_SECONDS", os.getenv("INFERENCE_TIMEOUT_S", "30")))
     except ValueError:
         seconds = 0
     return seconds if math.isfinite(seconds) and seconds > 0 else 30.0
@@ -396,8 +398,8 @@ def _inference_timeout():
 app.config["INFERENCE_TIMEOUT_SECONDS"] = _inference_timeout()
 # A running TensorFlow call cannot be interrupted safely. Hold its slot until
 # completion, even after the HTTP response, so no unbounded queue accumulates.
-_inference_pool = ThreadPoolExecutor(max_workers=2)
-_inference_slots = BoundedSemaphore(2)
+_inference_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="inference")
+_inference_slots = BoundedSemaphore(1)
 
 
 class InferenceTimeout(Exception):
@@ -541,6 +543,7 @@ def predict():
         })
 
     except InferenceTimeout:
+        app.logger.warning("inference_timeout request_id=%s", g.request_id)
         return jsonify({"success": False, "error": "Inference timed out. Please try again."}), 504
     except Exception:
         app.logger.exception("request_id=%s processing failed", g.request_id)

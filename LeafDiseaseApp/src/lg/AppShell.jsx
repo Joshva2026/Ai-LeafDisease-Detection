@@ -13,7 +13,7 @@ import "./leafguard.css";
 function ThemeToggle({ lang }) {
   const [choice, setChoice] = useState(() => {
     try {
-      const saved = localStorage.getItem("lg_theme");
+      const saved = localStorage.getItem("lg_theme") ?? localStorage.getItem("leafguard-theme");
       if (saved === "light" || saved === "dark") return saved;
     } catch { /* Storage may be disabled. */ }
     return null;
@@ -38,7 +38,7 @@ function ThemeToggle({ lang }) {
   }
 
   return (
-    <button className="lg-chip-btn" onClick={toggle} aria-pressed={dark} aria-label={t(lang, "dark_theme")}>
+    <button className="lg-chip-btn" onClick={toggle} title={dark ? t(lang, "theme_to_light") : t(lang, "theme_to_dark")} aria-pressed={dark} aria-label={t(lang, "dark_theme")}>
       {dark ? <Sun size={18} /> : <Moon size={18} />}
     </button>
   );
@@ -128,7 +128,7 @@ export default function AppShell({ children }) {
           <div>
             {!user && <div>{t(lang, "guest_note")}</div>}
             <div className="lg-credit">{t(lang, "photo_credit")} · Bence Balla-Schottner, Dreamy Robin, Nandhu Kumar on Unsplash</div>
-            {registry && <div>{t(lang, "registry_version")} {registry.registry_version}</div>}
+            {registry && <div>{t(lang, "registry_info").replace("{count}", registry.classes.length).replace("{version}", registry.registry_version)}</div>}
             <div>© {new Date().getFullYear()} LeafGuard AI</div>
           </div>
         </div>

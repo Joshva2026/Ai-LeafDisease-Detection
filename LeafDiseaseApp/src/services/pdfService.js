@@ -29,6 +29,26 @@ export const generateScanPDF = async ({
     format: 'a4',
   });
 
+  let font;
+  if (lang === "ta") {
+    try {
+      const response = await fetch("/fonts/NotoSansTamil-Regular.ttf");
+      if (!response.ok) throw new Error("Font unavailable");
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      let binary = "";
+      for (let i = 0; i < bytes.length; i += 8192) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+      }
+      const file = "NotoSansTamil-Regular.ttf";
+      doc.addFileToVFS(file, btoa(binary));
+      for (const style of ["normal", "bold"]) doc.addFont(file, "NotoSansTamil", style);
+      font = "NotoSansTamil";
+      doc.setFont(font);
+    } catch {
+      console.warn("Tamil font unavailable for PDF report");
+    }
+  }
+
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
   const margin = 20;
@@ -43,7 +63,7 @@ export const generateScanPDF = async ({
   const addText = (text, x, y, options = {}) => {
     const { fontSize = 10, color = darkColor, fontStyle = 'normal', maxWidth = pageWidth - 2 * margin } = options;
     doc.setFontSize(fontSize);
-    doc.setFont(lang === 'ta' ? 'NotoSansTamil' : undefined, fontStyle);
+    doc.setFont(font, fontStyle);
     doc.setTextColor(...color);
     const lines = doc.splitTextToSize(text, maxWidth);
     doc.text(lines, x, y);

@@ -11,7 +11,7 @@ export function AppProvider({ children }) {
   const [registry, setRegistry] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
-    api.get("/api/v1/classes", { signal: controller.signal })
+    api.get("/api/v1/classes", { signal: controller.signal, timeout: 8000 })
       .then(({ data }) => {
         const valid = data?.success && typeof data.registry_version === "string"
           && Array.isArray(data.classes) && data.classes.length

@@ -1,0 +1,4 @@
+NotoSansTamil-Regular.ttf
+Source: Google Fonts, https://github.com/google/fonts (ofl/notosanstamil)
+Licence: SIL Open Font License 1.1, https://openfontlicense.org
+Used for Tamil text in generated PDF reports.

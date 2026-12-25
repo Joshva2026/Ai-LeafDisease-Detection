@@ -71,3 +71,21 @@ def test_profile_owner_and_chat(api_client):
 
 def test_wrong_json_shape(api_client):
     assert api_client.post("/api/auth/login", json=["invalid"]).status_code == 400
+
+
+@pytest.mark.parametrize("value", ["edge-A_1.2", "bad id", "x" * 65])
+def test_request_id_propagation(api_client, value):
+    result = api_client.get("/health", headers={"X-Request-ID": value})
+    actual = result.headers["X-Request-ID"]
+    if value == "edge-A_1.2":
+        assert actual == value
+    else:
+        assert actual != value and len(actual) == 32
+
+
+def test_timeout_names(app_module, monkeypatch):
+    monkeypatch.delenv("INFERENCE_TIMEOUT_SECONDS", raising=False)
+    monkeypatch.setenv("INFERENCE_TIMEOUT_S", "12")
+    assert app_module._inference_timeout() == 12
+    monkeypatch.setenv("INFERENCE_TIMEOUT_SECONDS", "18")
+    assert app_module._inference_timeout() == 18
