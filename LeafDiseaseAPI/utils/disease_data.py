@@ -47,7 +47,7 @@ DISEASE_DATA = {
     "treatment": "Foliar fungicides applied around tasseling can protect yield.",
     "prevention": "Rotate crops and use tillage to break down infected residue. Plant resistant hybrids."
   },
-  "Corn_(maize)___Common_rust": {
+  "Corn_(maize)___Common_rust_": {
     "description": "Common rust is caused by the fungus Puccinia sorghi, favored by cool, moist conditions.",
     "symptoms": ["Small, circular to elongate reddish-brown pustules on both upper and lower leaf surfaces", "Pustules rupture to release powdery spores"],
     "treatment": "Fungicide applications are rarely cost-effective unless infection is severe on susceptible hybrids early in the season.",
