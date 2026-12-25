@@ -1,0 +1,81 @@
+name: LeafGuard checks
+on:
+  push:
+    branches: [integration/production-2026-phase3, upgrade/production-2026]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      TF_NUM_INTRAOP_THREADS: "2"
+      TF_NUM_INTEROP_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      PUPPETEER_SKIP_DOWNLOAD: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Backend and original Keras model
+        working-directory: LeafDiseaseAPI
+        run: |
+          python -m pip install -r requirements.txt -c constraints-linux.txt pytest
+          python -m pytest -q
+          python test_api.py
+      - name: Local authenticated API integration
+        run: python test_leafguard_api.py
+      - name: Frontend checks
+        working-directory: LeafDiseaseApp
+        run: |
+          npm ci
+          npm run lint
+          node --test tests/*.test.mjs
+          node scratch/test_media_url.js
+          npm run build
+      - name: Browser scanner with real inference and advisory fixtures
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" puppeteer@24
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+          export PUPPETEER_EXECUTABLE_PATH="$(command -v google-chrome)"
+          (cd LeafDiseaseAPI && exec gunicorn --bind 127.0.0.1:10000 --threads 2 --timeout 120 app:app) &
+          api=$!
+          cd LeafDiseaseApp
+          VITE_API_URL=http://127.0.0.1:10000 node node_modules/vite/bin/vite.js --host localhost --strictPort &
+          web=$!
+          trap 'kill "$api" "$web" || true' EXIT
+          curl -fsS --retry-all-errors --retry 15 --retry-delay 1 http://localhost:5173/ >/dev/null
+          curl -fsS --retry-all-errors --retry 15 --retry-delay 1 http://127.0.0.1:10000/ready
+          node run_ui_tests.cjs
+          node test_error_boundary.cjs
+          node test_nvidia_toggle.cjs
+  firestore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: |
+          python -m pip install requests
+          curl -fsSL https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.19.8.jar -o firestore.jar
+          echo '9d43599ed6151199e8d604dc87fac51218e49e5f3a48519b1ae560bbe5e3382d  firestore.jar' | sha256sum -c -
+          java -jar firestore.jar --host 127.0.0.1 --port 8188 --project_id demo-leafguard --rules LeafDiseaseAPI/firestore.rules &
+          emulator=$!
+          trap 'kill "$emulator" || true' EXIT
+          curl -sS --retry-all-errors --retry 30 --retry-delay 1 http://127.0.0.1:8188/ >/dev/null
+          python checks/firestore.py
