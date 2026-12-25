@@ -1,4 +1,5 @@
 import CameraCapture from "../CameraCapture";
+import EvidenceSources from "../EvidenceSources";
 import { useRef, useState, useEffect } from "react";
 import { ImagePlus, Loader2, RotateCcw, CheckCircle2, AlertTriangle, Save, Sun, Focus, Scan, Leaf } from "lucide-react";
 import api, { API_BASE_URL, errorMessage } from "../../api/api";
@@ -39,6 +40,8 @@ export default function LeafScanner() {
 
   const pickFile = (picked) => {
     if (!picked) return;
+    reportRequest.current++;
+    setReportLoading(false);
     setError("");
     setResult(null);
     setAiReport(null);
@@ -61,6 +64,8 @@ export default function LeafScanner() {
 
   const analyse = async () => {
     if (!file) return;
+    reportRequest.current++;
+    setReportLoading(false);
     setLoading(true);
     setStage("checking");
     setError("");
@@ -84,10 +89,10 @@ export default function LeafScanner() {
       setResult(data);
 
       // Signed-in users get an advisory written for this exact disease (NVIDIA route, local data as fallback).
-      if (historyUser) {
+      if (historyUser && data.decision_status !== "needs_verification") {
         const requestId = ++reportRequest.current;
         setReportLoading(true);
-        api.post("/api/ai/farmer-report", { plant: data.plant, disease: data.disease, confidence: data.confidence })
+        api.post("/api/ai/farmer-report", { plant: data.plant, disease: data.disease, confidence: data.confidence, lang })
           .then(({ data: r }) => {
             if (requestId === reportRequest.current && r.success && r.structured_report) setAiReport(r);
           })
@@ -97,6 +102,9 @@ export default function LeafScanner() {
           });
       }
 
+      // A reference disagreement is not a confirmed diagnosis. Require a retake
+      // rather than storing a misleading disease record.
+      if (data.decision_status === "needs_verification") return;
       // Keep a small thumbnail on this device so the record survives without the server copy.
       const thumbCanvas = await resizeToCanvas(file, 240);
       const thumb = thumbCanvas.toDataURL("image/jpeg", 0.6);
@@ -120,7 +128,7 @@ export default function LeafScanner() {
     }
   };
 
-  const info = result ? diseaseData[result.disease] : null;
+  const info = result && result.decision_status !== "needs_verification" ? diseaseData[result.disease] : null;
   const parsed = result ? parseClass(result.disease) : null;
   const tier = result ? confidenceTier(result) : "";
   const gradcamSrc = result?.gradcam_url ? `${API_BASE_URL}${result.gradcam_url}` : "";
@@ -187,15 +195,16 @@ export default function LeafScanner() {
             <>
               <div className="lg-row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
                 <span className="lg-muted">{parsed.plant}</span>
-                <span className={`lg-badge ${result.health_status === "Healthy" ? "" : "lg-badge-warn"}`}>
-                  {result.health_status === "Healthy" ? <CheckCircle2 size={14} /> : <AlertTriangle size={14} />}
-                  {result.health_status === "Healthy" ? t(lang, "healthy") : t(lang, "diseased")}
+                <span className={`lg-badge ${result.health_status === "Healthy" && result.decision_status !== "needs_verification" ? "" : "lg-badge-warn"}`}>
+                  {result.health_status === "Healthy" && result.decision_status !== "needs_verification" ? <CheckCircle2 size={14} /> : <AlertTriangle size={14} />}
+                  {result.decision_status === "needs_verification" ? t(lang,"needs_verification") : result.health_status === "Healthy" ? t(lang, "healthy") : t(lang, "diseased")}
                 </span>
               </div>
               <h2 className="lg-h1" style={{ fontSize: 22, marginTop: 6 }}>
                 {parsed.healthy ? t(lang, "healthy") : parsed.condition}
               </h2>
               <p className="lg-alert lg-alert-warn">{t(lang, "verify_crop")}</p>
+              {result.decision_status === "needs_verification" && <p className="lg-alert lg-alert-warn">{t(lang,"crop_reference_warning")}</p>}
               {!parsed.healthy && <p className="lg-muted" style={{ margin: "4px 0 0" }}>{t(lang, "unassessed")}</p>}
 
               <div style={{ marginTop: 14 }}>
@@ -205,6 +214,7 @@ export default function LeafScanner() {
                     {t(lang, CONFIDENCE_KEYS[tier])} · {result.confidence}%
                   </strong>
                 </div>
+                {result.confidence_type === "uncalibrated_softmax" && <p className="lg-muted">{t(lang,"confidence_uncalibrated")}</p>}
                 <div className="lg-bar" style={{ marginTop: 6 }}><span style={{ width: `${Math.min(100, result.confidence)}%` }} /></div>
                 {tier === "Low" && (
                   <div className="lg-alert lg-alert-warn" style={{ marginTop: 10 }}>{t(lang, "confidence_hint_low")}</div>
@@ -217,7 +227,7 @@ export default function LeafScanner() {
                 </div>
               )}
 
-              {aiReport?.structured_report && (() => {
+              {result.decision_status !== "needs_verification" && aiReport?.structured_report && (() => {
                 const r = aiReport.structured_report;
                 const list = (v) => (Array.isArray(v) ? v : [v]).filter((item) => typeof item === "string" && item.trim());
                 return (
@@ -229,6 +239,7 @@ export default function LeafScanner() {
                       {aiReport.provider === "nvidia_ai" ? `${t(lang, "ai_advisory")} (NVIDIA)` : aiReport.provider === "gemini_ai" ? `${t(lang, "ai_advisory")} (Gemini)` : t(lang, "advisory")}
                     </div>
                     {typeof r.summary === "string" && <p style={{ marginTop: 10 }}>{r.summary}</p>}
+                    <EvidenceSources lang={lang} data={aiReport} />
                     {!parsed.healthy && list(r.immediate_actions).length > 0 && (
                       <>
                         <div className="lg-section-title">{t(lang, "do_today")}</div>
@@ -308,7 +319,7 @@ export default function LeafScanner() {
                 </>
               )}
 
-              {!saved && !loading && <p role="alert">{t(lang, "storage_failed")}</p>}
+              {!saved && !loading && result.decision_status !== "needs_verification" && <p role="alert">{t(lang, "storage_failed")}</p>}
               {saved && (
                 <p className="lg-muted lg-row" style={{ marginTop: 14 }}><Save size={14} /> {t(lang, "saved_locally")}</p>
               )}

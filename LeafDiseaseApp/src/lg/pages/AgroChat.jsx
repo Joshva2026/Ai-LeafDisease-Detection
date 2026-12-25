@@ -4,6 +4,7 @@ import api from "../../api/api";
 import { useApp } from "../useApp";
 import { t } from "../i18n";
 import { localAnswer } from "../knowledge";
+import EvidenceSources from "../EvidenceSources";
 
 // The label is translated; the query stays English because the knowledge base matches English terms.
 const SUGGESTIONS = [
@@ -33,21 +34,26 @@ export default function AgroChat() {
 
     let reply = null;
     let source = "guide";
+    let evidence = null;
     // Signed-in users use the server's guide (same knowledge base, plus any optional AI key you configure).
     if (user) {
       try {
         const { data } = await api.post("/api/chat", { question, lang });
         if (data.success && data.reply) {
           reply = data.reply;
+          evidence = data;
           source = data.provider === "nvidia_ai" || data.provider === "gemini_ai" ? "ai" : "guide";
         }
       } catch {
         reply = null;
       }
     }
-    if (!reply) reply = localAnswer(question);
+    if (!reply) {
+      reply = localAnswer(question, lang);
+      evidence = { evidence_status: "bundled_guide_unverified", sources: [] };
+    }
 
-    setMessages((m) => [...m, { from: "bot", text: reply, source }]);
+    setMessages((m) => [...m, { from: "bot", text: reply, source, evidence }]);
     setBusy(false);
   };
 
@@ -61,6 +67,7 @@ export default function AgroChat() {
           {messages.map((m, i) => (
             <div key={i} className={`lg-msg ${m.from === "user" ? "lg-msg-user" : "lg-msg-bot"}`}>
               {m.text}
+              {m.from === "bot" && <EvidenceSources lang={lang} data={m.evidence} />}
               {m.source === "ai" && <span className="lg-msg-tag">{t(lang, "msg_tag_ai")}</span>}
               {m.source === "guide" && m.from === "bot" && i > 0 && <span className="lg-msg-tag">{t(lang, "msg_tag_guide")}</span>}
             </div>
