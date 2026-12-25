@@ -34,7 +34,7 @@ export default function AppShell({ children }) {
   };
 
   return (
-    <div className="lg-shell">
+    <div className={location.pathname === "/login" && !user ? "lg-shell orchard-shell" : "lg-shell"}>
       <a href="#main-content" className="lg-skip" onClick={(e) => { e.preventDefault(); document.getElementById("main-content")?.focus(); }}>{t(lang,"skip_main")}</a>
       <div className="lg-bg" aria-hidden="true" />
       <header className="lg-header">
@@ -73,7 +73,7 @@ export default function AppShell({ children }) {
                 </button>
               </>
             ) : (
-              <NavLink className="lg-chip-btn" to="/login"><LogIn size={15} /> {t(lang, "sign_in")}</NavLink>
+              location.pathname !== "/login" && <NavLink className="lg-chip-btn" to="/login"><LogIn size={15} /> {t(lang, "sign_in")}</NavLink>
             )}
           </div>
         </div>

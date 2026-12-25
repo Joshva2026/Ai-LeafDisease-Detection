@@ -1,0 +1,91 @@
+.orchard {
+  display:grid;
+  grid-template-columns: 46% minmax(0,1fr);
+  max-width:1060px;
+  margin: 1.5vh auto;
+  background: var(--lg-card);
+  border:1px solid var(--lg-line);
+  border-radius:28px;
+  overflow:hidden;
+  box-shadow:0 24px 64px #102d2015;
+}
+.orchard-art {
+  position:relative;
+  background: radial-gradient(ellipse at 38% 55%,#285b3f,#0d3228 76%);
+  color:#fff7da;
+  padding:42px 7%;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  overflow:hidden;
+  font:400 clamp(28px,3.2vw,44px)/1.26 Literata,"LG Tamil",serif;
+  letter-spacing:-.04em;
+}
+.orchard-art i {
+  font:italic 17px Georgia,serif;
+  letter-spacing:.035em;
+  align-self:end;
+  color:#ece1b7;
+}
+.citrus {position:absolute;width:100%;left:0;bottom:0;height:82%;transform-origin:10% 100%}
+.orchard-panel {width:100%;max-width:500px;margin:auto;padding:48px 44px;min-width:0}
+.orchard-panel h1 {font:700 clamp(30px,3vw,40px)/1.24 Literata,"LG Tamil",serif;letter-spacing:-.045em;margin:0;color:var(--lg-ink)}
+.orchard-panel p,.orchard small {color:var(--lg-muted);line-height:1.48;margin:10px 0 24px}
+.orchard small {margin:0;font-size:14px}
+.orchard .lg-auth-tabs {margin-bottom:22px}
+.orchard button {font-family:inherit;font-size:16px;line-height:1.3}
+.orchard .lg-field>span,.orchard .lg-field>label {display:flex;align-items:center;gap:7px;color:var(--lg-ink);font-size:15px;font-weight:700}
+.orchard .lg-input {width:100%;min-width:0;min-height:49px;font-size:16px;border-radius:12px}
+.orchard-password {position:relative}
+.orchard-password input {padding-right:50px}
+.orchard-password button {position:absolute;right:3px;top:50%;transform:translateY(-50%);border:none;border-radius:9px;background:transparent;color:var(--lg-muted);display:grid;place-items:center;width:44px;height:44px;cursor:pointer}
+.orchard :is(button,input):focus-visible {outline:3px solid var(--lg-green-dark);outline-offset:2px}
+.orchard input:user-invalid {border:2px solid var(--lg-danger)}
+.orchard .lg-auth-submit {min-height:52px;margin-top:8px;border-radius:13px}
+.orchard .lg-auth-guest {margin-top:16px;border-top:1px solid var(--lg-line);padding:15px 0 6px}
+.orchard .orchard-note {text-align:center;font-size:14px;margin:0}
+.orchard button:disabled {cursor:wait;opacity:.72}
+.orchard-password button:hover {background:var(--lg-subtle)}
+.orchard .lg-auth-guest:hover {text-decoration:underline;text-underline-offset:4px}
+.orchard:lang(ta) :is(h1,.orchard-art,button) {letter-spacing:0;line-height:1.55}
+.orchard:lang(ta) button {font-size:14px}
+@media(max-width:800px){
+  .orchard {grid-template-columns:100%;max-width:490px;margin:0 auto;border-radius:21px}
+  .orchard-art {padding:20px 46% 20px 6%;min-height:110px;justify-content:center;font-size:25px}
+  .orchard-art:lang(ta) {font-size:18px}
+  .orchard-art i {display:none}
+  .citrus {width:52%;height:auto;left:50%;bottom:50%;transform:translateY(54%)}
+  .orchard-panel {padding:22px 6%}
+  .orchard-panel h1 {font-size:27px}
+  .orchard-panel h1:lang(ta) {font-size:22px}
+  .orchard-panel p:not(.orchard-note) {font-size:15px;margin:6px 0 15px}
+  .orchard .lg-auth-tabs {margin-bottom:14px;grid-template-columns:2fr 3fr}
+  .orchard .lg-auth-tabs button {padding:6px;font-size:14px}
+  .orchard .lg-auth-form {gap:12px}
+  .orchard .lg-auth-submit {margin-top:3px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .orchard-spin {animation:orchard-turn 1s linear infinite}
+  .citrus {animation:orchard-open .75s ease-out}
+  .orchard .lg-auth-submit svg {transition:translate .2s}
+  .orchard .lg-auth-submit:hover svg {translate:4px 0}
+}
+@keyframes orchard-turn {to{transform:rotate(360deg)}}
+@keyframes orchard-open {from{opacity:.4;rotate:-4deg}}
+@media(max-width:600px) {
+  .orchard-shell .lg-header-inner {display:flex;justify-content:space-between;gap:4px;padding:6px 9px}
+  .orchard-shell .lg-header-actions {display:flex;gap:5px;align-items:center}
+  .orchard-shell .lg-brand {gap:5px}
+  .orchard-shell .lg-brand-mark {width:32px;height:32px}
+  .orchard-shell .lg-brand-name {font-size:15px}
+  .orchard-shell .lg-brand-tag {display:none}
+  .orchard-shell .lg-tabs button {padding:4px 7px;font-size:13px}
+  .orchard-shell .lg-main {padding-top:12px}
+  .orchard-panel {padding-block:18px}
+  .orchard-art {min-height:94px;padding-block:12px}
+  .orchard .lg-auth-guest {margin-top:10px;padding-top:10px}
+  .orchard-panel:lang(ta) p:not(.orchard-note) {font-size:14px;margin-bottom:10px}
+}
+@media(max-width:350px) {
+  .orchard-shell .lg-brand-name {display:none}
+}

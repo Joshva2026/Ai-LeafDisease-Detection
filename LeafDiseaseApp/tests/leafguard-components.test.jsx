@@ -122,3 +122,19 @@ describe("Disease guide component",()=>{
     expect(screen.getAllByRole("heading",{name:"Early blight",exact:true}).length).toBeGreaterThan(0);
   });
 });
+
+describe("Account access", () => {
+  it("keeps registration rules and masks the password when switching modes", async () => {
+    const {default: Login} = await import("../src/lg/pages/Login");
+    wrapper(<Login />);
+    const password = screen.getByLabelText(t("en","password"));
+    fireEvent.click(screen.getByLabelText(t("en","show_password")));
+    expect(password.type).toBe("text");
+    fireEvent.click(screen.getByText(t("en","create_account")));
+    expect(password.type).toBe("password");
+    expect(password.autocomplete).toBe("new-password");
+    expect(password.minLength).toBe(8);
+    expect(screen.getByText(t("en","password_hint"))).toBeTruthy();
+    expect(screen.getByLabelText(t("en","location")).required).toBe(false);
+  });
+});
