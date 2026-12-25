@@ -98,7 +98,7 @@ export default function AppShell({ children }) {
                 </button>
               </>
             ) : (
-              <NavLink className="lg-chip-btn" to="/login"><LogIn size={15} /> {t(lang, "sign_in")}</NavLink>
+              <NavLink className="lg-chip-btn lg-login" aria-label={t(lang, "sign_in")} to="/login"><LogIn size={15} /> <span>{t(lang, "sign_in")}</span></NavLink>
             )}
           </div>
         </div>

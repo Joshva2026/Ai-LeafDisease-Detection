@@ -125,7 +125,7 @@ export default function LeafScanner() {
   const photoSrc = view === "heatmap" && gradcamSrc ? gradcamSrc : preview;
 
   return (
-    <div>
+    <div className="lg-scanner">
       <h1 className="lg-h1">{t(lang, "scanner_title")}</h1>
       <p className="lg-sub">{t(lang, "scanner_help")}</p>
 
@@ -134,16 +134,16 @@ export default function LeafScanner() {
         <section className="lg-card lg-card-pad">
           {!preview ? (
             <>
-              <div className="lg-split" style={{ marginBottom: 10 }}>
-                <button className="lg-drop" onClick={() => fileInput.current?.click()} type="button">
-                  <ImagePlus size={30} color="#15803d" />
-                  <strong>{t(lang, "upload")}</strong>
-                  <span className="lg-muted">{t(lang, "upload_hint")}</span>
-                </button>
+              <div className="lg-sources">
                 <button className="lg-drop" onClick={() => cameraInput.current?.click()} type="button">
-                  <Camera size={30} color="#15803d" />
+                  <Camera size={30} color="var(--lg-green)" />
                   <strong>{t(lang, "camera")}</strong>
                   <span className="lg-muted">{t(lang, "camera_hint")}</span>
+                </button>
+                <button className="lg-drop" onClick={() => fileInput.current?.click()} type="button">
+                  <ImagePlus size={30} color="var(--lg-green)" />
+                  <strong>{t(lang, "upload")}</strong>
+                  <span className="lg-muted">{t(lang, "upload_hint")}</span>
                 </button>
               </div>
               <PhotoTips lang={lang} />
@@ -180,7 +180,7 @@ export default function LeafScanner() {
         </section>
 
         {/* Result card */}
-        <section className="lg-card lg-card-pad" aria-live="polite">
+        <section className={`lg-card lg-card-pad ${result ? "" : "lg-awaiting"}`} aria-live="polite">
           {!result ? (
             <div className="lg-empty">
               <Leaf3D />
@@ -337,7 +337,7 @@ function PhotoTips({ lang }) {
       <div className="lg-section-title" style={{ marginTop: 0 }}>{t(lang, "tips_title")}</div>
       <ul className="lg-tip-list">
         {items.map(({ Icon, text }) => (
-          <li key={text}><Icon size={18} color="#15803d" /><span>{text}</span></li>
+          <li key={text}><Icon size={18} color="var(--lg-green)" /><span>{text}</span></li>
         ))}
       </ul>
     </div>

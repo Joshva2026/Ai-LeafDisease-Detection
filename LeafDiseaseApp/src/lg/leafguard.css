@@ -76,7 +76,7 @@ img { max-width: 100%; display: block; }
 
 .lg-bottom-nav {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
-  display: grid; grid-template-columns: repeat(5, 1fr);
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
   background: var(--lg-card); border-top: 1px solid var(--lg-line);
   padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
 }
@@ -310,16 +310,16 @@ body { font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; color: var(-
 }
 
 .lg-home { max-width: 1000px; margin: 0 auto; }
-.lg-hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 36px; align-items: center; padding: 28px 0 12px; }
-.lg-hero-title { font-size: clamp(30px, 5vw, 52px); line-height: 1.08; margin: 0 0 14px; font-weight: 700; letter-spacing: -0.01em; max-width: 16ch; }
-.lg-hero-lede { font-size: 19px; line-height: 1.5; max-width: 40ch; margin: 0; }
-.lg-hero-ta { color: var(--lg-green-dark); font-weight: 700; margin: 8px 0 22px; }
-.lg-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.lg-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: center;
+  padding: clamp(18px, 4vw, 40px); border-radius: 24px; background: var(--lg-card); box-shadow: var(--lg-shadow); }
+.lg-hero-title { font-size: clamp(30px, 5vw, 52px); line-height: 1.24; margin: 0 0 14px; font-weight: 700; letter-spacing: -0.01em; max-width: 16ch; }
+.lg-hero-lede { font-size: clamp(16px, 2vw, 19px); line-height: 1.5; max-width: 40ch; margin: 0; }
+.lg-hero-actions { display: grid; gap: 10px; margin-top: 20px; }
 .lg-btn-lg { min-height: 56px; padding: 0 22px; font-size: 17px; }
 .lg-home-last { margin-top: 18px; font-size: 15px; }
 .lg-hero-photo {
-  height: 380px; border-radius: 22px; box-shadow: 0 18px 40px rgba(20, 40, 25, 0.18);
-  background: url("https://images.unsplash.com/photo-1547936785-c57315d64694?crop=entropy&cs=srgb&fm=jpg&q=80&w=1200") center / cover no-repeat;
+  height: 125px; border-radius: 18px; background-color: var(--lg-green-soft); box-shadow: 0 18px 40px rgba(20, 40, 25, 0.18);
+  background: var(--lg-green-soft) url("/assets/plant_guide/grape_leaf.jpg") center / cover;
 }
 .lg-rows { margin-top: 28px; border-top: 1px solid var(--lg-line); }
 .lg-row-link {
@@ -331,9 +331,25 @@ body { font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; color: var(-
 .lg-msg-tag { display: block; margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--lg-green-dark); }
 .lg-advisory-title { font-size: 20px; font-weight: 700; margin-top: 14px; }
 
-@media (max-width: 860px) {
-  .lg-hero { grid-template-columns: 1fr; gap: 20px; padding-top: 12px; }
-  .lg-hero-photo { height: 200px; order: -1; }
+.lg-rows { background: var(--lg-card); padding: 0 16px; border-radius: var(--lg-radius); }
+.lg-row-link:last-child { border-bottom: none; }
+.lg-row-link svg { color: var(--lg-green); }
+.lg-sources { display: grid; gap: 12px; }
+.lg-sources .lg-drop {
+  grid-template-columns: auto 1fr; justify-items: start; align-items: center;
+  color: var(--lg-ink); padding: 16px; gap: 2px 16px; text-align: left;
+}
+.lg-sources svg { grid-row: span 2; }
+.lg-sources .lg-drop:first-child { background: var(--lg-green-soft); border: 1px solid var(--lg-green); }
+.lg-scanner section, .lg-home, .lg-bottom-nav { min-width: 0; overflow-wrap: anywhere; }
+.lg-awaiting { display: none; }
+@media (min-width: 540px) {
+  .lg-hero-actions { display: flex; flex-wrap: wrap; }
+}
+@media (min-width: 860px) {
+  .lg-hero { grid-template-columns: 1.25fr 1fr; gap: 36px; }
+  .lg-hero-photo { height: 100%; min-height: 300px; }
+  .lg-awaiting { display: block; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -357,7 +373,6 @@ body { font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; color: var(-
 /* ── Home: the hero builds up in one sequence ── */
 .lg-home .lg-hero-title { animation: lg-fade-up 0.7s ease both; }
 .lg-home .lg-hero-lede { animation: lg-fade-up 0.7s ease 0.15s both; }
-.lg-home .lg-hero-ta { animation: lg-fade-up 0.7s ease 0.3s both; }
 .lg-home .lg-hero-actions { animation: lg-fade-up 0.7s ease 0.45s both; }
 .lg-home .lg-hero-photo { animation: lg-fade-up 0.9s ease 0.2s both; }
 .lg-home .lg-rows { animation: lg-fade-up 0.7s ease 0.6s both; }
@@ -427,3 +442,22 @@ body { font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; color: var(-
   --lg-danger-soft: #47252b;
 }
 [data-theme="dark"] .lg-bg { background: var(--lg-bg); }
+
+@media (max-width: 1199px) {
+  .lg-header-inner { grid-template-columns: 1fr auto; gap: 6px; padding: 8px; }
+  .lg-header-actions { gap: 4px; }
+  .lg-header-actions .lg-chip-btn { padding: 0 9px; }
+  .lg-header-inner .lg-tabs { display: inline-flex; }
+  .lg-tabs button.active, .lg-header-actions .lg-login span { display: none; }
+  .lg-brand-tag { display: none; }
+}
+@media (min-width: 860px) {
+  .lg-header-inner { grid-template-columns: 1fr auto; }
+  .lg-nav { grid-row: 2; grid-column: 1 / -1; flex-wrap: wrap; justify-content: center; }
+}
+@media (max-width: 420px) {
+  .lg-brand-mark { display: none; }
+  .lg-brand-name { font-size: 15px; }
+  .lg-bottom-nav a { min-width: 0; font-size: 10px; }
+  .lg-scanner .lg-row > .lg-btn { width: 100%; flex-basis: 100% !important; }
+}
