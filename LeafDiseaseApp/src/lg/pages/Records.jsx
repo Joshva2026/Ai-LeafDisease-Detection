@@ -8,13 +8,14 @@ import { t } from "../i18n";
 export default function Records() {
   const { lang, historyUser, user } = useApp();
   const [scans, setScans] = useState(() => getScans(historyUser));
-
   const [failed, setFailed] = useState(false);
+
   const remove = (id) => {
     setFailed(!deleteScan(historyUser, id));
     setScans(getScans(historyUser));
   };
   const clearAll = () => {
+    if (!window.confirm(t(lang, "record_confirm_clear"))) return;
     if (!clearScans(historyUser)) return setFailed(true);
     setFailed(false);
     setScans([]);
@@ -23,7 +24,7 @@ export default function Records() {
   return (
     <div>
       <h1 className="lg-h1">{t(lang, "rec_title")}</h1>
-      <p className="lg-sub">{user ? user.username : t(lang, "guest")} · {t(lang, "guest_note")}</p>
+      <p className="lg-sub">{user ? user.username : t(lang, "guest")} · {t(lang, "records_local_note")}</p>
 
       {failed && <p role="alert">{t(lang, "storage_failed")}</p>}
       {scans.length === 0 ? (
@@ -33,14 +34,14 @@ export default function Records() {
           <div className="lg-row" style={{ justifyContent: "flex-end", marginBottom: 12 }}>
             <button className="lg-btn lg-btn-danger" onClick={clearAll}>{t(lang, "rec_clear")}</button>
           </div>
-          <div className="lg-stats" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 280px), 1fr))" }}>
+          <div className="lg-stats lg-guide-grid">
             {scans.map((s) => {
               const p = parseClass(s.disease);
               return (
                 <article key={s.id} className="lg-card lg-record">
                   {s.thumb ? <img src={s.thumb} alt={p.plant} /> : <div />}
                   <div>
-                    <div className="lg-muted">{new Date(s.createdAt).toLocaleString("en-IN")}</div>
+                    <div className="lg-muted">{new Date(s.createdAt).toLocaleString(lang === "ta" ? "ta-IN" : "en-IN")}</div>
                     <strong>{p.healthy ? `${p.plant} — ${t(lang, "healthy")}` : `${p.plant} — ${p.condition}`}</strong>
                     <div className="lg-muted">{s.confidence}%</div>
                     <button className="lg-chip-btn" style={{ marginTop: 6 }} onClick={() => remove(s.id)}>

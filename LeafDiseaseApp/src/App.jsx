@@ -1,18 +1,21 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, lazy, Suspense } from "react";
 import { HashRouter, Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
 import { AppProvider } from "./lg/AppContext";
 import { useApp } from "./lg/useApp";
 import AppShell from "./lg/AppShell";
 import Intro from "./lg/Intro";
-import LeafScanner from "./lg/pages/LeafScanner";
 import Home from "./lg/pages/Home";
-import AgroChat from "./lg/pages/AgroChat";
-import DiseaseGuide from "./lg/pages/DiseaseGuide";
-import Advisory from "./lg/pages/Advisory";
-import Records from "./lg/pages/Records";
-import Login from "./lg/pages/Login";
-import Profile from "./lg/pages/Profile";
+import { t } from "./lg/i18n";
+import { MotionConfig } from "framer-motion";
 import ErrorBoundary from "./components/ErrorBoundary/ErrorBoundary";
+
+const LeafScanner = lazy(() => import("./lg/pages/LeafScanner"));
+const AgroChat = lazy(() => import("./lg/pages/AgroChat"));
+const DiseaseGuide = lazy(() => import("./lg/pages/DiseaseGuide"));
+const Advisory = lazy(() => import("./lg/pages/Advisory"));
+const Records = lazy(() => import("./lg/pages/Records"));
+const Login = lazy(() => import("./lg/pages/Login"));
+const Profile = lazy(() => import("./lg/pages/Profile"));
 
 // Shown on every app open: the cinematic intro, then the sign-in page (or home if already signed in).
 function IntroGate({ children }) {
@@ -37,23 +40,30 @@ function IntroGate({ children }) {
   );
 }
 
+function RouteLoading() {
+  const { lang } = useApp();
+  return <div className="lg-card lg-empty" role="status">{t(lang, "route_loading")}</div>;
+}
+
 // Freeze the route for each exiting animation. Otherwise the incoming page
 // mounts twice and can discard a photo selected during the transition.
 function AppRoutes() {
   const location = useLocation();
   return (
     <AppShell>
-      <Routes location={location}>
-        <Route path="/" element={<Home />} />
-        <Route path="/scan" element={<LeafScanner />} />
-        <Route path="/chat" element={<AgroChat />} />
-        <Route path="/guide" element={<DiseaseGuide />} />
-        <Route path="/advisory" element={<Advisory />} />
-        <Route path="/records" element={<Records />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <Suspense fallback={<RouteLoading />}>
+        <Routes location={location}>
+          <Route path="/" element={<Home />} />
+          <Route path="/scan" element={<LeafScanner />} />
+          <Route path="/chat" element={<AgroChat />} />
+          <Route path="/guide" element={<DiseaseGuide />} />
+          <Route path="/advisory" element={<Advisory />} />
+          <Route path="/records" element={<Records />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
     </AppShell>
   );
 }
@@ -63,11 +73,13 @@ export default function App() {
   return (
     <ErrorBoundary>
       <AppProvider>
-        <HashRouter>
-          <IntroGate>
-            <AppRoutes />
-          </IntroGate>
-        </HashRouter>
+        <MotionConfig reducedMotion="user">
+          <HashRouter>
+            <IntroGate>
+              <AppRoutes />
+            </IntroGate>
+          </HashRouter>
+        </MotionConfig>
       </AppProvider>
     </ErrorBoundary>
   );

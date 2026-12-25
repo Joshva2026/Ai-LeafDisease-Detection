@@ -3,10 +3,9 @@ import api from "../api/api";
 import { AppContext } from "./context";
 import { getSession, clearSession } from "../services/session";
 
-
 export function AppProvider({ children }) {
   const [lang, setLangState] = useState(() => {
-    try { return localStorage.getItem("lg_lang") || "en"; } catch { return "en"; }
+    try { return localStorage.getItem("lg_lang") === "ta" ? "ta" : "en"; } catch { return "en"; }
   });
   const [registry, setRegistry] = useState(null);
   useEffect(() => {
@@ -17,7 +16,13 @@ export function AppProvider({ children }) {
           && Array.isArray(data.classes) && data.classes.length
           && data.classes.every((item) => item && typeof item.healthy === "boolean"
             && [item.id, item.plant, item.condition].every((v) => typeof v === "string" && v.trim()));
-        if (valid && !controller.signal.aborted) setRegistry(data);
+        if (valid && !controller.signal.aborted) {
+          setRegistry({
+            ...data,
+            count: data.classes.length,
+            version: data.registry_version,
+          });
+        }
       })
       .catch(() => { /* The guide has a bundled offline list. */ });
     return () => controller.abort();
@@ -30,6 +35,8 @@ export function AppProvider({ children }) {
     setLangState(next);
   }, []);
 
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+
   const signedIn = useCallback((nextSession) => setSession(nextSession), []);
 
   const signOut = useCallback(() => {
@@ -38,7 +45,6 @@ export function AppProvider({ children }) {
   }, []);
 
   const user = session?.user || null;
-  // History key: each signed-in user has their own list on this device; guests share "guest".
   const historyUser = user?.username || null;
 
   return (
@@ -47,4 +53,3 @@ export function AppProvider({ children }) {
     </AppContext.Provider>
   );
 }
-
