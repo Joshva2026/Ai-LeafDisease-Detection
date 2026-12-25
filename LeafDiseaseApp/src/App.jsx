@@ -37,6 +37,27 @@ function IntroGate({ children }) {
   );
 }
 
+// Freeze the route for each exiting animation. Otherwise the incoming page
+// mounts twice and can discard a photo selected during the transition.
+function AppRoutes() {
+  const location = useLocation();
+  return (
+    <AppShell>
+      <Routes location={location}>
+        <Route path="/" element={<Home />} />
+        <Route path="/scan" element={<LeafScanner />} />
+        <Route path="/chat" element={<AgroChat />} />
+        <Route path="/guide" element={<DiseaseGuide />} />
+        <Route path="/advisory" element={<Advisory />} />
+        <Route path="/records" element={<Records />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AppShell>
+  );
+}
+
 // HashRouter so the app also works inside the Android WebView (no server rewrites needed).
 export default function App() {
   return (
@@ -44,19 +65,7 @@ export default function App() {
       <AppProvider>
         <HashRouter>
           <IntroGate>
-            <AppShell>
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/scan" element={<LeafScanner />} />
-                <Route path="/chat" element={<AgroChat />} />
-                <Route path="/guide" element={<DiseaseGuide />} />
-                <Route path="/advisory" element={<Advisory />} />
-                <Route path="/records" element={<Records />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/profile" element={<Profile />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </AppShell>
+            <AppRoutes />
           </IntroGate>
         </HashRouter>
       </AppProvider>

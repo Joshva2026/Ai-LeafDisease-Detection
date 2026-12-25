@@ -34,8 +34,9 @@ module.exports = async function scanner(report, check) {
         'leafguard_session', JSON.stringify({user: {username: 'fixture'}})
       ));
     }
-    await page.goto('http://localhost:5173/#/scan');
+    await page.goto('http://localhost:5173/#/guide');
     await page.waitForSelector('.lg-intro', {hidden: true});
+    await page.evaluate(() => { location.hash = '#/scan'; });
     const input = await page.waitForSelector('input[accept*="jpeg"]');
     await input.uploadFile(path.join(__dirname, '../public/assets/plant_guide/squash_leaf.jpg'));
     await page.waitForSelector('img.lg-preview');
