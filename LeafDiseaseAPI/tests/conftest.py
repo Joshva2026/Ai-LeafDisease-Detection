@@ -51,6 +51,8 @@ def app_module():
 @pytest.fixture
 def api_client(app_module):
     app_module.app.config["TESTING"] = True
+    # Isolate per-IP rate limits between independent test scenarios.
+    app_module.limiter.reset()
     app_module.model = None
 
     def set_probs(probs):

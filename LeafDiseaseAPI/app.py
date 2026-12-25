@@ -49,6 +49,7 @@ _load_lock = Lock()
 model = None
 grad_model = None
 feature_model = None
+combined_model = None
 last_conv_layer_name = None
 _model_loading = False
 _model_load_error = None
@@ -177,10 +178,13 @@ init_db()
 # ── Lazy model loader ────────────────────────────────────────────────────
 def _load_model():
     """Load the selected runtime lazily on the first eligible prediction."""
-    global tf, np, Image, cv2, model, grad_model, feature_model, last_conv_layer_name, _model_loading, _model_load_error
+    global tf, np, Image, cv2, model, grad_model, feature_model, combined_model, last_conv_layer_name, _model_loading, _model_load_error
 
     if model is not None:
         return True
+    if not _registry_valid:
+        _model_load_error = "Class registry does not match model labels"
+        return False
     if _model_load_error:
         return False
     if not _load_lock.acquire(blocking=False):
@@ -223,6 +227,11 @@ def _load_model():
         feature_model = tf.keras.Model(
             candidate.input, [candidate.output, candidate.get_layer("global_average_pooling2d").output]
         )
+        if os.getenv("LEAFGUARD_DEFER_GRADCAM", "true").lower() in {"1", "true", "yes"}:
+            combined_model = tf.keras.Model(
+                candidate.input, [candidate.get_layer(last_conv_layer_name).output,
+                                  candidate.output, candidate.get_layer("global_average_pooling2d").output]
+            )
         model = candidate
         print("[OK] Grad-CAM explainability model initialized")
         return True
@@ -264,12 +273,14 @@ def _check_registry_against_model_labels():
         with open(label_path, encoding="utf-8") as f:
             trained_labels = json.load(f)
     except (OSError, ValueError):
-        print("[WARN] model/class_names.json missing; registry not cross-checked")
-        return
+        print("[WARN] Model labels unavailable; inference disabled")
+        return False
     if trained_labels != class_names:
-        print("[WARN] Class registry does not match model/class_names.json; predictions may be mislabelled")
+        print("[WARN] Class registry does not match model labels; inference disabled")
+        return False
+    return True
 
-_check_registry_against_model_labels()
+_registry_valid = _check_registry_against_model_labels()
 
 # ── Routes ────────────────────────────────────────────────────────────────
 
@@ -472,6 +483,9 @@ def _predict_features(batch):
     # existing single-slot worker, including the LiteRT interpreter.
     if hasattr(model, "evaluate_leaf"):
         return model.evaluate_leaf(batch)
+    if combined_model is not None:
+        from inference_cam import forward_with_tape
+        return forward_with_tape(tf, combined_model, batch)
     if feature_model is not None:
         probabilities, embedding = feature_model(batch, training=False)
         return probabilities.numpy(), None, embedding.numpy()
@@ -521,15 +535,28 @@ def predict():
 
         deadline = time.monotonic() + app.config["INFERENCE_TIMEOUT_SECONDS"]
         prediction, heatmap, embedding = _run_inference(deadline, _predict_features, img_array)
+        # Reject unfamiliar photos before accepting any label, however confident.
+        support = None
+        if embedding is None and (feature_model is not None or combined_model is not None or hasattr(model, "evaluate_leaf")):
+            return jsonify(success=False, error="Reference screening unavailable; retry after the model is ready.", reason="missing_embedding"), 503
         if embedding is not None:
-            from novelty import resembles_leaf
-            if not resembles_leaf(embedding):
-                return jsonify(success=False, error=(
+            from novelty import reference_support
+            support = reference_support(embedding)
+            if not support["accepted"]:
+                return jsonify(success=False, reason=support["reason"], error=(
                     "This photo does not resemble the supported leaf examples. Try a clear close-up. / "
                     "படம் ஆதரிக்கப்படும் இலை மாதிரிகளுடன் பொருந்தவில்லை. இலையை அருகில் தெளிவாகப் படம் எடுக்கவும்."
                 )), 400
-
-        top_indices = np.argsort(prediction[0])[-3:][::-1]
+        from decision import probability_assessment
+        assessment = probability_assessment(prediction[0])
+        top_indices = assessment["indices"]
+        if support is not None:
+            support = reference_support(embedding, class_names[top_indices[0]])
+            if not support["accepted"] and os.getenv("LEAFGUARD_CROP_SCREEN", "warn").lower() == "reject":
+                return jsonify(success=False, reason=support["reason"], error=(
+                    "The predicted crop disagrees with the reference leaf features. Please retake or seek expert advice. / "
+                    "கணிக்கப்பட்ட பயிர் இலை மாதிரிகளுடன் பொருந்தவில்லை. மீண்டும் படம் எடுக்கவும் அல்லது நிபுணரை அணுகவும்."
+                )), 400
         top_predictions = []
         for idx in top_indices:
             raw_class = class_names[idx]
@@ -555,22 +582,15 @@ def predict():
         # Softmax confidence says how sure the model is, not how bad the infection is,
         # so no severity grade is inferred from it. Report confidence as a tier instead.
         severity = "Healthy" if is_healthy else "Unassessed"
-        if confidence >= 85.0:
-            confidence_level = "High"
-        elif confidence >= 65.0:
-            confidence_level = "Medium"
-        else:
-            confidence_level = "Low"
+        confidence_level = assessment["tier"]
 
-        top_diff = (prediction[0][top_indices[0]] - prediction[0][top_indices[1]]) * 100 if len(top_indices) > 1 else confidence
-
-        if confidence < 50.0:
+        if assessment["reason"] == "low_confidence":
             return jsonify({
                 "success": False,
                 "error": f"Low prediction confidence ({confidence}%). The image might not clearly match any of the 38 supported crop leaf conditions, or may be out of focus. / போதுமான உறுதியுடன் இலை நோயை கண்டறிய முடியவில்லை ({confidence}%). ஆதரிக்கப்படும் தாவர இலையை தெளிவாக படம் எடுக்கவும்."
             }), 400
 
-        if confidence < 60.0 and top_diff < 7.5:
+        if assessment["reason"] == "ambiguous":
             return jsonify({
                 "success": False,
                 "error": f"Ambiguous condition detected between {top_predictions[0]['formatted_name']} ({confidence}%) and {top_predictions[1]['formatted_name']} ({top_predictions[1]['confidence']}%). Please capture the leaf closer under uniform lighting."
@@ -580,6 +600,9 @@ def predict():
         img.save(filepath, format=images.FORMATS[ext], quality=95)
         gradcam_url = None
         try:
+            from inference_cam import DeferredGradcam
+            if isinstance(heatmap, DeferredGradcam):
+                heatmap = _run_inference(deadline, heatmap.evaluate)
             if heatmap is None:
                 heatmap = _run_inference(
                     deadline, make_gradcam_heatmap, img_array, grad_model, pred_index=int(top_indices[0])
@@ -602,6 +625,14 @@ def predict():
             "severity": severity,
             "confidence": confidence,
             "confidence_level": confidence_level,
+            "confidence_type": "uncalibrated_softmax",
+            "decision_status": "needs_verification" if support is not None and not support["accepted"] else "model_estimate",
+            "top_two_margin": round(assessment["margin"], 2),
+            "normalized_entropy": round(assessment["entropy"], 4),
+            "reference_screen": {"status": "unavailable"} if support is None else {
+                "similarity": round(support["similarity"], 4), "crop_checked": support["crop_checked"],
+                "status": "development_screen_only" if support["accepted"] else support["reason"]
+            },
             "top_predictions": top_predictions,
             "gradcam_url": gradcam_url,
             "original_url": f"/uploads/{safe_filename}"
