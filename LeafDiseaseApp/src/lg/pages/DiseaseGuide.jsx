@@ -33,20 +33,20 @@ export default function DiseaseGuide() {
           <input className="lg-input" style={{ paddingLeft: 40 }} value={query} onChange={(e) => setQuery(e.target.value)}
             placeholder={t(lang, "enc_search")} aria-label={t(lang, "enc_search")} />
         </label>
-        <select className="lg-select" value={plant} onChange={(e) => setPlant(e.target.value)} aria-label="Crop">
+        <select className="lg-select" value={plant} onChange={(e) => setPlant(e.target.value)} aria-label={t(lang, "guide_crop_label")}>
           <option value="all">{t(lang, "enc_all")}</option>
           {PLANTS.map((p) => <option key={p} value={p}>{p}</option>)}
         </select>
       </div>
 
-      {list.length === 0 && <div className="lg-empty lg-card">No match. Try another word.</div>}
+      {list.length === 0 && <div className="lg-empty lg-card">{t(lang, "guide_no_match")}</div>}
 
       <div className="lg-stats" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}>
         {list.map((e) => (
           <article key={e.key} className="lg-card lg-card-pad">
             <div className="lg-row" style={{ justifyContent: "space-between" }}>
               <span className="lg-muted">{e.plant}</span>
-              <span className={`lg-badge ${e.healthy ? "" : "lg-badge-warn"}`}>{e.healthy ? t(lang, "healthy") : "Disease"}</span>
+              <span className={`lg-badge ${e.healthy ? "" : "lg-badge-warn"}`}>{e.healthy ? t(lang, "healthy") : t(lang, "disease_badge")}</span>
             </div>
             <h2 className="lg-h2" style={{ marginTop: 6 }}>{e.condition}</h2>
             <p className="lg-muted" style={{ margin: "0 0 10px" }}>{e.info.description}</p>

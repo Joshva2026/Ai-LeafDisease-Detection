@@ -41,10 +41,10 @@ export default function Advisory() {
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        const here = { name: "My location", lat: pos.coords.latitude, lon: pos.coords.longitude };
+        const here = { name: t(lang, "adv_my_location"), lat: pos.coords.latitude, lon: pos.coords.longitude };
         chooseDistrict(here);
       },
-      () => setError("Location permission was not given. Choose a district instead."),
+      () => setError(t(lang, "adv_location_denied")),
       { enableHighAccuracy: false, timeout: 10000 }
     );
   };

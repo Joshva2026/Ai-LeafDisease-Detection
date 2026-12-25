@@ -5,11 +5,12 @@ import { useApp } from "../useApp";
 import { t } from "../i18n";
 import { localAnswer } from "../knowledge";
 
+// The label is translated; the query stays English because the knowledge base matches English terms.
 const SUGGESTIONS = [
-  "Tomato early blight",
-  "Apple scab symptoms",
-  "Corn gray leaf spot treatment",
-  "Potato late blight prevention",
+  { key: "chat_suggest_1", query: "Tomato early blight" },
+  { key: "chat_suggest_2", query: "Apple scab symptoms" },
+  { key: "chat_suggest_3", query: "Corn gray leaf spot treatment" },
+  { key: "chat_suggest_4", query: "Potato late blight prevention" },
 ];
 
 export default function AgroChat() {
@@ -60,8 +61,8 @@ export default function AgroChat() {
           {messages.map((m, i) => (
             <div key={i} className={`lg-msg ${m.from === "user" ? "lg-msg-user" : "lg-msg-bot"}`}>
               {m.text}
-              {m.source === "ai" && <span className="lg-msg-tag">AI answer</span>}
-              {m.source === "guide" && m.from === "bot" && i > 0 && <span className="lg-msg-tag">Built-in guide</span>}
+              {m.source === "ai" && <span className="lg-msg-tag">{t(lang, "msg_tag_ai")}</span>}
+              {m.source === "guide" && m.from === "bot" && i > 0 && <span className="lg-msg-tag">{t(lang, "msg_tag_guide")}</span>}
             </div>
           ))}
           {busy && <div className="lg-msg lg-msg-bot lg-muted">…</div>}
@@ -70,7 +71,7 @@ export default function AgroChat() {
 
         <div className="lg-pill-row" style={{ marginTop: 14 }}>
           {SUGGESTIONS.map((s) => (
-            <button key={s} className="lg-chip-btn" onClick={() => send(s)} type="button">{s}</button>
+            <button key={s.key} className="lg-chip-btn" onClick={() => send(s.query)} type="button">{t(lang, s.key)}</button>
           ))}
         </div>
 

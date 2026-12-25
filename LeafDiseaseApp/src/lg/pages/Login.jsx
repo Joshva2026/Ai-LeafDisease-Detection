@@ -7,11 +7,12 @@ import { getSession } from "../../services/session";
 import { useApp } from "../useApp";
 import { t } from "../i18n";
 
+// Keys are translated in the component, so the list follows the selected language.
 const FEATURES = [
-  { Icon: Camera, title: "Scan in seconds", text: "Photo of one leaf, 38 crop conditions." },
-  { Icon: Leaf, title: "Clear treatment advice", text: "Symptoms, treatment and prevention." },
-  { Icon: CloudSun, title: "Spray-window forecast", text: "Weather-based timing for your district." },
-  { Icon: ShieldCheck, title: "Your records stay on your device", text: "History is saved locally, not on a cloud server." },
+  { Icon: Camera, title: "login_feat1_title", text: "login_feat1_text" },
+  { Icon: Leaf, title: "login_feat2_title", text: "login_feat2_text" },
+  { Icon: CloudSun, title: "login_feat3_title", text: "login_feat3_text" },
+  { Icon: ShieldCheck, title: "login_feat4_title", text: "login_feat4_text" },
 ];
 
 export default function Login() {
@@ -53,7 +54,7 @@ export default function Login() {
           {FEATURES.map(({ Icon, title, text }, i) => (
             <li key={title} style={{ animationDelay: `${0.15 * i + 0.2}s` }}>
               <span className="lg-auth-icon"><Icon size={20} /></span>
-              <span><strong>{title}</strong><br /><span className="lg-auth-muted">{text}</span></span>
+              <span><strong>{t(lang, title)}</strong><br /><span className="lg-auth-muted">{t(lang, text)}</span></span>
             </li>
           ))}
         </ul>
@@ -82,7 +83,7 @@ export default function Login() {
             <input className="lg-input" type="password" value={form.password} onChange={update("password")}
               autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "register" ? 8 : undefined}
               pattern={mode === "register" ? "(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,128}" : undefined}
-              title="At least 8 characters: uppercase, lowercase, a number and a special character." />
+              title={t(lang, "password_hint")} />
           </label>
           {mode === "register" && (
             <label className="lg-field">
