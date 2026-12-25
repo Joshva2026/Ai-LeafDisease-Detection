@@ -11,7 +11,7 @@ export default function Advisory() {
   const [district, setDistrict] = useState(DISTRICTS[0]);
   const [forecast, setForecast] = useState(null);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   // Load the forecast whenever the chosen place changes. State is only set from the async callbacks.
   useEffect(() => {

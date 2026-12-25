@@ -48,6 +48,8 @@ export default function LeafScanner() {
   };
 
   const reset = () => {
+    reportRequest.current++;
+    setReportLoading(false);
     setFile(null);
     setPreview("");
     setResult(null);
@@ -109,7 +111,9 @@ export default function LeafScanner() {
       });
       setSaved(Boolean(record));
     } catch (err) {
-      setError(err.message && !err.response ? err.message : errorMessage(err));
+      const id = err.response?.headers?.["x-request-id"];
+      const message = err.response ? errorMessage(err) : t(lang, "scan_failed");
+      setError(id ? `${message} (${id})` : message);
     } finally {
       setLoading(false);
       setStage("");
@@ -191,6 +195,7 @@ export default function LeafScanner() {
               <h2 className="lg-h1" style={{ fontSize: 22, marginTop: 6 }}>
                 {parsed.healthy ? t(lang, "healthy") : parsed.condition}
               </h2>
+              <p className="lg-alert lg-alert-warn">{t(lang, "verify_crop")}</p>
               {!parsed.healthy && <p className="lg-muted" style={{ margin: "4px 0 0" }}>{t(lang, "unassessed")}</p>}
 
               <div style={{ marginTop: 14 }}>
@@ -214,7 +219,7 @@ export default function LeafScanner() {
 
               {aiReport?.structured_report && (() => {
                 const r = aiReport.structured_report;
-                const list = (v) => (Array.isArray(v) ? v : v ? [v] : []);
+                const list = (v) => (Array.isArray(v) ? v : [v]).filter((item) => typeof item === "string" && item.trim());
                 return (
                   <>
                     <div className="lg-advisory-title">
@@ -223,7 +228,7 @@ export default function LeafScanner() {
                     <div className="lg-badge" style={{ marginTop: 10 }}>
                       {aiReport.provider === "nvidia_ai" ? `${t(lang, "ai_advisory")} (NVIDIA)` : aiReport.provider === "gemini_ai" ? `${t(lang, "ai_advisory")} (Gemini)` : t(lang, "advisory")}
                     </div>
-                    {r.summary && <p style={{ marginTop: 10 }}>{r.summary}</p>}
+                    {typeof r.summary === "string" && <p style={{ marginTop: 10 }}>{r.summary}</p>}
                     {!parsed.healthy && list(r.immediate_actions).length > 0 && (
                       <>
                         <div className="lg-section-title">{t(lang, "do_today")}</div>

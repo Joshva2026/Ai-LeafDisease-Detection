@@ -1,6 +1,8 @@
 // Interface text in English and Tamil. Disease names come from the model's 38 classes (English).
 const STRINGS = {
   en: {
+    verify_crop: "Check that the crop matches your leaf. Scenes and unsupported crops can receive incorrect results even at high confidence.",
+    scan_failed: "Check the photo and your internet connection, then try again.",
     switch_camera: "Switch camera",
     storage_failed: "Could not save changes to this device.",
     capture: "Take photo",
@@ -167,6 +169,8 @@ const STRINGS = {
     prof_diseased_scans: "Diseased scans",
   },
   ta: {
+    verify_crop: "காட்டப்பட்ட பயிர் உங்கள் இலைக்குப் பொருந்துகிறதா எனச் சரிபார்க்கவும். பிற காட்சிகளுக்கும் பட்டியலில் இல்லாத பயிர்களுக்கும் அதிக நம்பிக்கை மதிப்பிலும் தவறான முடிவு வரலாம்.",
+    scan_failed: "படத்தையும் இணைய இணைப்பையும் சரிபார்த்து மீண்டும் முயலவும்.",
     switch_camera: "கேமராவை மாற்று",
     storage_failed: "இந்தச் சாதனத்தில் மாற்றங்களைச் சேமிக்க முடியவில்லை.",
     capture: "படம் எடு",
