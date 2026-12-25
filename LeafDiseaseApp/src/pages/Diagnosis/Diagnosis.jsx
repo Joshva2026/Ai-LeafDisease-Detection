@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { ArrowLeft, CheckCircle, AlertTriangle, RefreshCw, BookmarkCheck, Maximize2, X, Eye, Activity, Sparkles, Bot, Loader2, Sprout, ShieldCheck, Camera, ImageOff, Volume2, VolumeX, Pause, Play, Sliders, Columns, Mic, MicOff, Download, FileText, AlertCircle, WifiOff } from "lucide-react";
+import { ArrowLeft, CheckCircle, AlertTriangle, RefreshCw, BookmarkCheck, Maximize2, X, Eye, Activity, Sparkles, Bot, Loader2, Sprout, ShieldCheck, Camera, ImageOff, Volume2, VolumeX, Pause, Play, Sliders, Columns, Download, AlertCircle, WifiOff } from "lucide-react";
 import ErrorBoundary from "../../components/ErrorBoundary/ErrorBoundary";
 import { mapClassName } from "../../data/diseaseHelper";
 import { t } from "../../data/translations";
@@ -7,6 +7,22 @@ import { getMediaUrl } from "../../utils/mediaUrl";
 import { generateScanPDF, downloadPDF, loadImageAsDataUrl } from "../../services/pdfService";
 import api from "../../api/api";
 import "./Diagnosis.css";
+
+const normalizeStructuredReport = (structured) => {
+  if (!structured) return null;
+  const result = { ...structured };
+  const arrayFields = ['symptoms', 'causes', 'immediate_actions', 'treatment', 'prevention', 'monitoring', 'farmer_advice'];
+  arrayFields.forEach(f => {
+    if (typeof result[f] === 'string') {
+      result[f] = result[f].split('\n').filter(s => s.trim().length > 0).map(s => s.replace(/^[-*•\d.]+\s*/, '').trim());
+    } else if (!Array.isArray(result[f]) && result[f]) {
+      result[f] = [String(result[f])];
+    } else if (!result[f]) {
+      result[f] = [];
+    }
+  });
+  return result;
+};
 
 function Diagnosis({ prediction, onViewChange, lang }) {
   const [saved, setSaved] = useState(false);
@@ -63,13 +79,6 @@ function Diagnosis({ prediction, onViewChange, lang }) {
       window.removeEventListener('offline', handleOffline);
     };
   }, []);
-
-  // Auto-fetch AI report when prediction changes
-  useEffect(() => {
-    if (prediction && reportStatus === "idle") {
-      fetchAiReport(lang);
-    }
-  }, [prediction, lang]);
 
   const fetchAiReport = useCallback(async (targetLang) => {
     if (!prediction) return;
@@ -140,23 +149,19 @@ function Diagnosis({ prediction, onViewChange, lang }) {
       console.error("[AI Report] Request error:", e.message || e);
       setReportStatus("error");
     }
-  }, [prediction, cachedReports, lang]);
+  }, [prediction, cachedReports]);
 
-  const normalizeStructuredReport = (structured) => {
-    if (!structured) return null;
-    const result = { ...structured };
-    const arrayFields = ['symptoms', 'causes', 'immediate_actions', 'treatment', 'prevention', 'monitoring', 'farmer_advice'];
-    arrayFields.forEach(f => {
-      if (typeof result[f] === 'string') {
-        result[f] = result[f].split('\n').filter(s => s.trim().length > 0).map(s => s.replace(/^[-*•\d.]+\s*/, '').trim());
-      } else if (!Array.isArray(result[f]) && result[f]) {
-        result[f] = [String(result[f])];
-      } else if (!result[f]) {
-        result[f] = [];
-      }
-    });
-    return result;
-  };
+  // Auto-fetch AI report when prediction changes
+  useEffect(() => {
+    if (prediction && reportStatus === "idle") {
+      // Coalesce Strict Mode remounts before starting a network request.
+      let cancelled = false;
+      queueMicrotask(() => {
+        if (!cancelled) fetchAiReport(lang);
+      });
+      return () => { cancelled = true; };
+    }
+  }, [prediction, lang, reportStatus, fetchAiReport]);
 
   const handleLangToggle = useCallback((newLang = "ta") => {
     setReportLang(newLang);
@@ -239,7 +244,7 @@ function Diagnosis({ prediction, onViewChange, lang }) {
     const utterance = new SpeechSynthesisUtterance(text);
 
     const voices = window.speechSynthesis.getVoices();
-    let selectedVoice = null;
+    let selectedVoice;
 
     if (audioLang === "ta") {
       selectedVoice = voices.find(v => v.lang.startsWith("ta") || v.name.toLowerCase().includes("tamil"));
@@ -338,11 +343,6 @@ function Diagnosis({ prediction, onViewChange, lang }) {
       setGeneratingPDF(false);
       setTimeout(() => setPdfProgress(0), 500);
     }
-  };
-
-  // Copy message to clipboard
-  const copyMessage = (text) => {
-    navigator.clipboard.writeText(text);
   };
 
   // ============================================================

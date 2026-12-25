@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Camera, UploadCloud, AlertCircle, X, Loader2, Sparkles, Sprout, ArrowRight, Check, RefreshCw, Zap, ZapOff, ShieldCheck, WifiOff } from "lucide-react";
+import { Camera, UploadCloud, AlertCircle, X, Loader2, Sparkles, Sprout, ArrowRight, RefreshCw, Zap, ZapOff, ShieldCheck, WifiOff } from "lucide-react";
 import { t } from "../../data/translations";
 import api from "../../api/api";
 import { compressImage } from "../../utils/imageCompressor";
@@ -50,16 +50,6 @@ function Scan({ onPredictionSuccess, lang }) {
     if (cameraStatus === "ready" && videoRef.current && streamRef.current) {
       videoRef.current.srcObject = streamRef.current;
       videoRef.current.play().catch((err) => console.error("Video play error:", err));
-
-      try {
-        const track = streamRef.current.getVideoTracks()[0];
-        const capabilities = track.getCapabilities ? track.getCapabilities() : {};
-        if (capabilities.torch) {
-          setTorchAvailable(true);
-        }
-      } catch (e) {
-        setTorchAvailable(false);
-      }
     }
   }, [cameraStatus]);
 
@@ -118,10 +108,19 @@ function Scan({ onPredictionSuccess, lang }) {
             height: { ideal: 720 }
           }
         });
-      } catch (e) {
+      } catch {
         stream = await navigator.mediaDevices.getUserMedia({ video: true });
       }
       streamRef.current = stream;
+      try {
+        const track = streamRef.current.getVideoTracks()[0];
+        const capabilities = track.getCapabilities ? track.getCapabilities() : {};
+        if (capabilities.torch) {
+          setTorchAvailable(true);
+        }
+      } catch {
+        setTorchAvailable(false);
+      }
       setCameraStatus("ready");
     } catch (err) {
       console.error("Camera access error:", err);
@@ -140,7 +139,6 @@ function Scan({ onPredictionSuccess, lang }) {
   }, []);
 
   const capturePhoto = async () => {
-    let rawDataUrl = null;
     if (videoRef.current) {
       if (typeof navigator !== "undefined" && navigator.vibrate) {
         navigator.vibrate([35, 25, 35]);
@@ -152,7 +150,7 @@ function Scan({ onPredictionSuccess, lang }) {
       const ctx = canvas.getContext("2d");
       ctx.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
 
-      rawDataUrl = canvas.toDataURL("image/jpeg", 0.9);
+      const rawDataUrl = canvas.toDataURL("image/jpeg", 0.9);
       stopCamera();
       setUseCamera(false);
 

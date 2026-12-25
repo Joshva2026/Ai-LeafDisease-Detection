@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { User, MapPin, Bell, Globe, HelpCircle, Shield, LogOut, ChevronRight, Sun, Moon, Award, Activity, Leaf, CheckCircle2, Camera, Edit2 } from "lucide-react";
+import { useState, useMemo } from "react";
+import { MapPin, Bell, Globe, HelpCircle, Shield, LogOut, ChevronRight, Sun, Moon, Camera, Edit2 } from "lucide-react";
 import api from "../../api/api";
 import { t } from "../../data/translations";
 import "./Profile.css";
@@ -8,14 +8,11 @@ function Profile({ user, history, lang, onLangChange, onLogout, onProfileUpdate,
   const [isEditing, setIsEditing] = useState(false);
   const [editLocation, setEditLocation] = useState(user.location || "");
   const [editProfileImage, setEditProfileImage] = useState(user.profile_image || "");
-  const [plantsCount, setPlantsCount] = useState(0);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
+  const plantsCount = useMemo(() => {
     const saved = localStorage.getItem(`plants_${user.username}`);
-    if (saved) {
-      setPlantsCount(JSON.parse(saved).length);
-    }
+    return saved ? JSON.parse(saved).length : 0;
   }, [user.username]);
 
   const totalScans = history.length;

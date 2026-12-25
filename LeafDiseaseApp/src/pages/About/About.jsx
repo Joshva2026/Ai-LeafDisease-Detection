@@ -1,7 +1,6 @@
-import React from 'react';
 import { t } from "../../data/translations";
 import Footer from '../../components/Footer/Footer';
-import { Leaf, Server, Database, Code, Shield, BrainCircuit, Scan, Eye, Activity, Cpu } from 'lucide-react';
+import { Server, Code, BrainCircuit, Eye } from 'lucide-react';
 import "./About.css";
 
 function About({ lang }) {

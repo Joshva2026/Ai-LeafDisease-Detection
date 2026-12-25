@@ -1,12 +1,11 @@
 import { useState, useEffect } from "react";
-import { Search, MapPin, Plus, Trash2, Camera, X, PlusCircle, Leaf, CheckCircle, AlertTriangle } from "lucide-react";
+import { Search, MapPin, Plus, Trash2, X, Leaf, CheckCircle, AlertTriangle } from "lucide-react";
 import { t } from "../../data/translations";
 import "./MyPlants.css";
 
 function MyPlants({ user, onViewChange, lang }) {
   const [activeTab, setActiveTab] = useState("plants");
   const [searchQuery, setSearchQuery] = useState("");
-  const [plants, setPlants] = useState([]);
   const [showModal, setShowModal] = useState(false);
 
   // Form states
@@ -23,11 +22,11 @@ function MyPlants({ user, onViewChange, lang }) {
   };
 
   // Load plants from localStorage
-  useEffect(() => {
+  const [plants, setPlants] = useState(() => {
     const key = `plants_${user.username}`;
     const saved = localStorage.getItem(key);
     if (saved) {
-      setPlants(JSON.parse(saved));
+      return JSON.parse(saved);
     } else {
       // Default placeholder plants relevant to farming
       const defaults = [
@@ -48,10 +47,14 @@ function MyPlants({ user, onViewChange, lang }) {
           lastScanDate: "Yesterday"
         }
       ];
-      setPlants(defaults);
-      localStorage.setItem(key, JSON.stringify(defaults));
+      return defaults;
     }
-  }, [user.username]);
+  });
+
+  useEffect(() => {
+    const key = `plants_${user.username}`;
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(plants));
+  }, [plants, user.username]);
 
   const savePlantsList = (list) => {
     setPlants(list);
@@ -335,4 +338,6 @@ function MyPlants({ user, onViewChange, lang }) {
   );
 }
 
-export default MyPlants;
+export default function UserPlants(props) {
+  return <MyPlants key={props.user.username} {...props} />;
+}

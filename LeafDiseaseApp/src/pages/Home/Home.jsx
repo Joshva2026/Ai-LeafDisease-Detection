@@ -1,18 +1,11 @@
-import { useState, useEffect } from "react";
 import { Camera, Sparkles, Sprout, ArrowRight, Leaf, Activity, CheckCircle } from "lucide-react";
 import { t } from "../../data/translations";
 import Footer from "../../components/Footer/Footer";
 import "./Home.css";
 
 function Home({ user, onViewChange, lang }) {
-  const [greeting, setGreeting] = useState(t("goodMorning", lang));
-
-  useEffect(() => {
-    const hrs = new Date().getHours();
-    if (hrs < 12) setGreeting(t("goodMorning", lang));
-    else if (hrs < 18) setGreeting(t("goodAfternoon", lang));
-    else setGreeting(t("goodEvening", lang));
-  }, [lang]);
+  const hrs = new Date().getHours();
+  const greeting = t(hrs < 12 ? "goodMorning" : hrs < 18 ? "goodAfternoon" : "goodEvening", lang);
 
   return (
     <div className="home-village-wrapper">

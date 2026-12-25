@@ -1,5 +1,5 @@
-import { useState, useMemo, useEffect } from "react";
-import { FileText, Search, ArrowUpDown, Eye, History as HistoryIcon, Sparkles, CheckCircle, AlertTriangle, Trash2, Trash } from "lucide-react";
+import { useState, useMemo } from "react";
+import { Search, ArrowUpDown, Eye, History as HistoryIcon, Sparkles, CheckCircle, AlertTriangle, Trash2, Trash } from "lucide-react";
 import { mapClassName } from "../../data/diseaseHelper";
 import { t } from "../../data/translations";
 import { getMediaUrl } from "../../utils/mediaUrl";
@@ -10,15 +10,14 @@ function History({ history, onViewChange, onSelectPrediction, lang }) {
   const [filter, setFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortOrder, setSortOrder] = useState("newest");
-  const [localHistory, setLocalHistory] = useState([]);
+  const [source, setSource] = useState(history);
+  const [localHistory, setLocalHistory] = useState(() => Array.isArray(history) ? history : []);
   const [deletingId, setDeletingId] = useState(null);
 
-  // Sync local history with props
-  useEffect(() => {
-    if (Array.isArray(history)) {
-      setLocalHistory(history);
-    }
-  }, [history]);
+  if (source !== history) {
+    setSource(history);
+    if (Array.isArray(history)) setLocalHistory(history);
+  }
 
   const handleSelectScan = (scan) => {
     const details = mapClassName(scan.disease);

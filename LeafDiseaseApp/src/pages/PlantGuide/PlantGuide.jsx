@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Search, ArrowLeft, Info, Activity, Stethoscope, ShieldCheck, Maximize2, X, Sparkles, Filter, Leaf, ChevronDown, ChevronUp } from "lucide-react";
+import { Search, Info, Activity, Stethoscope, ShieldCheck, Maximize2, X, Sparkles, Leaf } from "lucide-react";
 import { plantGuideData } from "../../data/plantGuideData";
 import diseaseData from "../../data/diseaseData";
 import { t } from "../../data/translations";
@@ -148,7 +148,6 @@ function PlantGuide({ onViewChange, lang }) {
 
               <div className="specimens-editorial-grid">
                 {items.map((specimen) => {
-                  const diseaseMeta = diseaseData[specimen.key] || {};
                   
                   return (
                     <div 

@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { 
-  Camera, BrainCircuit, Eye, Sparkles, ShieldCheck, 
-  ArrowRight, ArrowDown, Scan, CheckCircle2, ChevronRight 
+  Camera, BrainCircuit, Sparkles,
+  ArrowDown, Scan, CheckCircle2, ChevronRight
 } from "lucide-react";
 import { t } from "../../data/translations";
 import "./HowTo.css";
