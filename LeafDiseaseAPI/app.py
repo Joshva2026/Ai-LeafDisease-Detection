@@ -25,8 +25,13 @@ import secrets
 import uuid
 import datetime
 import traceback
+import logging
+import math
+import time
+from concurrent.futures import ThreadPoolExecutor, wait
+from threading import BoundedSemaphore
 
-from flask import Flask, request, jsonify, send_from_directory
+from flask import Flask, g, request, jsonify, send_from_directory
 from flask_cors import CORS
 from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 from werkzeug.utils import secure_filename
@@ -48,6 +53,26 @@ _model_loading = False
 _model_load_error = None
 
 app = Flask(__name__)
+app.logger.setLevel(logging.INFO)
+
+
+@app.before_request
+def start_request():
+    g.request_id = uuid.uuid4().hex
+    g.started_at = time.monotonic()
+
+
+@app.after_request
+def log_request(response):
+    response.headers["X-Request-ID"] = g.request_id
+    # Log the route template only. Paths and query strings may contain user data.
+    app.logger.info(
+        "request_id=%s method=%s route=%s status=%d duration_ms=%.1f",
+        g.request_id, request.method, request.url_rule or "unmatched",
+        response.status_code, (time.monotonic() - g.started_at) * 1000,
+    )
+    return response
+
 
 # ── CORS ──────────────────────────────────────────────────────────────────
 # Allow the deployed frontend (Vercel) + localhost dev.  Update with your
@@ -58,7 +83,7 @@ _cors_origins = os.getenv(
     "CORS_ORIGINS",
     "http://localhost:5173,http://localhost:4173,http://localhost,https://localhost,capacitor://localhost"
 )
-CORS(app, resources={r"/*": {"origins": _cors_origins.split(",") if _cors_origins != "*" else "*"}})
+CORS(app, expose_headers=["X-Request-ID"], resources={r"/*": {"origins": _cors_origins.split(",") if _cors_origins != "*" else "*"}})
 
 # ── Register AI blueprint ─────────────────────────────────────────────────
 from routes.ai import ai_bp
@@ -368,6 +393,42 @@ def save_and_display_gradcam(img_path, heatmap, cam_path, alpha=0.4):
 
 # ── Prediction endpoint ──────────────────────────────────────────────────
 
+def _inference_timeout():
+    try:
+        seconds = float(os.getenv("INFERENCE_TIMEOUT_SECONDS", "30"))
+    except ValueError:
+        seconds = 0
+    return seconds if math.isfinite(seconds) and seconds > 0 else 30.0
+
+
+app.config["INFERENCE_TIMEOUT_SECONDS"] = _inference_timeout()
+# A running TensorFlow call cannot be interrupted safely. Hold its slot until
+# completion, even after the HTTP response, so no unbounded queue accumulates.
+_inference_pool = ThreadPoolExecutor(max_workers=2)
+_inference_slots = BoundedSemaphore(2)
+
+
+class InferenceTimeout(Exception):
+    pass
+
+
+def _run_inference(deadline, fn, *args, **kwargs):
+    remaining = deadline - time.monotonic()
+    if remaining <= 0 or not _inference_slots.acquire(timeout=remaining):
+        raise InferenceTimeout
+    try:
+        future = _inference_pool.submit(fn, *args, **kwargs)
+    except Exception:
+        _inference_slots.release()
+        raise
+    future.add_done_callback(lambda _: _inference_slots.release())
+    done, _ = wait([future], timeout=max(0, deadline - time.monotonic()))
+    if not done:
+        future.cancel()
+        raise InferenceTimeout
+    return future.result()
+
+
 @app.route("/predict", methods=["POST"])
 @limiter.limit("20 per minute")
 def predict():
@@ -411,7 +472,8 @@ def predict():
         img_array = np.array(img_resized) / 255.0
         img_array = np.expand_dims(img_array, axis=0)
 
-        prediction = model.predict(img_array, verbose=0)
+        deadline = time.monotonic() + app.config["INFERENCE_TIMEOUT_SECONDS"]
+        prediction = _run_inference(deadline, model.predict, img_array, verbose=0)
 
         top_indices = np.argsort(prediction[0])[-3:][::-1]
         top_predictions = []
@@ -462,11 +524,15 @@ def predict():
 
         gradcam_url = None
         try:
-            heatmap = make_gradcam_heatmap(img_array, grad_model, pred_index=int(top_indices[0]))
+            heatmap = _run_inference(
+                deadline, make_gradcam_heatmap, img_array, grad_model, pred_index=int(top_indices[0])
+            )
             gradcam_filename = f"gradcam_{safe_filename}"
             gradcam_path = os.path.join(UPLOAD_FOLDER, gradcam_filename)
             save_and_display_gradcam(filepath, heatmap, gradcam_path)
             gradcam_url = f"/uploads/{gradcam_filename}"
+        except InferenceTimeout:
+            app.logger.warning("request_id=%s Grad-CAM timed out", g.request_id)
         except Exception as cam_err:
             print("Grad-CAM generation failed:", cam_err)
 
@@ -484,6 +550,9 @@ def predict():
             "original_url": f"/uploads/{safe_filename}"
         })
 
+    except InferenceTimeout:
+        os.remove(filepath)
+        return jsonify({"success": False, "error": "Inference timed out. Please try again."}), 504
     except Exception as e:
         return jsonify({"success": False, "error": f"Error processing image: {str(e)}"}), 500
 
