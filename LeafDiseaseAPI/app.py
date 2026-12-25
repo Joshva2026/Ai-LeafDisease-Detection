@@ -204,7 +204,20 @@ def _find_last_conv_layer(model_obj):
 # "Corn_(maize)___Common_rust" -> "Corn_(maize)___Common_rust_", which is the
 # label the model was trained and evaluated with.
 import json
+import logging
+import re
+import time
+import concurrent.futures
+from flask import g
 from registry import ClassRegistry
+
+logger = logging.getLogger("leafguard")
+if not logger.handlers:
+    logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(message)s")
+
+INFERENCE_TIMEOUT_S = float(os.getenv("INFERENCE_TIMEOUT_S", "20"))
+_inference_pool = concurrent.futures.ThreadPoolExecutor(max_workers=1, thread_name_prefix="inference")
+_REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 
 CLASS_REGISTRY = ClassRegistry()
 class_names = CLASS_REGISTRY.ids
@@ -411,7 +424,17 @@ def predict():
         img_array = np.array(img_resized) / 255.0
         img_array = np.expand_dims(img_array, axis=0)
 
-        prediction = model.predict(img_array, verbose=0)
+        # One worker keeps Keras calls serialised; the timeout stops a stuck
+        # inference from holding the request open indefinitely.
+        future = _inference_pool.submit(model.predict, img_array, verbose=0)
+        try:
+            prediction = future.result(timeout=INFERENCE_TIMEOUT_S)
+        except concurrent.futures.TimeoutError:
+            logger.warning("inference_timeout request_id=%s timeout_s=%s", g.get("request_id"), INFERENCE_TIMEOUT_S)
+            return jsonify({
+                "success": False,
+                "error": "Analysis took too long. Please try again with a smaller or clearer photo."
+            }), 504
 
         top_indices = np.argsort(prediction[0])[-3:][::-1]
         top_predictions = []
@@ -554,6 +577,25 @@ def username_from_request():
         return data.get("u")
     except (BadSignature, SignatureExpired):
         return None
+
+
+@app.before_request
+def start_request_trace():
+    """Attach a request id and start the timer. Incoming ids are used only if well formed."""
+    incoming = request.headers.get("X-Request-ID", "")
+    g.request_id = incoming if _REQUEST_ID_RE.match(incoming) else uuid.uuid4().hex
+    g.request_started = time.perf_counter()
+    return None
+
+
+@app.after_request
+def finish_request_trace(response):
+    response.headers["X-Request-ID"] = g.get("request_id", "")
+    duration_ms = round((time.perf_counter() - g.get("request_started", time.perf_counter())) * 1000, 1)
+    # Log method, path and status only: no query strings, bodies or client IPs.
+    logger.info("request id=%s method=%s path=%s status=%s ms=%s",
+                g.get("request_id"), request.method, request.path, response.status_code, duration_ms)
+    return response
 
 
 @app.before_request
