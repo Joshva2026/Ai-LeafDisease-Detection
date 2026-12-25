@@ -1,17 +1,19 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, lazy, Suspense } from "react";
 import { HashRouter, Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
 import { AppProvider } from "./lg/AppContext";
 import { useApp } from "./lg/useApp";
 import AppShell from "./lg/AppShell";
 import Intro from "./lg/Intro";
-import LeafScanner from "./lg/pages/LeafScanner";
+const LeafScanner = lazy(() => import("./lg/pages/LeafScanner"));
 import Home from "./lg/pages/Home";
-import AgroChat from "./lg/pages/AgroChat";
-import DiseaseGuide from "./lg/pages/DiseaseGuide";
-import Advisory from "./lg/pages/Advisory";
-import Records from "./lg/pages/Records";
-import Login from "./lg/pages/Login";
-import Profile from "./lg/pages/Profile";
+const AgroChat = lazy(() => import("./lg/pages/AgroChat"));
+const DiseaseGuide = lazy(() => import("./lg/pages/DiseaseGuide"));
+const Advisory = lazy(() => import("./lg/pages/Advisory"));
+const Records = lazy(() => import("./lg/pages/Records"));
+const Login = lazy(() => import("./lg/pages/Login"));
+const Profile = lazy(() => import("./lg/pages/Profile"));
+import { t } from "./lg/i18n";
+import { MotionConfig } from "framer-motion";
 import ErrorBoundary from "./components/ErrorBoundary/ErrorBoundary";
 
 // Shown on every app open: the cinematic intro, then the sign-in page (or home if already signed in).
@@ -37,14 +39,18 @@ function IntroGate({ children }) {
   );
 }
 
+function RouteLoading(){const {lang}=useApp();return <div className="lg-card lg-empty" role="status">{t(lang,"route_loading")}</div>}
+
 // HashRouter so the app also works inside the Android WebView (no server rewrites needed).
 export default function App() {
   return (
     <ErrorBoundary>
       <AppProvider>
+        <MotionConfig reducedMotion="user">
         <HashRouter>
           <IntroGate>
             <AppShell>
+              <Suspense fallback={<RouteLoading/>}>
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/scan" element={<LeafScanner />} />
@@ -56,9 +62,11 @@ export default function App() {
                 <Route path="/profile" element={<Profile />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
+              </Suspense>
             </AppShell>
           </IntroGate>
         </HashRouter>
+      </MotionConfig>
       </AppProvider>
     </ErrorBoundary>
   );

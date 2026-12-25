@@ -36,8 +36,8 @@ export default function Login() {
       else await register({ username: form.username.trim(), password: form.password, location: form.location.trim() });
       signedIn(getSession());
       setPhase("leave"); // the farmer walks off; navigation happens when he has gone
-    } catch (err) {
-      setError(err.message);
+    } catch {
+      setError(mode === "login" ? "auth_error_login" : "auth_error_register");
       setPhase("idle");
     } finally {
       setBusy(false);
@@ -66,10 +66,10 @@ export default function Login() {
           onEntered={() => setPhase((p) => (p === "enter" ? "idle" : p))}
           onLeft={() => navigate("/", { replace: true })}
         />
-        <div className="lg-auth-tabs" role="tablist">
-          <button role="tab" aria-selected={mode === "login"} className={mode === "login" ? "active" : ""}
+        <div className="lg-auth-tabs" role="group" aria-label={t(lang,"sign_in") + " / " + t(lang,"create_account")}>
+          <button aria-pressed={mode === "login"} className={mode === "login" ? "active" : ""}
             onClick={() => { setMode("login"); setError(""); }}>{t(lang, "sign_in")}</button>
-          <button role="tab" aria-selected={mode === "register"} className={mode === "register" ? "active" : ""}
+          <button aria-pressed={mode === "register"} className={mode === "register" ? "active" : ""}
             onClick={() => { setMode("register"); setError(""); }}>{t(lang, "create_account")}</button>
         </div>
 
@@ -91,7 +91,7 @@ export default function Login() {
               <input className="lg-input" value={form.location} onChange={update("location")} />
             </label>
           )}
-          {error && <div className="lg-alert lg-alert-error">{error}</div>}
+          {error && <div className="lg-alert lg-alert-error" role="alert">{t(lang,error)}</div>}
           <button className="lg-btn lg-btn-block lg-auth-submit" type="submit" disabled={busy}>
             {mode === "login" ? t(lang, "sign_in") : t(lang, "create_account")} <ArrowRight size={18} />
           </button>

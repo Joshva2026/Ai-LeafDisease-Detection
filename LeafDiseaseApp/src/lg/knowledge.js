@@ -1,4 +1,5 @@
 // Offline answers from the built-in guide (the 38 model classes). Used when the server is unreachable.
+import { t } from "./i18n";
 import diseaseData from "../data/diseaseData";
 import { parseClass } from "../utils/classNames";
 
@@ -20,15 +21,15 @@ export function findDiseaseKey(question) {
   return bestScore > 0 ? best : null;
 }
 
-export function localAnswer(question) {
+export function localAnswer(question,lang="en") {
   const key = findDiseaseKey(question);
   if (!key) {
-    return "I could not match that to one of the 38 conditions LeafGuard detects. Try naming the crop and the symptom, for example: \"tomato leaves with dark spots\" or \"apple scab\". You can also browse the Disease Guide.";
+    return t(lang,"chat_guide_no_match");
   }
   const info = diseaseData[key];
   const { plant, condition, healthy } = parseClass(key);
   if (healthy) {
-    return `${plant}: the leaf looks healthy.\n\n${info.description}\n\nKeep it healthy: ${info.prevention}`;
+    return `${plant}: ${t(lang,"chat_guide_healthy")}\n\n${info.description}\n\n${t(lang,"prevention")}: ${info.prevention}${lang==="ta"? "\n\n"+t(lang,"chat_guide_lang"):""}`;
   }
-  return `${plant} — ${condition}\n\n${info.description}\n\nSymptoms:\n• ${info.symptoms.join("\n• ")}\n\nTreatment: ${info.treatment}\n\nPrevention: ${info.prevention}\n\nConfirm with a local agriculture officer before spraying chemicals.`;
+  return `${plant} — ${condition}\n\n${info.description}\n\n${t(lang,"symptoms")}:\n• ${info.symptoms.join("\n• ")}\n\n${t(lang,"treatment")}: ${info.treatment}\n\n${t(lang,"prevention")}: ${info.prevention}\n\n${t(lang,"chat_guide_confirm")}${lang==="ta"? "\n\n"+t(lang,"chat_guide_lang"):""}`;
 }

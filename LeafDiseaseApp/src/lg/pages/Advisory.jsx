@@ -4,14 +4,15 @@ import { DISTRICTS, fetchForecast, sprayWindows, fungalRisk } from "../../servic
 import { useApp } from "../useApp";
 import { t } from "../i18n";
 
-const DAY = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short" });
 
 export default function Advisory() {
   const { lang } = useApp();
+  const day = new Intl.DateTimeFormat(lang === "ta" ? "ta-IN" : "en-IN", { weekday: "short", day: "numeric", month: "short" });
   const [district, setDistrict] = useState(DISTRICTS[0]);
   const [forecast, setForecast] = useState(null);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [retry,setRetry] = useState(0);
 
   // Load the forecast whenever the chosen place changes. State is only set from the async callbacks.
   useEffect(() => {
@@ -23,14 +24,14 @@ export default function Advisory() {
         setError("");
         setLoading(false);
       })
-      .catch((err) => {
+      .catch(() => {
         if (!active) return;
-        setError(err.message);
+        setError("weather_error");
         setForecast(null);
         setLoading(false);
       });
     return () => { active = false; };
-  }, [district]);
+  }, [district,retry]);
 
   const chooseDistrict = (place) => {
     setLoading(true);
@@ -38,13 +39,13 @@ export default function Advisory() {
   };
 
   const useMyLocation = () => {
-    if (!navigator.geolocation) return;
+    if (!navigator.geolocation) { setError("adv_location_denied"); return; }
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        const here = { name: t(lang, "adv_my_location"), lat: pos.coords.latitude, lon: pos.coords.longitude };
+        const here = { name: null, lat: pos.coords.latitude, lon: pos.coords.longitude };
         chooseDistrict(here);
       },
-      () => setError(t(lang, "adv_location_denied")),
+      () => setError("adv_location_denied"),
       { enableHighAccuracy: false, timeout: 10000 }
     );
   };
@@ -67,7 +68,7 @@ export default function Advisory() {
   return (
     <div>
       <h1 className="lg-h1">{t(lang, "adv_title")}</h1>
-      <p className="lg-sub">Open-Meteo forecast · {district.name}</p>
+      <p className="lg-sub">{t(lang,"weather_source")} · {district.name??t(lang,"adv_my_location")}</p>
 
       <div className="lg-toolbar">
         <label className="lg-label">
@@ -75,7 +76,7 @@ export default function Advisory() {
           <select className="lg-select" value={DISTRICTS.includes(district) ? district.name : "custom"}
             onChange={(e) => chooseDistrict(DISTRICTS.find((d) => d.name === e.target.value))}>
             {DISTRICTS.map((d) => <option key={d.name} value={d.name}>{d.name}</option>)}
-            {!DISTRICTS.includes(district) && <option value="custom">{district.name}</option>}
+            {!DISTRICTS.includes(district) && <option value="custom">{district.name??t(lang,"adv_my_location")}</option>}
           </select>
         </label>
         <button className="lg-btn lg-btn-ghost" onClick={useMyLocation} type="button" style={{ alignSelf: "end" }}>
@@ -83,7 +84,7 @@ export default function Advisory() {
         </button>
       </div>
 
-      {error && <div className="lg-alert lg-alert-error" style={{ marginBottom: 14 }}>{error}</div>}
+      {error && <div className="lg-alert lg-alert-error" role="alert" style={{ marginBottom: 14 }}>{t(lang,error)} <button className="lg-chip-btn" type="button" onClick={()=>{setLoading(true);setRetry(v=>v+1)}}>{t(lang,"weather_retry")}</button></div>}
       {loading && (
         <div className="lg-card lg-card-pad" aria-busy="true" role="status">
           <span className="lg-row"><Loader2 size={18} className="lg-spin" /> {t(lang, "adv_loading")}</span>
@@ -112,7 +113,7 @@ export default function Advisory() {
               {windows.map((w) => (
                 <div key={w.hour} className="lg-hour">
                   <span>{String(w.hour).padStart(2, "0")}:00</span>
-                  <span className="lg-muted">{w.wind} km/h · {w.rain}% rain</span>
+                  <span className="lg-muted">{w.wind} km/h · {w.rain}% {t(lang,"weather_rain_short")}</span>
                   <span><span className={`lg-dot ${dotClass[w.status]}`} />{windowLabel[w.status]}</span>
                 </div>
               ))}
@@ -125,10 +126,10 @@ export default function Advisory() {
             <div className="lg-days">
               {days.map((d) => (
                 <div key={d.time} className="lg-day">
-                  <strong>{DAY.format(new Date(d.time))}</strong>
+                  <strong>{day.format(new Date(d.time))}</strong>
                   <span>{Math.round(d.tmin)}° / {Math.round(d.tmax)}°</span>
-                  <span className="lg-muted">RH {Math.round(d.humidity)}%</span>
-                  <span className="lg-muted">Rain {d.rain}%</span>
+                  <span className="lg-muted">{t(lang,"weather_humidity_short")} {Math.round(d.humidity)}%</span>
+                  <span className="lg-muted">{t(lang,"weather_rain_short")} {d.rain}%</span>
                   <span className={`lg-badge ${riskClass[d.risk]}`}>{riskLabel[d.risk]}</span>
                 </div>
               ))}

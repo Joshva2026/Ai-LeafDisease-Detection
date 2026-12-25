@@ -32,9 +32,9 @@ export default function Profile() {
       diseased: scans.length - healthy,
       avgConfidence,
       topDisease: top ? prettyName(top[0]) : "—",
-      lastScan: scans[0] ? new Date(scans[0].createdAt).toLocaleString() : "—",
+      lastScan: scans[0] ? new Date(scans[0].createdAt).toLocaleString(lang==="ta"?"ta-IN":"en-IN") : "—",
     };
-  }, [scans]);
+  }, [scans,lang]);
 
   if (!user) {
     return (
@@ -55,8 +55,8 @@ export default function Profile() {
       await updateProfile({ location: location.trim() });
       signedIn(getSession());
       setStatus({ ok: true, text: t(lang, "prof_saved") });
-    } catch (err) {
-      setStatus({ ok: false, text: err.message });
+    } catch {
+      setStatus({ ok: false, text: t(lang,"account_error") });
     } finally {
       setSaving(false);
     }
@@ -116,7 +116,7 @@ export default function Profile() {
                 {s.thumb && <img src={s.thumb} alt="" width={44} height={44} />}
                 <div>
                   <strong>{prettyName(s.disease)}</strong>
-                  <div className="lg-muted" style={{ fontSize: 12 }}>{new Date(s.createdAt).toLocaleString()} · {s.confidence}%</div>
+                  <div className="lg-muted" style={{ fontSize: 12 }}>{new Date(s.createdAt).toLocaleString(lang==="ta"?"ta-IN":"en-IN")} · {s.confidence}%</div>
                 </div>
               </li>
             ))}
