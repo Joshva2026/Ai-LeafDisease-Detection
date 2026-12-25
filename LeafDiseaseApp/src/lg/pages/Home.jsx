@@ -75,7 +75,6 @@ export default function Home() {
   const heroRef = useRef(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
   const leafParallaxY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -46]);
-  const phoneParallaxY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 28]);
 
   const last = getScans(historyUser)[0];
   const parsed = last && parseClass(last.disease);
@@ -137,33 +136,12 @@ export default function Home() {
           </p>
         </div>
 
-        {/* Layered real LeafGuard scan preview */}
-        <div className="lg-hero-stage">
-          <div className="lg-hero-backdrop-photo">
-            <img src="/assets/farmer_hero.jpg" alt={t(lang, "hero_photo_alt")} fetchPriority="high" />
-            <div className="lg-photo-fade" aria-hidden="true" />
-          </div>
-          <motion.div className="lg-phone-mock" style={{ y: phoneParallaxY }}>
-            <div className="lg-phone-notch" aria-hidden="true" />
-            <div className="lg-phone-screen">
-              <div className="lg-phone-top">
-                <span className="lg-phone-brand"><Leaf size={13} /> {t(lang, "brand")}</span>
-                <span className="lg-phone-pill">{t(lang, "hero_preview_label")}</span>
-              </div>
-              <div className="lg-phone-img-wrap">
-                <img src="/assets/plant_guide/dataset/Tomato___Early_blight.jpg" alt={t(lang, "hero_preview_crop")} />
-                <div className="lg-hero-frame lg-phone-frame" aria-hidden="true"><i /><i /><i /><i /><span /></div>
-              </div>
-              <div className="lg-phone-card">
-                <div className="lg-phone-card-row">
-                  <strong>{t(lang, "hero_preview_crop")}</strong>
-                  <span className="lg-phone-warn"><AlertTriangle size={12} /> {t(lang, "hero_preview_status")}</span>
-                </div>
-                <p className="lg-phone-note">{t(lang, "hero_preview_note")}</p>
-                <Link to="/scan" className="lg-phone-cta">{t(lang, "hero_preview_cta")} <ChevronRight size={14} /></Link>
-              </div>
-            </div>
-          </motion.div>
+        {/* Clean full-visibility hero photograph */}
+        <div className="lg-hero-photo">
+          <img src="/assets/farmer_hero.jpg" alt={t(lang, "hero_photo_alt")} fetchPriority="high" />
+          <div className="lg-photo-fade" aria-hidden="true" />
+          <div className="lg-photo-label"><span>{t(lang, "hero_caption")}</span><small>{t(lang, "hero_specimen")}</small></div>
+          <div className="lg-hero-frame" aria-hidden="true"><i /><i /><i /><i /><span /></div>
         </div>
       </section>
 
