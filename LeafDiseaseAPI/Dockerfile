@@ -2,7 +2,7 @@
 # Multi-stage build with virtual environment for non-root user access
 
 # Build stage
-FROM python:3.11-slim as builder
+FROM python:3.12-slim as builder
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -20,12 +20,12 @@ WORKDIR /app
 RUN python -m venv /opt/venv
 
 # Install Python dependencies into the virtual environment
-COPY requirements.txt .
+COPY requirements.txt constraints-linux.txt .
 RUN /opt/venv/bin/pip install --no-cache-dir --upgrade pip && \
-    /opt/venv/bin/pip install --no-cache-dir -r requirements.txt
+    /opt/venv/bin/pip install --no-cache-dir -r requirements.txt -c constraints-linux.txt
 
 # Runtime stage
-FROM python:3.11-slim
+FROM python:3.12-slim
 
 # Install runtime dependencies including curl for health check
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -42,6 +42,7 @@ WORKDIR /app
 COPY --from=builder /opt/venv /opt/venv
 
 # Make virtual environment binaries available
+ENV TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 OPENBLAS_NUM_THREADS=1
 ENV PATH="/opt/venv/bin:$PATH"
 
 # Copy application code
