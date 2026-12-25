@@ -82,3 +82,21 @@ def test_default_mismatch_warns_instead_of_overrejecting(api_client,app_module,m
     resp=api_client.post('/predict',data={'image':(stream,'photo.png')})
     assert resp.status_code==200 and resp.json['decision_status']=='needs_verification'
     assert resp.json['reference_screen']['status']=='crop_reference_disagreement'
+
+
+def test_optional_heatmap_deadline_preserves_prediction(api_client,app_module,monkeypatch,tmp_path):
+    monkeypatch.setattr(app_module,'UPLOAD_FOLDER',str(tmp_path))
+    monkeypatch.setattr(app_module,'is_likely_leaf',lambda image:(True,''))
+    api_client.set_probs([.9,.08,.02])
+    original=app_module._run_inference
+    calls=[]
+    def expires_before_heatmap(deadline, fn, *args, **kwargs):
+        if fn is app_module.make_gradcam_heatmap:
+            calls.append('optional_timeout')
+            raise app_module.InferenceTimeout()
+        return original(deadline,fn,*args,**kwargs)
+    monkeypatch.setattr(app_module,'_run_inference',expires_before_heatmap)
+    stream=io.BytesIO();Image.new('RGB',(48,48),'green').save(stream,'PNG');stream.seek(0)
+    response=api_client.post('/predict',data={'image':(stream,'photo.png')})
+    assert calls==['optional_timeout'] and response.status_code==200
+    assert response.json['success'] and response.json['gradcam_url'] is None
