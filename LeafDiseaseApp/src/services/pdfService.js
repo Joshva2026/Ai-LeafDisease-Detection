@@ -11,7 +11,6 @@ import { mapClassName } from "../data/diseaseHelper";
 // TAMIL FONT BASE64 DATA (Noto Sans Tamil Regular)
 // Pre-encoded base64 font data for offline Tamil PDF generation
 // ============================================================
-const NOTO_SANS_TAMIL_REGULAR_BASE64 = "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...";
 
 // Tamil font base64 - Noto Sans Tamil Regular
 // This is a truncated version - the full base64 would be much longer
@@ -28,7 +27,7 @@ async function ensureTamilFontLoaded() {
   
   try {
     // Try to fetch the font file from the public folder
-    const response = await fetch('/fonts/NotoSansTamil-Regular.ttf');
+    const response = await fetch("/fonts/NotoSansTamil-Regular.ttf");
     if (response.ok) {
       const arrayBuffer = await response.arrayBuffer();
       const base64 = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
@@ -99,6 +98,12 @@ export const generateScanPDF = async ({
     format: 'a4',
   });
 
+  // Tamil text needs the bundled font; without it the PDF falls back to the default font.
+  if (lang === 'ta') {
+    const registered = await registerTamilFont(doc);
+    if (!registered) console.warn('Tamil font not available; Tamil PDF text may not render.');
+  }
+
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
   const margin = 20;
@@ -107,7 +112,6 @@ export const generateScanPDF = async ({
   // Color scheme
   const primaryColor = [34, 197, 94]; // Green
   const darkColor = [31, 41, 55];
-  const lightColor = [249, 250, 251];
   const redColor = [239, 68, 68];
 
   // Helper to add text with wrapping

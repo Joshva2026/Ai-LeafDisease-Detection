@@ -34,6 +34,59 @@ export default function LeafScanner() {
   const [reportLoading, setReportLoading] = useState(false);
   const reportRequest = useRef(0);
   const [saved, setSaved] = useState(false);
+  const [liveOn, setLiveOn] = useState(false);
+  const [camError, setCamError] = useState("");
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
+
+  // Live camera: starts only on a user tap, stops on capture, close or unmount.
+  const stopCamera = () => {
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    setLiveOn(false);
+  };
+
+  const startCamera = async () => {
+    setCamError("");
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setCamError(t(lang, "camera_unsupported"));
+      return;
+    }
+    try {
+      streamRef.current = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+        audio: false,
+      });
+      setLiveOn(true);
+    } catch (err) {
+      const denied = err?.name === "NotAllowedError" || err?.name === "SecurityError";
+      const none = err?.name === "NotFoundError" || err?.name === "OverconstrainedError";
+      setCamError(t(lang, denied ? "camera_denied" : none ? "camera_none" : "camera_error"));
+    }
+  };
+
+  const captureFrame = () => {
+    const video = videoRef.current;
+    if (!video || !video.videoWidth) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d").drawImage(video, 0, 0);
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      stopCamera();
+      pickFile(new File([blob], "camera.jpg", { type: "image/jpeg" }));
+    }, "image/jpeg", 0.92);
+  };
+
+  useEffect(() => {
+    if (liveOn && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+      videoRef.current.play().catch(() => {});
+    }
+  }, [liveOn]);
+
+  useEffect(() => () => streamRef.current?.getTracks().forEach((track) => track.stop()), []);
 
   useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
 
@@ -146,6 +199,22 @@ export default function LeafScanner() {
                   <span className="lg-muted">{t(lang, "camera_hint")}</span>
                 </button>
               </div>
+              {liveOn ? (
+                <div className="lg-live">
+                  <video ref={videoRef} playsInline muted autoPlay className="lg-live-video" aria-label={t(lang, "camera_frame_hint")} />
+                  <div className="lg-live-frame" aria-hidden="true" />
+                  <p className="lg-live-hint">{t(lang, "camera_frame_hint")}</p>
+                  <div className="lg-row" style={{ justifyContent: "center", gap: 10, flexWrap: "wrap" }}>
+                    <button className="lg-btn" type="button" onClick={captureFrame}><Camera size={16} /> {t(lang, "camera_capture")}</button>
+                    <button className="lg-btn lg-btn-ghost" type="button" onClick={stopCamera}>{t(lang, "camera_close")}</button>
+                  </div>
+                </div>
+              ) : (
+                <button className="lg-btn lg-btn-ghost" type="button" onClick={startCamera} style={{ width: "100%", marginTop: 10 }}>
+                  <Camera size={16} /> {t(lang, "camera_live")}
+                </button>
+              )}
+              {camError && <div className="lg-alert lg-alert-warn" style={{ marginTop: 10 }}>{camError}</div>}
               <PhotoTips lang={lang} />
             </>
           ) : (

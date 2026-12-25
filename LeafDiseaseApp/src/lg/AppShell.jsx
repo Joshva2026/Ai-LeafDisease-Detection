@@ -1,8 +1,10 @@
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Home, Leaf, ScanLine, MessageCircle, BookOpen, CloudSun, ClipboardList, LogIn, LogOut, UserRound } from "lucide-react";
+import { Home, Leaf, ScanLine, MessageCircle, BookOpen, CloudSun, ClipboardList, LogIn, LogOut, UserRound, Sun, Moon } from "lucide-react";
 import { useApp } from "./useApp";
 import { t } from "./i18n";
+import { useTheme } from "./theme";
+import { useRegistry } from "./registry";
 import "@fontsource/literata/400.css";
 import "@fontsource/literata/700.css";
 import "@fontsource/atkinson-hyperlegible/400.css";
@@ -22,6 +24,8 @@ export default function AppShell({ children }) {
   const { lang, setLang, user, signOut } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
+  const { theme, toggle: toggleTheme } = useTheme();
+  const registry = useRegistry();
 
   const handleSignOut = () => {
     signOut();
@@ -48,6 +52,11 @@ export default function AppShell({ children }) {
           </nav>
 
           <div className="lg-header-actions">
+            <button className="lg-chip-btn" type="button" onClick={toggleTheme}
+              aria-label={t(lang, theme === "dark" ? "theme_to_light" : "theme_to_dark")}
+              title={t(lang, theme === "dark" ? "theme_to_light" : "theme_to_dark")}>
+              {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+            </button>
             <div className="lg-tabs" role="group" aria-label="Language">
               <button className={lang === "en" ? "active" : ""} onClick={() => setLang("en")}>English</button>
               <button className={lang === "ta" ? "active" : ""} onClick={() => setLang("ta")}>தமிழ்</button>
@@ -91,6 +100,11 @@ export default function AppShell({ children }) {
           <div>
             {!user && <div>{t(lang, "guest_note")}</div>}
             <div className="lg-credit">Background photos: Bence Balla-Schottner, Dreamy Robin, Nandhu Kumar on Unsplash</div>
+            {registry && (
+              <div className="lg-muted" style={{ fontSize: 12 }}>
+                {t(lang, "registry_info").replace("{count}", registry.count).replace("{version}", registry.version)}
+              </div>
+            )}
             <div>© {new Date().getFullYear()} LeafGuard AI</div>
           </div>
         </div>

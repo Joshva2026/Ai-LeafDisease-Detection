@@ -409,3 +409,34 @@ body { font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; color: var(-
 }
 @keyframes lg-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .lg-skeleton { animation: none; } }
+
+/* ── Dark theme: set on <html data-theme="dark"> by theme.js ── */
+[data-theme="dark"] {
+  --lg-green: #4ade80;
+  --lg-green-dark: #86efac;
+  --lg-green-soft: #14321f;
+  --lg-bg: #0b1410;
+  --lg-card: #121d17;
+  --lg-ink: #e6efe9;
+  --lg-muted: #a7b8ad;
+  --lg-line: #24382c;
+  --lg-warn: #fbbf24;
+  --lg-warn-soft: #2e2410;
+  --lg-danger: #f87171;
+  --lg-danger-soft: #3a1717;
+  --lg-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.3);
+  color-scheme: dark;
+}
+/* ── Live camera scanner overlay ── */
+.lg-live { position: relative; margin-top: 10px; border-radius: var(--lg-radius); overflow: hidden; background: #000; }
+.lg-live-video { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.lg-live-frame {
+  position: absolute; left: 12%; right: 12%; top: 14%; bottom: 28%;
+  border: 2px dashed rgba(255, 255, 255, 0.9); border-radius: 18px; pointer-events: none;
+  box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.28);
+}
+.lg-live-hint { position: absolute; left: 0; right: 0; bottom: 64px; margin: 0; text-align: center; color: #fff; font-weight: 600; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); }
+.lg-live .lg-row { position: absolute; left: 0; right: 0; bottom: 12px; }
+.lg-live .lg-btn-ghost { background: rgba(255, 255, 255, 0.9); }
+[data-theme="dark"] .lg-bg { opacity: 0.25; }
+[data-theme="dark"] img { opacity: 0.95; }

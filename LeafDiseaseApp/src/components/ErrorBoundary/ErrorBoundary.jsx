@@ -1,6 +1,5 @@
 import React from "react";
 import { AlertTriangle, RefreshCw } from "lucide-react";
-import { t } from "../../data/translations";
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
