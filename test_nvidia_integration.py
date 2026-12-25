@@ -9,6 +9,9 @@ import time
 import sys
 import os
 import subprocess
+import tempfile
+import secrets
+from pathlib import Path
 import requests
 from typing import Dict, List, Any
 from dataclasses import dataclass, asdict
@@ -19,7 +22,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Test configuration
-BASE_URL = "http://localhost:10000"
+API_DIR = Path(__file__).resolve().parent / "LeafDiseaseAPI"
+BASE_URL = "http://127.0.0.1:10000"
 HEALTH_ENDPOINT = f"{BASE_URL}/health"
 CHAT_ENDPOINT = f"{BASE_URL}/api/chat"
 REPORT_ENDPOINT = f"{BASE_URL}/api/ai/farmer-report"
@@ -87,12 +91,14 @@ class NVIDIATester:
         env["TF_ENABLE_ONEDNN_OPTS"] = "0"
         env["CUDA_VISIBLE_DEVICES"] = "-1"
        
+        self.storage = tempfile.TemporaryDirectory()
+        env.update(PORT="10000", DATABASE_PATH=os.path.join(self.storage.name, "test.db"),
+                   UPLOAD_FOLDER=self.storage.name, LEAFGUARD_SECRET=secrets.token_hex(32))
         self.server_process = subprocess.Popen(
             [sys.executable, "app.py"],
-            cwd="D:/Leaf Disease Prediction/LeafDiseaseAPI",
+            cwd=API_DIR,
             env=env,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            stdout=subprocess.DEVNULL,
         )
        
         # Wait for server to be ready
@@ -100,6 +106,13 @@ class NVIDIATester:
             try:
                 resp = self.session.get(HEALTH_ENDPOINT, timeout=2)
                 if resp.status_code == 200:
+                    if self.server_process.poll() is not None:
+                        raise RuntimeError("Local API process exited")
+                    account = {"username": secrets.token_hex(6), "password": secrets.token_urlsafe(24) + "Zz1!"}
+                    self.session.post(BASE_URL + "/api/auth/register", json=account, timeout=10).raise_for_status()
+                    login = self.session.post(BASE_URL + "/api/auth/login", json=account, timeout=10)
+                    login.raise_for_status()
+                    self.session.headers["Authorization"] = "Bearer " + login.json()["token"]
                     health_data = resp.json()
                     print(f"Server healthy: {health_data}")
                     return True
@@ -118,6 +131,7 @@ class NVIDIATester:
             except subprocess.TimeoutExpired:
                 self.server_process.kill()
             self.server_process = None
+            self.storage.cleanup()
    
     def make_chat_request(self, message: str, lang: str, context: str = "Tomato___Early_blight", history: List = None) -> tuple:
         """Make a chat request and return (data, response_time)."""
@@ -565,7 +579,7 @@ class NVIDIATester:
 
 
 def main():
-    if not os.path.exists("D:/Leaf Disease Prediction/LeafDiseaseAPI/app.py"):
+    if not (API_DIR / "app.py").exists():
         print("Error: Please run from the project root directory")
         sys.exit(1)
     
