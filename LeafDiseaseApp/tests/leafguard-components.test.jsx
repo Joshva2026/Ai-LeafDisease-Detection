@@ -8,17 +8,17 @@ import LeafScanner from "../src/lg/pages/LeafScanner";
 import AppShell from "../src/lg/AppShell";
 import { translationKeys,t } from "../src/lg/i18n";
 
-const mocks=vi.hoisted(()=>({post:vi.fn(),resize:vi.fn(),blob:vi.fn(),add:vi.fn()}));
+const mocks=vi.hoisted(()=>({post:vi.fn(),resize:vi.fn(),blob:vi.fn(),add:vi.fn(),registry:null}));
 vi.mock("../src/api/api",()=>({default:{post:mocks.post},API_BASE_URL:""}));
 vi.mock("../src/utils/imageTools",()=>({resizeToCanvas:mocks.resize,canvasToBlob:mocks.blob}));
 vi.mock("../src/services/historyService",()=>({addScan:mocks.add,getScans:()=>[{id:"1"}]}));
-vi.mock("../src/lg/registry",()=>({useRegistry:()=>null}));
+vi.mock("../src/lg/registry",()=>({useRegistry:()=>mocks.registry}));
 const context={lang:"en",setLang:vi.fn(),user:null,historyUser:null,signOut:vi.fn()};
 const result={success:true,plant:"Tomato",disease:"Tomato___Early_blight",health_status:"Diseased",severity:"Unassessed",confidence:91,confidence_level:"High",top_predictions:[{disease:"Tomato___Early_blight",confidence:91},{disease:"Tomato___Late_blight",formatted_name:"Late blight",confidence:9}]};
 const defer=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b});return {promise,resolve,reject};};
 const wrapper=(node)=>render(<AppContext.Provider value={context}><HashRouter>{node}</HashRouter></AppContext.Provider>);
 beforeEach(()=>{
-  localStorage.clear();document.documentElement.removeAttribute("data-theme");
+  mocks.registry=null;localStorage.clear();document.documentElement.removeAttribute("data-theme");
   vi.stubGlobal("matchMedia",vi.fn(()=>({matches:false,addEventListener:vi.fn(),removeEventListener:vi.fn(),addListener:vi.fn(),removeListener:vi.fn()})));
   URL.createObjectURL=vi.fn(()=> "blob:leaf");URL.revokeObjectURL=vi.fn();
   mocks.post.mockReset();mocks.resize.mockReset();mocks.blob.mockReset();mocks.add.mockReset();
@@ -101,5 +101,24 @@ describe("Lazy camera component",()=>{
       cleanup();HTMLDialogElement.prototype.showModal=show;HTMLDialogElement.prototype.close=close;
       if(original)Object.defineProperty(navigator,"mediaDevices",original);else delete navigator.mediaDevices;
     }
+  });
+});
+
+describe("Disease guide component",()=>{
+  it("renders registry-defined classes, including unknown local entries, and filters results",async()=>{
+    mocks.registry={version:"fixture",count:2,classes:[{id:"Tomato___Early_blight",plant:"Tomato",condition:"Early blight",healthy:false},{id:"NewCrop___healthy",plant:"NewCrop",condition:"Healthy",healthy:true}]};
+    const {default:DiseaseGuide}=await import("../src/lg/pages/DiseaseGuide.jsx");
+    wrapper(<DiseaseGuide/>);
+    expect(screen.getByText("Showing 2 of 2")).toBeTruthy();
+    expect(screen.getByText(t("en","guide_no_info"))).toBeTruthy();
+    fireEvent.change(screen.getByRole("textbox",{name:t("en","enc_search")}),{target:{value:"tomato"}});
+    expect(screen.getByText("Showing 1 of 2")).toBeTruthy();
+    expect(screen.queryByText(t("en","guide_no_info"))).toBeNull();
+  });
+  it("uses bundled fallback when registry is not available",async()=>{
+    const {default:DiseaseGuide}=await import("../src/lg/pages/DiseaseGuide.jsx");
+    wrapper(<DiseaseGuide/>);
+    expect(screen.getByText(t("en","source_bundled"))).toBeTruthy();
+    expect(screen.getAllByRole("heading",{name:"Early blight",exact:true}).length).toBeGreaterThan(0);
   });
 });
