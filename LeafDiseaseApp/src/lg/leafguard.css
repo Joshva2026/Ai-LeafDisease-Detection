@@ -400,3 +400,12 @@ body { font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; color: var(-
   background: var(--lg-green-soft); color: var(--lg-green-dark); font-weight: 700; display: grid; place-items: center; font-size: 14px;
 }
 @media (min-width: 720px) { .lg-how-steps { grid-template-columns: repeat(3, 1fr); } }
+
+/* ── Skeleton loading placeholder (static under reduced motion) ── */
+.lg-skeleton {
+  border-radius: 8px; height: 14px; margin: 10px 0;
+  background: linear-gradient(90deg, var(--lg-green-soft) 25%, #fff 50%, var(--lg-green-soft) 75%);
+  background-size: 200% 100%; animation: lg-shimmer 1.4s linear infinite;
+}
+@keyframes lg-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .lg-skeleton { animation: none; } }

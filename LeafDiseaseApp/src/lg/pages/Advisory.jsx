@@ -84,7 +84,14 @@ export default function Advisory() {
       </div>
 
       {error && <div className="lg-alert lg-alert-error" style={{ marginBottom: 14 }}>{error}</div>}
-      {loading && <div className="lg-card lg-card-pad lg-row"><Loader2 size={18} /> {t(lang, "adv_loading")}</div>}
+      {loading && (
+        <div className="lg-card lg-card-pad" aria-busy="true" role="status">
+          <span className="lg-row"><Loader2 size={18} className="lg-spin" /> {t(lang, "adv_loading")}</span>
+          <div className="lg-skeleton" style={{ width: "60%" }} />
+          <div className="lg-skeleton" style={{ width: "85%" }} />
+          <div className="lg-skeleton" style={{ width: "40%" }} />
+        </div>
+      )}
 
       {forecast && now && (
         <>
