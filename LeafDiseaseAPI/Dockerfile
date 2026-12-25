@@ -42,18 +42,23 @@ WORKDIR /app
 COPY --from=builder /opt/venv /opt/venv
 
 # Make virtual environment binaries available
-ENV TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 OPENBLAS_NUM_THREADS=1
+ENV TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 ENV PATH="/opt/venv/bin:$PATH"
 
 # Copy application code
-COPY . .
+COPY app.py images.py registry.py novelty.py lite.py ./
+COPY services/ services/
+COPY utils/ utils/
+COPY registry/ registry/
+COPY model/leaf_disease_model.keras model/class_names.json model/
 
 # Create uploads directory
-RUN mkdir -p uploads
+RUN mkdir -p uploads instance
 
 # Create non-root user for security
 RUN useradd --create-home --shell /bin/bash appuser && \
-    chown -R appuser:appuser /app
+    chown appuser:appuser /app/uploads /app/instance
+ENV DATABASE_PATH=/app/instance/accounts.db
 USER appuser
 
 # Expose port
@@ -61,7 +66,7 @@ EXPOSE 10000
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
-    CMD curl -f http://127.0.0.1:${PORT:-10000}/health || exit 1
+    CMD curl -f http://127.0.0.1:${PORT:-10000}/ready || exit 1
 
 # Run with gunicorn (uses PORT env var at runtime)
 CMD ["sh", "-c", "exec gunicorn --bind 0.0.0.0:${PORT:-10000} --workers 1 --threads 2 --timeout 120 app:app"]

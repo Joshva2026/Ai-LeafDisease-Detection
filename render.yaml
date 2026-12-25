@@ -1,0 +1,18 @@
+# Manual provisioning only. Free SQLite is disposable and unsuitable for real accounts.
+services:
+  - type: web
+    name: ai-leafdisease-detection
+    runtime: docker
+    plan: free
+    autoDeployTrigger: "off"
+    rootDir: LeafDiseaseAPI
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /ready
+    envVars:
+      - key: LEAFGUARD_ENV
+        value: production
+      - key: LEAFGUARD_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false
