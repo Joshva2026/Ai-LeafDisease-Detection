@@ -1,6 +1,10 @@
 // Interface text in English and Tamil. Disease names come from the model's 38 classes (English).
 const STRINGS = {
   en: {
+    capture: "Take photo",
+    cancel_camera: "Close camera",
+    camera_denied: "Camera access denied. Allow access in settings or choose a photo below.",
+    camera_failed: "Camera unavailable. Try again or choose a photo below.",
     tools: "Farm tools",
     dark_theme: "Dark theme",
     registry_version: "Registry version",
@@ -161,6 +165,10 @@ const STRINGS = {
     prof_diseased_scans: "Diseased scans",
   },
   ta: {
+    capture: "படம் எடு",
+    cancel_camera: "கேமராவை மூடு",
+    camera_denied: "கேமரா அனுமதி மறுக்கப்பட்டது. அமைப்புகளில் அனுமதிக்கவும் அல்லது கீழே ஒரு படத்தைத் தேர்ந்தெடுக்கவும்.",
+    camera_failed: "கேமராவைப் பயன்படுத்த முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது கீழே ஒரு படத்தைத் தேர்ந்தெடுக்கவும்.",
     tools: "விவசாயக் கருவிகள்",
     dark_theme: "இருண்ட தோற்றம்",
     registry_version: "பதிவேட்டுப் பதிப்பு",

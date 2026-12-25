@@ -1,5 +1,6 @@
+import CameraCapture from "../CameraCapture";
 import { useRef, useState, useEffect } from "react";
-import { Camera, ImagePlus, Loader2, RotateCcw, CheckCircle2, AlertTriangle, Save, Sun, Focus, Scan, Leaf } from "lucide-react";
+import { ImagePlus, Loader2, RotateCcw, CheckCircle2, AlertTriangle, Save, Sun, Focus, Scan, Leaf } from "lucide-react";
 import api, { API_BASE_URL, errorMessage } from "../../api/api";
 import diseaseData from "../../data/diseaseData";
 import { addScan } from "../../services/historyService";
@@ -22,7 +23,6 @@ function confidenceTier(result) {
 export default function LeafScanner() {
   const { lang, historyUser } = useApp();
   const fileInput = useRef(null);
-  const cameraInput = useRef(null);
   const [preview, setPreview] = useState("");
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -55,7 +55,6 @@ export default function LeafScanner() {
     setError("");
     setSaved(false);
     if (fileInput.current) fileInput.current.value = "";
-    if (cameraInput.current) cameraInput.current.value = "";
   };
 
   const analyse = async () => {
@@ -135,11 +134,7 @@ export default function LeafScanner() {
           {!preview ? (
             <>
               <div className="lg-sources">
-                <button className="lg-drop" onClick={() => cameraInput.current?.click()} type="button">
-                  <Camera size={30} color="var(--lg-green)" />
-                  <strong>{t(lang, "camera")}</strong>
-                  <span className="lg-muted">{t(lang, "camera_hint")}</span>
-                </button>
+                <CameraCapture lang={lang} onPhoto={pickFile} />
                 <button className="lg-drop" onClick={() => fileInput.current?.click()} type="button">
                   <ImagePlus size={30} color="var(--lg-green)" />
                   <strong>{t(lang, "upload")}</strong>
@@ -153,8 +148,6 @@ export default function LeafScanner() {
           )}
 
           <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" hidden
-            onChange={(e) => pickFile(e.target.files?.[0])} />
-          <input ref={cameraInput} type="file" accept="image/*" capture="environment" hidden
             onChange={(e) => pickFile(e.target.files?.[0])} />
 
           {preview && (

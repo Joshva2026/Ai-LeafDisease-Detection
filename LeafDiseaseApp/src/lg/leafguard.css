@@ -340,7 +340,7 @@ body { font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; color: var(-
   color: var(--lg-ink); padding: 16px; gap: 2px 16px; text-align: left;
 }
 .lg-sources svg { grid-row: span 2; }
-.lg-sources .lg-drop:first-child { background: var(--lg-green-soft); border: 1px solid var(--lg-green); }
+.lg-sources .lg-drop:first-of-type { background: var(--lg-green-soft); border: 1px solid var(--lg-green); }
 .lg-scanner section, .lg-home, .lg-bottom-nav { min-width: 0; overflow-wrap: anywhere; }
 .lg-awaiting { display: none; }
 @media (min-width: 540px) {
