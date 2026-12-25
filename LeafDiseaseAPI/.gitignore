@@ -28,7 +28,7 @@ results/
 # Training / utility files not required by production API
 train.ipynb
 convert_to_tflite.py
-test_api.py
+/test_api.py
 
 # Alternative models not used by app.py
 model/best_leaf_model.keras
