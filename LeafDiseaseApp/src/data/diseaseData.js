@@ -230,6 +230,9 @@ const diseaseData = {
 };
 
 // Scans saved before the registry fix stored the old label; keep them resolvable.
-diseaseData["Corn_(maize)___Common_rust"] = diseaseData["Corn_(maize)___Common_rust_"];
+// Keep aliases out of enumerable lists such as the offline guide.
+Object.defineProperty(diseaseData, "Corn_(maize)___Common_rust", {
+  value: diseaseData["Corn_(maize)___Common_rust_"],
+});
 
 export default diseaseData;

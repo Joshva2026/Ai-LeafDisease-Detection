@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Leaf, ScanLine, Sparkles } from "lucide-react";
+import { t } from "./i18n";
+import { useApp } from "./useApp";
 import "./intro.css";
 
 const TOTAL_MS = 3600;
@@ -9,6 +11,7 @@ const TOTAL_MS = 3600;
 // then the whole frame lifts away. Pure CSS/SVG + framer-motion: works offline, no video file.
 export default function Intro({ onDone }) {
   // The intro leaves through its own exit animation; onDone runs only after that finishes.
+  const { lang } = useApp();
   const [show, setShow] = useState(true);
   const particles = useMemo(
     () => Array.from({ length: 18 }, (_, i) => ({
@@ -108,17 +111,17 @@ export default function Intro({ onDone }) {
             animate={{ opacity: 1, letterSpacing: "0.12em" }}
             transition={{ duration: 1.2, delay: 2.7 }}
           >
-            <Sparkles size={14} /> விவசாயிகளுக்கான இலை நோய் கண்டறிதல் <Sparkles size={14} />
+            <Sparkles size={14} /> {t(lang, "tagline")} <Sparkles size={14} />
           </motion.p>
 
           <motion.div className="lg-intro-icons" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 3.0, duration: 0.6 }}>
-            <span><ScanLine size={16} /> Scan</span>
-            <span><Leaf size={16} /> Diagnose</span>
-            <span><Sparkles size={16} /> Advise</span>
+            <span><ScanLine size={16} /> {t(lang, "intro_scan")}</span>
+            <span><Leaf size={16} /> {t(lang, "intro_diagnose")}</span>
+            <span><Sparkles size={16} /> {t(lang, "intro_advise")}</span>
           </motion.div>
         </div>
 
-        <span className="lg-intro-skip">Tap to continue</span>
+        <span className="lg-intro-skip">{t(lang, "intro_skip")}</span>
       </motion.div>
       )}
     </AnimatePresence>

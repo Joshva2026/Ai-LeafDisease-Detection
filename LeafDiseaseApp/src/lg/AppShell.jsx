@@ -55,6 +55,7 @@ const NAV = [
 
 export default function AppShell({ children }) {
   const { registry, lang, setLang, user, signOut } = useApp();
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -68,7 +69,7 @@ export default function AppShell({ children }) {
       <div className="lg-bg" aria-hidden="true" />
       <header className="lg-header">
         <div className="lg-header-inner">
-          <NavLink to="/" className="lg-brand" aria-label="LeafGuard AI home">
+          <NavLink to="/" className="lg-brand" aria-label={t(lang, "nav_home")}>
             <span className="lg-brand-mark"><Leaf size={20} /></span>
             <span>
               <div className="lg-brand-name">{t(lang, "brand")}</div>
@@ -76,21 +77,21 @@ export default function AppShell({ children }) {
             </span>
           </NavLink>
 
-          <nav className="lg-nav" aria-label="Main">
+          <nav className="lg-nav" aria-label={t(lang, "main_nav")}>
             {NAV.map(({ to, key, end }) => (
               <NavLink key={to} to={to} end={end}>{t(lang, key)}</NavLink>
             ))}
           </nav>
 
           <div className="lg-header-actions">
-            <div className="lg-tabs" role="group" aria-label="Language">
+            <div className="lg-tabs" role="group" aria-label={t(lang, "language")}>
               <button className={lang === "en" ? "active" : ""} onClick={() => setLang("en")}>English</button>
               <button className={lang === "ta" ? "active" : ""} onClick={() => setLang("ta")}>தமிழ்</button>
             </div>
             <ThemeToggle lang={lang} />
             {user ? (
               <>
-                <NavLink className="lg-chip-btn" to="/profile" title="Profile">
+                <NavLink className="lg-chip-btn" to="/profile" title={t(lang, "profile")}>
                   <UserRound size={15} /> <span className="lg-hide-mobile">{user.username}</span>
                 </NavLink>
                 <button className="lg-chip-btn" onClick={handleSignOut} title={t(lang, "sign_out")}>
@@ -126,14 +127,14 @@ export default function AppShell({ children }) {
           </div>
           <div>
             {!user && <div>{t(lang, "guest_note")}</div>}
-            <div className="lg-credit">Background photos: Bence Balla-Schottner, Dreamy Robin, Nandhu Kumar on Unsplash</div>
+            <div className="lg-credit">{t(lang, "photo_credit")} · Bence Balla-Schottner, Dreamy Robin, Nandhu Kumar on Unsplash</div>
             {registry && <div>{t(lang, "registry_version")} {registry.registry_version}</div>}
             <div>© {new Date().getFullYear()} LeafGuard AI</div>
           </div>
         </div>
       </footer>
 
-      <nav className="lg-bottom-nav" aria-label="Mobile">
+      <nav className="lg-bottom-nav" aria-label={t(lang, "mobile_nav")}>
         {NAV.map(({ to, key, Icon, end }) => (
           <NavLink key={to} to={to} end={end}>
             <Icon size={20} />
