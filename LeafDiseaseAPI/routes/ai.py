@@ -332,7 +332,7 @@ def translate_report():
                     "failed_keys": failed_keys
                 })
     except Exception as e:
-        print("[Translate] Google Translate fallback triggered:", str(e))
+        print("[Translate] Google Translate fallback triggered:", type(e).__name__)
 
     # Step 2: Fallback to NVIDIA NIM with strict Tamil prompt
     system_prompt = (

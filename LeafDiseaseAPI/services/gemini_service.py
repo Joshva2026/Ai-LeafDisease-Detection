@@ -16,7 +16,7 @@ def call_gemini_ai_service(user_prompt, system_prompt="", timeout=20):
     if not gemini_key or gemini_key in ("YOUR_API_KEY_HERE", "YOUR_GEMINI_KEY_HERE", "None"):
         return None, "Gemini API key not configured"
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={gemini_key}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent"
     
     contents = []
     if system_prompt:
@@ -41,7 +41,7 @@ def call_gemini_ai_service(user_prompt, system_prompt="", timeout=20):
     try:
         resp = requests.post(
             url,
-            headers={"Content-Type": "application/json"},
+            headers={"Content-Type": "application/json", "x-goog-api-key": gemini_key},
             json=payload,
             timeout=timeout
         )
@@ -70,6 +70,6 @@ def call_gemini_ai_service(user_prompt, system_prompt="", timeout=20):
         logger.warning(f"[Gemini AI Service]: {error_msg}")
         return None, error_msg
     except Exception as e:
-        error_msg = f"{type(e).__name__}: {str(e)}"
+        error_msg = type(e).__name__
         logger.warning(f"[Gemini AI Service]: {error_msg}")
         return None, error_msg

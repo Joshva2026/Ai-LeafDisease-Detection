@@ -10,3 +10,11 @@ database.db
 convert_to_tflite.py
 uploads/
 results/
+
+instance/
+*.db
+.env.*
+*.log
+*.ipynb
+test*.json
+llm_debug.txt

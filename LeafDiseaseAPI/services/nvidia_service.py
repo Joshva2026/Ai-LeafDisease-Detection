@@ -77,7 +77,7 @@ def call_nvidia_ai_service(user_prompt, system_prompt, response_format=None, tem
         logger.warning(f"[NVIDIA AI Service]: {error_msg}")
         return None, error_msg
     except Exception as e:
-        error_msg = f"{type(e).__name__}: {str(e)}"
+        error_msg = type(e).__name__
         logger.warning(f"[NVIDIA AI Service]: {error_msg}")
         return None, error_msg
     return None, "No completion choices returned"

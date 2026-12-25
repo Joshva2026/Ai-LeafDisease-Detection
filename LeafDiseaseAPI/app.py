@@ -29,12 +29,12 @@ import logging
 import math
 import time
 from concurrent.futures import ThreadPoolExecutor, wait
-from threading import BoundedSemaphore
+from threading import BoundedSemaphore, Lock
 
 from flask import Flask, g, request, jsonify, send_from_directory
 from flask_cors import CORS
 from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
-from werkzeug.utils import secure_filename
+import images
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 
@@ -45,7 +45,7 @@ tf = None
 np = None
 Image = None
 cv2 = None
-cm = None
+_load_lock = Lock()
 model = None
 grad_model = None
 last_conv_layer_name = None
@@ -64,6 +64,9 @@ def start_request():
 
 @app.after_request
 def log_request(response):
+    if request.endpoint in {"serve_upload", "get_image_base64", "login", "update_profile", "predict"}:
+        response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Request-ID"] = g.request_id
     # Log the route template only. Paths and query strings may contain user data.
     app.logger.info(
@@ -111,17 +114,6 @@ def request_entity_too_large(e):
         "error": "File too large."
     }), 413
 
-# ── Load .env natively ────────────────────────────────────────────────────
-if os.path.exists(".env"):
-    with open(".env") as f:
-        for line in f:
-            line = line.strip()
-            if line and not line.startswith("#") and "=" in line:
-                key, val = line.split("=", 1)
-                os.environ[key.strip()] = val.strip()
-
-print("[OK] Running app.py from:", os.path.abspath(__file__))
-
 # ── Configuration ─────────────────────────────────────────────────────────
 MODEL_PATH = os.getenv("MODEL_PATH", "model/leaf_disease_model.keras")
 UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", "uploads")
@@ -165,42 +157,45 @@ init_db()
 # ── Lazy model loader ────────────────────────────────────────────────────
 def _load_model():
     """Load TensorFlow model lazily on first prediction request."""
-    global tf, np, Image, cv2, cm, model, grad_model, last_conv_layer_name, _model_loading, _model_load_error
+    global tf, np, Image, cv2, model, grad_model, last_conv_layer_name, _model_loading, _model_load_error
 
     if model is not None:
         return True
     if _model_load_error:
         return False
-    if _model_loading:
+    if not _load_lock.acquire(blocking=False):
         return False  # Already loading, wait
 
     _model_loading = True
     try:
+        if model is not None:
+            return True
         import tensorflow as tf_mod
         import numpy as np_mod
         from PIL import Image as Image_mod
         import cv2 as cv2_mod
-        import matplotlib.cm as cm_mod
 
         tf = tf_mod
         np = np_mod
         Image = Image_mod
         cv2 = cv2_mod
-        cm = cm_mod
 
         if not os.path.exists(MODEL_PATH):
             _model_load_error = f"Model file not found at {MODEL_PATH}"
             print(f"[WARN] {_model_load_error}")
             return False
 
-        model = tf.keras.models.load_model(MODEL_PATH)
+        candidate = tf.keras.models.load_model(MODEL_PATH, compile=False)
+        if candidate.input_shape != (None, 224, 224, 3) or candidate.output_shape != (None, len(class_names)):
+            raise ValueError("Unexpected model input or registry size")
         print(f"[OK] Model loaded from {MODEL_PATH}")
 
-        last_conv_layer_name = _find_last_conv_layer(model)
+        last_conv_layer_name = _find_last_conv_layer(candidate)
         grad_model = tf.keras.models.Model(
-            inputs=model.input,
-            outputs=[model.get_layer(last_conv_layer_name).output, model.output]
+            inputs=candidate.input,
+            outputs=[candidate.get_layer(last_conv_layer_name).output, candidate.output]
         )
+        model = candidate
         print("[OK] Grad-CAM explainability model initialized")
         return True
     except Exception as e:
@@ -210,6 +205,7 @@ def _load_model():
         return False
     finally:
         _model_loading = False
+        _load_lock.release()
 
 def _find_last_conv_layer(model_obj):
     for layer in reversed(model_obj.layers):
@@ -263,7 +259,7 @@ def health_check():
     return jsonify({
         "status": "healthy",
         "model_loaded": model is not None,
-        "model_loading_error": _model_load_error
+        "model_loading_error": "Model load failed" if _model_load_error else None
     })
 
 _model_fingerprint = None
@@ -379,17 +375,13 @@ def make_gradcam_heatmap(img_array, grad_model, pred_index=None):
 def save_and_display_gradcam(img_path, heatmap, cam_path, alpha=0.4):
     import cv2 as cv2_mod
     import numpy as np_mod
-    import matplotlib
     img = cv2_mod.imread(img_path)
-    heatmap = np_mod.uint8(255 * heatmap)
-    jet = matplotlib.colormaps.get_cmap("jet")
-    jet_colors = jet(np.arange(256))[:, :3]
-    jet_colors = np_mod.uint8(255 * jet_colors)
-    colorized_heatmap = jet_colors[heatmap]
+    colorized_heatmap = cv2_mod.applyColorMap(np_mod.uint8(255 * heatmap), cv2_mod.COLORMAP_JET)
     colorized_heatmap = cv2_mod.resize(colorized_heatmap, (img.shape[1], img.shape[0]))
     superimposed_img = colorized_heatmap * alpha + img
     superimposed_img = np_mod.clip(superimposed_img, 0, 255).astype(np_mod.uint8)
-    cv2_mod.imwrite(cam_path, superimposed_img)
+    if not cv2_mod.imwrite(cam_path, superimposed_img):
+        raise OSError("Cannot write heatmap")
 
 # ── Prediction endpoint ──────────────────────────────────────────────────
 
@@ -442,31 +434,27 @@ def predict():
         return jsonify({"success": False, "error": "No image selected"}), 400
 
     ext = os.path.splitext(file.filename)[1].lower()
-    if ext not in ['.jpg', '.jpeg', '.png', '.webp']:
+    if ext not in images.FORMATS:
         return jsonify({"success": False, "error": "Unsupported file format. Please upload JPG, PNG, or WEBP."}), 400
 
-    # Lazy-load the model only once the request itself is valid.
-    if not _load_model():
-        return jsonify({
-            "success": False,
-            "error": "AI model is not available on this server. Please contact support."
-        }), 503
-
-    safe_filename = f"{uuid.uuid4().hex}_{secure_filename(file.filename) if file.filename else 'upload'}{ext}"
-    filepath = os.path.join(UPLOAD_FOLDER, safe_filename)
-
     try:
-        file.save(filepath)
+        img = images.decode(file.stream, ext)
+    except (OSError, ValueError, SyntaxError, images.Image.DecompressionBombError):
+        return jsonify({"success": False, "error": "Invalid or corrupted image file."}), 400
 
-        try:
-            img = Image.open(filepath).convert("RGB")
-            img.thumbnail((1024, 1024))
-        except Exception:
-            return jsonify({"success": False, "error": "Invalid or corrupted image file."}), 400
-
+    safe_filename = f"{uuid.uuid4().hex}{ext}"
+    filepath = os.path.join(UPLOAD_FOLDER, safe_filename)
+    try:
+        images.sweep(UPLOAD_FOLDER)
         is_leaf, leaf_msg = is_likely_leaf(img)
         if not is_leaf:
             return jsonify({"success": False, "error": leaf_msg}), 400
+
+        if not _load_model():
+            return jsonify({
+                "success": False,
+                "error": "AI model is not available on this server. Please contact support."
+            }), 503
 
         img_resized = img.resize((224, 224))
         img_array = np.array(img_resized) / 255.0
@@ -522,6 +510,8 @@ def predict():
                 "error": f"Ambiguous condition detected between {top_predictions[0]['formatted_name']} ({confidence}%) and {top_predictions[1]['formatted_name']} ({top_predictions[1]['confidence']}%). Please capture the leaf closer under uniform lighting."
             }), 400
 
+        # Persist only a resized, metadata-free rendering after acceptance.
+        img.save(filepath, format=images.FORMATS[ext], quality=95)
         gradcam_url = None
         try:
             heatmap = _run_inference(
@@ -551,22 +541,25 @@ def predict():
         })
 
     except InferenceTimeout:
-        os.remove(filepath)
         return jsonify({"success": False, "error": "Inference timed out. Please try again."}), 504
-    except Exception as e:
-        return jsonify({"success": False, "error": f"Error processing image: {str(e)}"}), 500
+    except Exception:
+        app.logger.exception("request_id=%s processing failed", g.request_id)
+        return jsonify({"success": False, "error": "Error processing image."}), 500
 
 
 @app.route("/uploads/<filename>")
 def serve_upload(filename):
-    return send_from_directory(UPLOAD_FOLDER, filename)
+    path = images.result_path(UPLOAD_FOLDER, filename)
+    if not path:
+        return jsonify({"success": False, "error": "File not found"}), 404
+    return send_from_directory(path.parent.resolve(), path.name)
 
 
 @app.route("/api/image/get_base64/<filename>")
 def get_image_base64(filename):
     import base64
-    path = os.path.join(UPLOAD_FOLDER, filename)
-    if os.path.exists(path):
+    path = images.result_path(UPLOAD_FOLDER, filename)
+    if path:
         try:
             with open(path, "rb") as f:
                 encoded = base64.b64encode(f.read()).decode('utf-8')
@@ -574,7 +567,7 @@ def get_image_base64(filename):
                 mime = f"image/{ext}" if ext in ['png', 'jpg', 'jpeg', 'webp'] else "image/jpeg"
                 return jsonify({"success": True, "base64": f"data:{mime};base64,{encoded}"})
         except Exception as e:
-            return jsonify({"success": False, "error": str(e)}), 500
+            return jsonify({"success": False, "error": "Request could not be completed."}), 500
     return jsonify({"success": False, "error": "File not found"}), 404
 
 
@@ -631,6 +624,23 @@ def require_login_for_ai_routes():
     if request.path.startswith("/api/ai/") or request.path == "/api/chat":
         if request.method != "OPTIONS" and not username_from_request():
             return jsonify({"success": False, "error": "Please sign in to use this feature."}), 401
+    if request.method == "POST" and request.path.startswith("/api/"):
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify(success=False, error="Expected a JSON object."), 400
+        if request.path.startswith("/api/auth/"):
+            fields = ("username", "password", "location", "profile_image")
+        else:
+            fields = ("question", "message", "prompt", "plant", "disease", "context", "lang", "language")
+        if any(not isinstance(data.get(k, ""), str) for k in fields):
+            return jsonify(success=False, error="Invalid text field."), 400
+        if request.path == "/api/chat":
+            history = data.get("history", [])
+            if not isinstance(history, list) or any(
+                not isinstance(item, dict) or not isinstance(item.get("content", ""), str)
+                or not isinstance(item.get("role", ""), str) for item in history
+            ):
+                return jsonify(success=False, error="Invalid chat history."), 400
     return None
 
 
@@ -652,6 +662,7 @@ def db_conn():
 
 
 @app.route("/api/auth/register", methods=["POST"])
+@limiter.limit("5 per minute")
 def register():
     data = request.json or {}
     username = (data.get("username") or "").strip()
@@ -663,7 +674,7 @@ def register():
         return jsonify({"success": False, "error": "Username and password required"}), 400
     if not USERNAME_RE.match(username):
         return jsonify({"success": False, "error": "Username must be 3-32 characters: letters, numbers, _, @, . or -."}), 400
-    if not PASSWORD_RE.match(password):
+    if not PASSWORD_RE.fullmatch(password):
         return jsonify({"success": False, "error": PASSWORD_HINT}), 400
 
     hashed_pw = generate_password_hash(password)
@@ -678,10 +689,11 @@ def register():
     except sqlite3.IntegrityError:
         return jsonify({"success": False, "error": "Username already exists"}), 400
     except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({"success": False, "error": "Request could not be completed."}), 500
 
 
 @app.route("/api/auth/login", methods=["POST"])
+@limiter.limit("10 per minute")
 def login():
     data = request.json or {}
     username = data.get("username")
@@ -689,6 +701,8 @@ def login():
 
     if not username or not password:
         return jsonify({"success": False, "error": "Username and password required"}), 400
+    if len(username) > 32 or len(password) > 128:
+        return jsonify(success=False, error="Invalid username or password"), 401
 
     try:
         with db_conn() as conn:
@@ -709,7 +723,7 @@ def login():
             })
         return jsonify({"success": False, "error": "Invalid username or password"}), 401
     except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({"success": False, "error": "Request could not be completed."}), 500
 
 
 @app.route("/api/auth/update", methods=["POST"])
@@ -750,7 +764,7 @@ def update_profile():
             }
         })
     except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({"success": False, "error": "Request could not be completed."}), 500
 
 
 if __name__ == "__main__":
