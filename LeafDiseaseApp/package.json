@@ -10,40 +10,37 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@capacitor/android": "^8.5.0",
-    "@capacitor/core": "^8.5.0",
+    "@capacitor/android": "^8.5.4",
+    "@capacitor/core": "^8.5.4",
     "@fontsource/atkinson-hyperlegible": "^5.3.0",
     "@fontsource/literata": "^5.3.0",
     "aos": "^2.3.4",
-    "axios": "^1.19.0",
-    "firebase": "^11.0.0",
+    "axios": "^1.21.2",
+    "firebase": "^13.5.1",
     "framer-motion": "^13.0.0",
-    "jspdf": "^2.5.1",
-    "jspdf-autotable": "^3.8.2",
+    "jspdf": "^4.2.1",
     "lucide-react": "^1.30.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-icons": "^5.7.0",
-    "react-router-dom": "^7.18.5",
-    "sharp": "^0.35.3"
+    "react-router-dom": "^7.18.5"
   },
   "devDependencies": {
-    "@capacitor/assets": "^3.0.5",
-    "@capacitor/cli": "^8.5.0",
+    "@capacitor/cli": "^8.5.4",
     "@eslint/js": "^10.0.1",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.4",
-    "eslint": "^10.8.0",
+    "eslint": "^10.14.1",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.3",
     "globals": "^17.7.0",
-    "terser": "^5.51.2",
-    "vite": "^8.2.0"
+    "terser": "^5.51.3",
+    "vite": "^8.2.5"
   },
-  "allowScripts": {
-    "sharp": "true",
-    "sharp@0.32.6": true,
-    "sharp@0.35.3": true
+  "overrides": {
+    "rimraf": {
+      "glob": "^14.0.6"
+    }
   }
 }
