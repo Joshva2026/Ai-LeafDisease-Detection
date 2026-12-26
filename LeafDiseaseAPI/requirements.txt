@@ -30,3 +30,5 @@ werkzeug
 # Environment Configuration
 python-dotenv==1.2.2
 itsdangerous
+# Persistent accounts on Render (SQLite retained for offline development)
+psycopg[binary]==3.3.11

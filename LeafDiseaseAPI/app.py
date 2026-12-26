@@ -20,7 +20,7 @@ os.environ.setdefault('CUDA_VISIBLE_DEVICES', '-1')  # Force CPU-only mode
 
 import sys
 import re
-import sqlite3
+from account_storage import AccountStore, DatabaseUnavailable, DuplicateUsername
 import secrets
 import uuid
 import datetime
@@ -149,29 +149,15 @@ os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 # ── Ensure database tables exist ──────────────────────────────────────────
 def init_db():
     try:
-        conn = sqlite3.connect(DATABASE_PATH)
-        cursor = conn.cursor()
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                username TEXT UNIQUE NOT NULL,
-                password_hash TEXT NOT NULL,
-                location TEXT,
-                profile_image TEXT
-            )
-        """)
-        for col_def in ["location TEXT", "profile_image TEXT"]:
-            try:
-                cursor.execute(f"ALTER TABLE users ADD COLUMN {col_def}")
-            except sqlite3.OperationalError:
-                pass
-        conn.commit()
-        conn.close()
+        account_store.initialize()
         print("[OK] Database initialized")
-    except Exception as e:
-        if PRODUCTION:
-            raise RuntimeError("Account database unavailable") from e
-        print(f"[WARN] Database init failed: {e}")
+    except DatabaseUnavailable:
+        if PRODUCTION or account_store.postgres_url or account_store.require_persistent:
+            raise RuntimeError("Account database unavailable") from None
+        print("[WARN] Database unavailable")
+
+
+account_store = AccountStore.from_environment(DATABASE_PATH)
 
 init_db()
 
@@ -299,9 +285,8 @@ def ready():
     # Check prerequisites without forcing a TensorFlow cold start.
     ok = not _model_load_error and os.path.isfile(MODEL_PATH)
     try:
-        with db_conn() as conn:
-            conn.execute("SELECT id FROM users LIMIT 1")
-    except sqlite3.Error:
+        account_store.check()
+    except DatabaseUnavailable:
         ok = False
     return jsonify(ready=ok, model_loaded=model is not None), 200 if ok else 503
 
@@ -750,23 +735,6 @@ def require_login_for_ai_routes():
     return None
 
 
-from contextlib import contextmanager
-
-
-@contextmanager
-def db_conn():
-    """One SQLite connection per request: waits for locks, rolls back on error, always closes."""
-    conn = sqlite3.connect(DATABASE_PATH, timeout=15)
-    try:
-        yield conn
-        conn.commit()
-    except Exception:
-        conn.rollback()
-        raise
-    finally:
-        conn.close()
-
-
 @app.route("/api/auth/register", methods=["POST"])
 @limiter.limit("5 per minute")
 def register():
@@ -786,13 +754,9 @@ def register():
     hashed_pw = generate_password_hash(password)
 
     try:
-        with db_conn() as conn:
-            conn.execute(
-                "INSERT INTO users (username, password_hash, location, profile_image) VALUES (?, ?, ?, ?)",
-                (username, hashed_pw, location, profile_image)
-            )
+        account_store.register(username, hashed_pw, location, profile_image)
         return jsonify({"success": True, "message": "User registered successfully"})
-    except sqlite3.IntegrityError:
+    except DuplicateUsername:
         return jsonify({"success": False, "error": "Username already exists"}), 400
     except Exception as e:
         return jsonify({"success": False, "error": "Request could not be completed."}), 500
@@ -811,10 +775,7 @@ def login():
         return jsonify(success=False, error="Invalid username or password"), 401
 
     try:
-        with db_conn() as conn:
-            user = conn.execute(
-                "SELECT id, password_hash, location, profile_image FROM users WHERE username = ?", (username,)
-            ).fetchone()
+        user = account_store.get_login(username)
 
         if user and check_password_hash(user[1], password):
             return jsonify({
@@ -846,17 +807,7 @@ def update_profile():
         return jsonify({"success": False, "error": "Please sign in again to update your profile."}), 401
 
     try:
-        with db_conn() as conn:
-            if profile_image:
-                conn.execute(
-                    "UPDATE users SET location = ?, profile_image = ? WHERE username = ?",
-                    (location, profile_image, username)
-                )
-            else:
-                conn.execute("UPDATE users SET location = ? WHERE username = ?", (location, username))
-            user_row = conn.execute(
-                "SELECT id, location, profile_image FROM users WHERE username = ?", (username,)
-            ).fetchone()
+        user_row = account_store.update_profile(username, location, profile_image)
 
         if not user_row:
             return jsonify({"success": False, "error": "Account not found. Please sign in again."}), 404

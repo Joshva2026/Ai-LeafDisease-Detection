@@ -19,7 +19,7 @@ os.environ.pop('LEAFGUARD_LITE_DIR',None)
 
 def main():
     with tempfile.TemporaryDirectory() as temp:
-        os.environ.update(LEAFGUARD_SECRET=secrets.token_hex(32),DATABASE_PATH=f'{temp}/test.db',UPLOAD_FOLDER=f'{temp}/photos')
+        os.environ.update(LEAFGUARD_SECRET=secrets.token_hex(32),LEAFGUARD_DATABASE_URL="", LEAFGUARD_REQUIRE_PERSISTENT_DB="0", DATABASE_PATH=f'{temp}/test.db',UPLOAD_FOLDER=f'{temp}/photos')
         import app
         import numpy as np
         from PIL import Image

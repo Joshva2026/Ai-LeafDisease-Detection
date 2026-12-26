@@ -27,7 +27,7 @@ os.environ['OPENBLAS_NUM_THREADS']='1'
 
 def main():
     with tempfile.TemporaryDirectory(prefix='leafguard-evaluation-') as directory:
-        os.environ.update(LEAFGUARD_SECRET=secrets.token_hex(32),DATABASE_PATH=f'{directory}/test.db',UPLOAD_FOLDER=f'{directory}/images')
+        os.environ.update(LEAFGUARD_SECRET=secrets.token_hex(32),LEAFGUARD_DATABASE_URL="", LEAFGUARD_REQUIRE_PERSISTENT_DB="0", DATABASE_PATH=f'{directory}/test.db',UPLOAD_FOLDER=f'{directory}/images')
         started=time.monotonic()
         import app
         from PIL import Image

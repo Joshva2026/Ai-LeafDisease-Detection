@@ -36,7 +36,7 @@ QUERIES=[
 
 def main():
     with tempfile.TemporaryDirectory() as path:
-        os.environ.update(LEAFGUARD_SECRET=secrets.token_hex(32),DATABASE_PATH=f'{path}/test.db',UPLOAD_FOLDER=f'{path}/photos')
+        os.environ.update(LEAFGUARD_SECRET=secrets.token_hex(32),LEAFGUARD_DATABASE_URL="", LEAFGUARD_REQUIRE_PERSISTENT_DB="0", DATABASE_PATH=f'{path}/test.db',UPLOAD_FOLDER=f'{path}/photos')
         import app
         rows=[]
         auth={'Authorization':'Bearer '+app.issue_token('synthetic-qa')}

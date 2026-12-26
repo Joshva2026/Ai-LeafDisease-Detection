@@ -1,4 +1,7 @@
 venv/
+dataset/
+report/
+experiments/
 __pycache__/
 *.pyc
 *.pyo

@@ -47,6 +47,6 @@ def smoke():
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
-        os.environ.update(LEAFGUARD_SECRET=secrets.token_hex(32), DATABASE_PATH=f"{tmp}/test.db",
+        os.environ.update(LEAFGUARD_SECRET=secrets.token_hex(32), LEAFGUARD_DATABASE_URL="", LEAFGUARD_REQUIRE_PERSISTENT_DB="0", DATABASE_PATH=f"{tmp}/test.db",
                           UPLOAD_FOLDER=f"{tmp}/photos")
         smoke()

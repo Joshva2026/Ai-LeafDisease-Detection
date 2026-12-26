@@ -93,7 +93,7 @@ class NVIDIATester:
         env["CUDA_VISIBLE_DEVICES"] = "-1"
        
         self.storage = tempfile.TemporaryDirectory()
-        env.update(PORT=str(PORT), DATABASE_PATH=os.path.join(self.storage.name, "test.db"),
+        env.update(PORT=str(PORT), LEAFGUARD_DATABASE_URL="", LEAFGUARD_REQUIRE_PERSISTENT_DB="0", DATABASE_PATH=os.path.join(self.storage.name, "test.db"),
                    UPLOAD_FOLDER=self.storage.name, LEAFGUARD_SECRET=secrets.token_hex(32))
         self.server_process = subprocess.Popen(
             [sys.executable, "app.py"],

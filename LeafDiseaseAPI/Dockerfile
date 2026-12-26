@@ -46,8 +46,9 @@ ENV TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP
 ENV PATH="/opt/venv/bin:$PATH"
 
 # Copy application code
-COPY app.py images.py registry.py novelty.py lite.py ./
+COPY app.py account_storage.py images.py registry.py novelty.py lite.py ./
 COPY services/ services/
+COPY routes/ routes/
 COPY utils/ utils/
 COPY registry/ registry/
 COPY model/leaf_disease_model.keras model/class_names.json model/

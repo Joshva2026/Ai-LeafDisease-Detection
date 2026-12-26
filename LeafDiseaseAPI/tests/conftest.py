@@ -18,6 +18,8 @@ if BACKEND_DIR not in sys.path:
 _TMP = tempfile.mkdtemp(prefix="leafguard-test-")
 os.environ["UPLOAD_FOLDER"] = os.path.join(_TMP, "uploads")
 os.environ["DATABASE_PATH"] = os.path.join(_TMP, "test.db")
+os.environ["LEAFGUARD_DATABASE_URL"] = ""
+os.environ["LEAFGUARD_REQUIRE_PERSISTENT_DB"] = "0"
 os.environ["LEAFGUARD_SECRET"] = secrets.token_hex(32)
 os.chdir(BACKEND_DIR)  # app.py resolves model/ and registry paths from the working directory
 

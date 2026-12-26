@@ -40,6 +40,8 @@ ordered-set==4.1.0
 packaging==26.3
 pillow==13.0.0
 protobuf==7.37.1
+psycopg==3.3.11
+psycopg-binary==3.3.11
 pydantic==2.13.4
 pydantic-core==2.46.4
 pygments==2.21.0
