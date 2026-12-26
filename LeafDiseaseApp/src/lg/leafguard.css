@@ -981,3 +981,6 @@ body,.lg-bg{background:var(--lg-bg)}.lg-bg{display:none}
   .lg-crop-tabs { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .lg-crop-tabs button { padding: 8px 6px; font-size: 13px; }
 }
+
+.lg-report-download { margin: 10px 0; }
+.lg-report-download .lg-btn { width: 100%; min-height: 44px; white-space: normal; text-align: center; overflow-wrap: anywhere; }

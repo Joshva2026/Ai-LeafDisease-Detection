@@ -39,6 +39,7 @@ describe("Leaf scanner component",()=>{
     expect(screen.getByText(t("en","stage_analysing"))).toBeTruthy();
     await act(async()=>pending.resolve({data:result}));
     expect(await screen.findByRole("heading",{name:"Early blight"})).toBeTruthy();
+    expect(screen.getByRole("button",{name:t("en","report_download")})).toBeTruthy();
     expect(screen.getByText("High · 91%")).toBeTruthy();
     const action=screen.getByRole("heading",{name:t("en","do_today")});
     expect(action.compareDocumentPosition(screen.getByRole("heading",{name:"Early blight"}))&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -55,6 +56,17 @@ describe("Leaf scanner component",()=>{
     expect(screen.getByRole("button",{name:"Retake / reset"})).toBeTruthy();
     fireEvent.click(screen.getByRole("button",{name:"Analyse leaf"}));
     expect(await screen.findByRole("heading",{name:"Early blight"})).toBeTruthy();
+  });
+  it("cancel analysis retains the selected photo and ignores stale response",async()=>{
+    const req=defer();mocks.resize.mockResolvedValue({});mocks.post.mockReturnValueOnce(req.promise);
+    const {container}=wrapper(<LeafScanner/>);
+    fireEvent.change(container.querySelector('input[type="file"]'),{target:{files:[new File(["leaf"],"leaf.jpg",{type:"image/jpeg"})]}});
+    fireEvent.click(screen.getByRole("button",{name:"Analyse leaf"}));await waitFor(()=>expect(mocks.post).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole("button",{name:t("en","scan_cancel")}));
+    await act(async()=>req.resolve({data:result}));
+    expect(screen.queryByRole("heading",{name:"Early blight"})).toBeNull();
+    expect(screen.getByRole("heading",{name:"Photo ready"})).toBeTruthy();
+    expect(screen.getByRole("button",{name:"Analyse leaf"})).toBeTruthy();
   });
   it("retake cancels pending work and ignores a late result",async()=>{
     const req=defer();mocks.resize.mockResolvedValue({});mocks.post.mockReturnValueOnce(req.promise);

@@ -15,7 +15,8 @@ export function scanErrorKey(err, decoding = false) {
   if (decoding) return "predict_decode";
   const status = err?.response?.status;
   if (status === 400) return "predict_400";
-  if (status === 503) return "predict_503";
+  if (status === 429) return "predict_rate_limit";
+  if (status === 502 || status === 503) return "predict_503";
   if (status === 504 || err?.code === "ECONNABORTED" || err?.code === "ETIMEDOUT") return "predict_504";
   return err?.response ? "predict_unknown" : "predict_network";
 }

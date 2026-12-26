@@ -436,12 +436,12 @@ const EXTRA = {
     wf_4_title: "Evidence-linked next steps", wf_4_text: "Pairs findings with bilingual prevention guidance, local weather risk, and officer confirmation notes.",
     sc_eyebrow: "Desktop & mobile ready", sc_title: "One calm workspace in the field or at your desk", sc_sub: "Designed mobile-first at 360px with full dark/light contrast parity, Tamil typography, and local journal storage.",
     sc_web_caption: "Bilingual disease guide & live weather spray windows", sc_mob_caption: "One-handed camera scan flow", sc_mob_tag: "Offline-ready shell",
-    ev_eyebrow: "Verified research evidence", ev_title: "Transparent model evaluation, zero hype", ev_sub: "Saved in-distribution test metrics from the repository's held-out split (seed 42). Real-field external validation has not yet been performed.",
-    ev_stat_acc: "Held-out test accuracy", ev_stat_acc_note: "n = 8,176 · 95% Wilson CI [95.07%, 95.96%]",
-    ev_stat_f1: "Macro F1-score", ev_stat_f1_note: "Balanced accuracy: 94.06% across 38 classes",
-    ev_stat_data: "Deduplicated images", ev_stat_data_note: "41,297 exact duplicates removed · 0 cross-split leaks",
+    ev_eyebrow: "Laboratory evaluation evidence", ev_title: "Model results and their limitations", ev_sub: "Historical metrics from the repository's original PlantVillage-derived split (seed 42). A later audit found physical-leaf group overlap between training and evaluation, so these are not independent field-validation results.",
+    ev_stat_acc: "Original split accuracy", ev_stat_acc_note: "8,176 test images; physical-leaf overlap limits independence",
+    ev_stat_f1: "Macro F1-score", ev_stat_f1_note: "Original split: balanced accuracy 94.06% across 38 classes",
+    ev_stat_data: "Deduplicated images", ev_stat_data_note: "41,297 exact duplicates removed; exact-hash separation is not physical-leaf separation",
     ev_stat_classes: "Supported crop conditions", ev_stat_classes_note: "14 crops · MobileNetV2 (Keras & TFLite)",
-    ev_caveat: "Laboratory-to-field note: These figures measure controlled PlantVillage-derived test performance only. Accuracy can drop on cluttered real-field photos. LeafGuard AI does not guarantee cures or replace agricultural extension officers."
+    ev_caveat: "Laboratory results do not predict field performance. Independent field benchmarks showed substantially lower accuracy. Confirm the crop and seek agricultural advice before treatment."
   },
   ta: {
     nav_primary: "முதன்மை வழிசெலுத்தல்", nav_mobile: "கைப்பேசி வழிசெலுத்தல்", nav_tools: "கள கருவிகள்", nav_language: "மொழி", nav_profile: "சுயவிவரம்", language_en: "English", language_ta: "தமிழ்",
@@ -472,14 +472,41 @@ const EXTRA = {
     wf_4_title: "ஆதாரமிக்க அடுத்த படிகள்", wf_4_text: "இருமொழி தடுப்பு வழிகாட்டல், வானிலை ஆபத்து மற்றும் வேளாண் அலுவலர் சரிபார்ப்புக் குறிப்புகள்.",
     sc_eyebrow: "டெஸ்க்டாப் & கைப்பேசி", sc_title: "வயலிலும் மேசையிலும் ஒரே அமைதியான பணியிடம்", sc_sub: "360px கைப்பேசிக்கு முதன்மை, முழு டார்க்/லைட் மாறுபாடு, தமிழ் எழுத்துரு மற்றும் உள்ளூர் வரலாறு.",
     sc_web_caption: "இருமொழி நோய் வழிகாட்டி & தெளிப்பு நேர வானிலை", sc_mob_caption: "ஒரு கையால் ஸ்கேன் செய்யும் முறை", sc_mob_tag: "இணைப்பில்லா இடைமுகம்",
-    ev_eyebrow: "சரிபார்க்கப்பட்ட ஆராய்ச்சி சான்று", ev_title: "வெளிப்படையான மாதிரி மதிப்பீடு", ev_sub: "சேமிக்கப்பட்ட PlantVillage சோதனைப் பிரிவின் அளவீடுகள் (seed 42). வெளிப்புற வயல் சோதனை இன்னும் செய்யப்படவில்லை.",
-    ev_stat_acc: "சோதனைத் துல்லியம்", ev_stat_acc_note: "n = 8,176 · 95% Wilson CI [95.07%, 95.96%]",
-    ev_stat_f1: "Macro F1 மதிப்பு", ev_stat_f1_note: "சமநிலை துல்லியம்: 94.06% (38 வகைகள்)",
-    ev_stat_data: "நகல் நீக்கப்பட்ட படங்கள்", ev_stat_data_note: "41,297 நகல்கள் நீக்கப்பட்டது · 0 பிரிவுக் கசிவு",
+    ev_eyebrow: "ஆய்வக மதிப்பீட்டு ஆதாரம்", ev_title: "மாதிரி முடிவுகளும் வரம்புகளும்", ev_sub: "அசல் PlantVillage தரவுப் பிரிவின் (seed 42) பதிவுசெய்யப்பட்ட அளவீடுகள். பின்னர் செய்த தணிக்கையில் ஒரே இலையின் படங்கள் பயிற்சி மற்றும் மதிப்பீட்டுப் பிரிவுகளில் இருப்பது கண்டறியப்பட்டது. இது சுயாதீன கள மதிப்பீடு அல்ல.",
+    ev_stat_acc: "அசல் தரவுப் பிரிவின் துல்லியம்", ev_stat_acc_note: "8,176 சோதனைப் படங்கள்; ஒரே இலையின் படங்கள் வெவ்வேறு பிரிவுகளில் உள்ளன",
+    ev_stat_f1: "Macro F1 மதிப்பு", ev_stat_f1_note: "அசல் பிரிவு: 38 வகைகளில் சமநிலைத் துல்லியம் 94.06%",
+    ev_stat_data: "நகல் நீக்கப்பட்ட படங்கள்", ev_stat_data_note: "41,297 ஒரே கோப்பு நகல்கள் நீக்கம்; ஒரே இலையின் வெவ்வேறு படங்கள் தனித்தனியாகக் கணக்கிடப்பட்டிருக்கலாம்",
     ev_stat_classes: "ஆதரிக்கப்படும் பயிர் நிலைகள்", ev_stat_classes_note: "14 பயிர்கள் · MobileNetV2 (Keras & TFLite)",
-    ev_caveat: "ஆய்வகம்-வயல் குறிப்பு: இந்த எண்கள் PlantVillage சோதனைப் பிரிவின் முடிவுகள் மட்டுமே. உண்மையான வயல் படங்களில் துல்லியம் குறையலாம். LeafGuard AI குணமளிப்பதை உறுதிசெய்யாது; வேளாண் அலுவலர் ஆலோசனைக்கு மாற்று அல்ல."
+    ev_caveat: "ஆய்வக முடிவுகள் களத் துல்லியத்தைக் குறிக்காது. சுயாதீன களச் சோதனைகளில் துல்லியம் குறைந்தது. சிகிச்சைக்கு முன் பயிரை உறுதி செய்து வேளாண் நிபுணரின் ஆலோசனையைப் பெறுங்கள்."
   }
 };
 Object.assign(STRINGS.en, EXTRA.en);
 Object.assign(STRINGS.ta, EXTRA.ta);
 export function translationKeys(lang) { return Object.keys(STRINGS[lang] ?? {}).sort(); }
+
+Object.assign(STRINGS.en, {
+  "report_title": "Leaf screening report",
+  "report_screening": "AI estimate - verify before treatment",
+  "report_tentative": "Tentative result - retake the photo",
+  "report_limitations": "Important limitations",
+  "report_privacy_note": "Generated on this device from the selected scan. No new image is sent for this report. The model score is not a diagnosis guarantee.",
+  "report_download": "Download PDF report",
+  "report_preparing": "Preparing PDF...",
+  "report_download_error": "Could not prepare the PDF. Please retry. Your scan is still saved.",
+  "scan_cancel": "Cancel analysis",
+  "scan_slow_network": "Analysis is taking longer than usual. The free server may be starting up. You can wait or cancel and retry without choosing the photo again.",
+  "predict_rate_limit": "Too many attempts. Wait a moment before trying again."
+});
+Object.assign(STRINGS.ta, {
+  "report_title": "இலை ஆய்வு அறிக்கை",
+  "report_screening": "AI மதிப்பீடு - சிகிச்சைக்கு முன் உறுதி செய்யவும்",
+  "report_tentative": "தற்காலிக முடிவு - மீண்டும் படம் எடுக்கவும்",
+  "report_limitations": "முக்கிய வரம்புகள்",
+  "report_privacy_note": "தேர்ந்தெடுத்த ஆய்விலிருந்து இந்த சாதனத்தில் அறிக்கை தயாரிக்கப்படுகிறது. புதிய படம் அனுப்பப்படாது. AI மதிப்பெண் உறுதியான நோயறிதல் அல்ல.",
+  "report_download": "PDF அறிக்கையைப் பதிவிறக்கவும்",
+  "report_preparing": "PDF தயாராகிறது...",
+  "report_download_error": "PDF தயாரிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்; ஆய்வு அழிக்கப்படவில்லை.",
+  "scan_cancel": "ஆய்வை ரத்து செய்",
+  "scan_slow_network": "ஆய்வு வழக்கத்தை விட அதிக நேரம் எடுக்கிறது. இலவச சேவையகம் தொடங்கிக் கொண்டிருக்கலாம். காத்திருக்கலாம் அல்லது படத்தை மீண்டும் தேர்வு செய்யாமல் ரத்து செய்து முயற்சிக்கலாம்.",
+  "predict_rate_limit": "அதிக முயற்சிகள். சிறிது நேரம் காத்திருந்து மீண்டும் முயற்சிக்கவும்."
+});

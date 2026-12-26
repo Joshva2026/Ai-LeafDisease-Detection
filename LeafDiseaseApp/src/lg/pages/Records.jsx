@@ -4,6 +4,7 @@ import { getScans, deleteScan, clearScans } from "../../services/historyService"
 import { parseClass } from "../../utils/classNames";
 import { useApp } from "../useApp";
 import { t } from "../i18n";
+import ReportDownload from "../ReportDownload";
 
 export default function Records() {
   const { lang, historyUser, user } = useApp();
@@ -44,6 +45,7 @@ export default function Records() {
                     <div className="lg-muted">{new Date(s.createdAt).toLocaleString(lang === "ta" ? "ta-IN" : "en-IN")}</div>
                     <strong>{p.healthy ? `${p.plant} — ${t(lang, "healthy")}` : `${p.plant} — ${p.condition}`}</strong>
                     <div className="lg-muted">{s.confidence}%</div>
+                    <ReportDownload result={s} lang={lang} photo={s.thumb} />
                     <button className="lg-chip-btn" style={{ marginTop: 6 }} onClick={() => remove(s.id)}>
                       <Trash2 size={14} /> {t(lang, "rec_delete")}
                     </button>

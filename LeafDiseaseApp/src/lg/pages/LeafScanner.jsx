@@ -2,6 +2,7 @@ import { useRef, useState, useEffect, useReducer, lazy, Suspense } from "react";
 import { Camera, ImagePlus, Loader2, RotateCcw, CheckCircle2, AlertTriangle, Save, Sun, Focus, Scan, Leaf, ScanLine, ChevronRight, ClipboardList } from "lucide-react";
 import api, { API_BASE_URL } from "../../api/api";
 import EvidenceSources from "../EvidenceSources";
+import ReportDownload from "../ReportDownload";
 import diseaseData from "../../data/diseaseData";
 import { addScan, getScans } from "../../services/historyService";
 import { resizeToCanvas, canvasToBlob } from "../../utils/imageTools";
@@ -36,6 +37,7 @@ export default function LeafScanner() {
   const choose = picked => { if (!picked) return; cancel(); clean(); setPreview(URL.createObjectURL(picked)); dispatch({ type: "capture", file: picked }); };
   const reset = () => { cancel(); clean(); dispatch({ type: "reset" }); setPreview(""); setLive(false); if (fileInput.current) fileInput.current.value = ""; if (nativeInput.current) nativeInput.current.value = ""; };
   const closeCamera = () => { setLive(false); cameraTrigger.current?.focus(); };
+  const stopAnalysis = () => { cancel(); clean(); dispatch({ type: "capture", file }); };
 
   const analyse = async () => {
     if (!file || loading) return;
@@ -85,6 +87,9 @@ export default function LeafScanner() {
           health_status: data.health_status,
           severity: data.severity,
           confidence: data.confidence,
+          confidence_level: data.confidence_level,
+          confidence_type: data.confidence_type,
+          decision_status: data.decision_status,
           top_predictions: data.top_predictions,
           thumb: thumbCanvas.toDataURL("image/jpeg", 0.6),
         });
@@ -167,12 +172,13 @@ export default function LeafScanner() {
                 <button className="lg-btn lg-btn-ghost" type="button" onClick={reset}>
                   <RotateCcw size={17} />{t(lang, "scanner_retake")}
                 </button>
+                {loading && <button className="lg-btn lg-btn-ghost" type="button" onClick={stopAnalysis}>{t(lang, "scan_cancel")}</button>}
               </div>
             </>
           )}
           <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={e => choose(e.target.files?.[0])} />
           <input ref={nativeInput} type="file" accept="image/*" capture="environment" hidden onChange={e => choose(e.target.files?.[0])} />
-          {loading && <Progress lang={lang} stage={scan.phase} />}
+          {loading && <Progress key={scan.phase} lang={lang} stage={scan.phase} />}
           {scan.error && (
             <div className="lg-alert lg-alert-error" role="alert" style={{ marginTop: 14 }}>
               <div className="lg-row"><AlertTriangle size={19} /><strong>{t(lang, "error_title")}</strong></div>
@@ -278,6 +284,7 @@ export default function LeafScanner() {
               {storageFailed && !loading && !needsVerification && <p role="alert">{t(lang, "storage_failed")}</p>}
               {saved && <p className="lg-row lg-muted"><Save size={16} />{t(lang, "saved_locally")}</p>}
               <p className="lg-alert lg-alert-warn">{t(lang, "disclaimer")}</p>
+              <ReportDownload result={result} lang={lang} guidance={doToday} evidence={aiReport} photo={preview} />
               <button className="lg-btn lg-btn-ghost lg-btn-block" type="button" onClick={reset}><RotateCcw size={17} />{t(lang, "scanner_retake")}</button>
             </>
           )}
@@ -307,7 +314,13 @@ function PhotoTips({ lang }) {
 
 function Progress({ lang, stage }) {
   const current = STAGES.indexOf(stage);
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 8000);
+    return () => clearTimeout(timer);
+  }, []);
   return (
+    <>
     <ol className="lg-steps" aria-live="polite" style={{ marginTop: 14 }}>
       {STAGES.map((s, i) => (
         <li key={s} className={i < current ? "done" : i === current ? "current" : ""}>
@@ -316,5 +329,7 @@ function Progress({ lang, stage }) {
         </li>
       ))}
     </ol>
+    {slow && stage === "analysing" && <p className="lg-alert lg-alert-info" role="status">{t(lang, "scan_slow_network")}</p>}
+    </>
   );
 }

@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --test tests/frontend-state.test.mjs && vitest run tests/leafguard-components.test.jsx"
+    "test": "node --test tests/frontend-state.test.mjs tests/report-data.test.mjs tests/evidence.test.mjs tests/history.test.mjs tests/registry.test.mjs && vitest run tests/leafguard-components.test.jsx"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.3",
