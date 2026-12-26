@@ -69,7 +69,7 @@ export default function LeafScanner() {
         const reportId = ++reportSeq.current;
         setReportLoading(true);
         api.post("/api/ai/farmer-report", { plant: data.plant, disease: data.disease, confidence: data.confidence, lang }, { signal: abort.signal })
-          .then(({ data: r }) => { if (reportId === reportSeq.current && r.success && r.structured_report) setAiReport(r); })
+          .then(({ data: r }) => { if (reportId === reportSeq.current && r?.success && r.structured_report && typeof r.structured_report === "object" && !Array.isArray(r.structured_report)) setAiReport(r); })
           .catch(() => {})
           .finally(() => { if (reportId === reportSeq.current) setReportLoading(false); });
       }
@@ -258,11 +258,11 @@ export default function LeafScanner() {
               {reportLoading && <div className="lg-alert lg-alert-info" role="status" style={{ marginTop: 14 }}><Loader2 size={15} className="lg-spin" /> {t(lang, "advice_loading")}</div>}
               {report ? (
                 <>
-                  <h3 className="lg-section-title">{t(lang, "advisory")}</h3>
+                  <h3 className="lg-section-title" data-testid="scan-advisory">{t(lang, "advisory")}</h3>
                   <span className="lg-badge">
                     {aiReport.provider === "nvidia_ai" ? t(lang, "ai_advisory") + " (NVIDIA)" : aiReport.provider === "gemini_ai" ? t(lang, "ai_advisory") + " (Gemini)" : t(lang, "advisory")}
                   </span>
-                  {report.summary && <p>{report.summary}</p>}
+                  {items(report.summary).map((summary, index) => <p key={index}>{summary}</p>)}
                   <EvidenceSources lang={lang} data={aiReport} />
                   {[["symptoms", report.symptoms], ["treatment", report.treatment], ["prevention", report.prevention], ["farmer_advice", report.farmer_advice]]
                     .filter(([k]) => k !== "treatment" || !parsed.healthy)

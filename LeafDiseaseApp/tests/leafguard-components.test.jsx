@@ -68,6 +68,20 @@ describe("Leaf scanner component",()=>{
     expect(screen.getByRole("heading",{name:"Photo ready"})).toBeTruthy();
     expect(screen.getByRole("button",{name:"Analyse leaf"})).toBeTruthy();
   });
+  it("ignores malformed advisory summary and keeps valid advice",async()=>{
+    context.historyUser="fixture";
+    try {
+      mocks.resize.mockResolvedValue({toDataURL:()=>"data:image/jpeg;base64,AA"});
+      mocks.post.mockResolvedValueOnce({data:result}).mockResolvedValueOnce({data:{success:true,provider:"nvidia_ai",structured_report:{summary:{bad:"not text"},immediate_actions:"Single action",symptoms:[null,{}],treatment:{bad:"not text"}}}});
+      const {container}=wrapper(<LeafScanner/>);
+      fireEvent.change(container.querySelector('input[type="file"]'),{target:{files:[new File(["leaf"],"leaf.jpg",{type:"image/jpeg"})]}});
+      fireEvent.click(screen.getByRole("button",{name:"Analyse leaf"}));
+      expect(await screen.findByText("Single action")).toBeTruthy();
+      expect(screen.getByTestId("scan-advisory")).toBeTruthy();
+      expect(container.textContent).not.toContain("[object Object]");
+      expect(screen.getByRole("meter")).toBeTruthy();
+    } finally { context.historyUser=null; }
+  });
   it("retake cancels pending work and ignores a late result",async()=>{
     const req=defer();mocks.resize.mockResolvedValue({});mocks.post.mockReturnValueOnce(req.promise);
     const {container}=wrapper(<LeafScanner/>);

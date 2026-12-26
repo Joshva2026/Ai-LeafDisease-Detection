@@ -16,6 +16,7 @@ module.exports = async function scanner(report, check) {
     page.on('request', request => {
       const url = new URL(request.url());
       if (report && url.pathname === '/api/ai/farmer-report') {
+        if (request.method() === 'OPTIONS') return request.respond({status:204, headers:{'Access-Control-Allow-Origin':'http://localhost:5173','Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'content-type,authorization'}});
         return request.respond({
           status: 200,
           headers: {'Access-Control-Allow-Origin': 'http://localhost:5173',
@@ -40,9 +41,14 @@ module.exports = async function scanner(report, check) {
     const input = await page.waitForSelector('input[accept*="jpeg"]');
     await input.uploadFile(path.join(__dirname, '../public/assets/plant_guide/squash_leaf.jpg'));
     await page.waitForSelector('img.lg-preview');
+    const prediction = page.waitForResponse(r => new URL(r.url()).pathname === '/predict' && r.request().method() === 'POST');
     await page.click('.lg-scanner .lg-btn');
-    await page.waitForSelector('.lg-scanner .lg-bar');
-    if (report) await page.waitForSelector('.lg-advisory-title');
+    const response = await prediction;
+    assert.equal(response.status(), 200);
+    const diagnosis = await response.json();
+    assert(diagnosis.success && diagnosis.gradcam_url, 'Real prediction must include Grad-CAM');
+    await page.waitForSelector('.lg-result-card [role=meter]');
+    if (report) await page.waitForSelector('[data-testid=scan-advisory]');
     await check(page);
     assert.deepEqual(errors, []);
     console.log('PASS', process.argv[1]);
