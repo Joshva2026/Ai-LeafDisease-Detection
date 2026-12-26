@@ -46,7 +46,7 @@ ENV TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP
 ENV PATH="/opt/venv/bin:$PATH"
 
 # Copy application code
-COPY app.py account_storage.py images.py registry.py novelty.py lite.py ./
+COPY app.py account_storage.py images.py registry.py novelty.py lite.py inference_cam.py decision.py ./
 COPY services/ services/
 COPY routes/ routes/
 COPY utils/ utils/
