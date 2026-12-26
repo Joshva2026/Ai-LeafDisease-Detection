@@ -64,7 +64,7 @@ export default function Profile() {
 
   const clearAll = () => {
     if (!window.confirm(t(lang, "prof_confirm_delete"))) return;
-    clearScans(historyUser);
+    if (!clearScans(historyUser)) return setStatus({ ok: false, text: t(lang, "storage_failed") });
     setVersion((v) => v + 1);
   };
 

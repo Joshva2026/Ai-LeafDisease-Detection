@@ -1,9 +1,9 @@
 import axios from "axios";
-import { getSession } from "../services/session";
+import { getSession } from "../services/session.js";
 
 // Backend base URL. Set VITE_API_URL in .env.production (e.g. your Render URL).
 // Empty in dev means requests go to the same origin.
-export const API_BASE_URL = import.meta.env.VITE_API_URL || "";
+export const API_BASE_URL = (import.meta.env?.VITE_API_URL || "").replace(/\/$/, "");
 
 const api = axios.create({
   baseURL: API_BASE_URL || undefined,

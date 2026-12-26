@@ -1,3 +1,4 @@
+import process from "node:process";
 import { getMediaUrl } from '../src/utils/mediaUrl.js';
 
 console.log('Testing getMediaUrl utility...');

@@ -149,6 +149,7 @@ export const translations = {
     selectCrop: "Select Crop Type",
     savePlant: "Save Plant",
     editProfile: "Edit Profile",
+    saveChanges: "Save Changes",
     locationPlaceholder: "E.g. London, UK",
     scansCount: "Scans",
     plantsCount: "Plants",
@@ -207,7 +208,6 @@ export const translations = {
 
     // Additional UI strings
     cancel: "Cancel",
-    saveChanges: "Save Changes",
     settingsPreferences: "Settings & Preferences",
     profilePhoto: "Profile Photo",
     saving: "Saving...",
@@ -395,6 +395,7 @@ export const translations = {
     selectCrop: "பயிர் வகையைத் தேர்ந்தெடுக்கவும்",
     savePlant: "பயிரைச் சேமிக்கவும்",
     editProfile: "விவரத்தைத் திருத்து",
+    saveChanges: "மாற்றங்களைச் சேமிக்கவும்",
     locationPlaceholder: "எ.கா. சென்னை, இந்தியா",
     scansCount: "கண்டறிதல்கள்",
     plantsCount: "பயிர்கள்",
@@ -453,7 +454,6 @@ export const translations = {
 
     // Additional UI strings
     cancel: "முடி",
-    saveChanges: "மாற்றங்களைச் சேமிக்கவும்",
     settingsPreferences: "அமைப்புகள் & விருப்பங்கள்",
     profilePhoto: "சுயவிவர படம்",
     saving: "சேமிக்கிறது...",
@@ -475,6 +475,7 @@ export const translations = {
     interactiveSplit: "ஒப்பீட்டு ஸ்லைடர்",
     sideBySide: "பக்கவாட்டு பார்வை",
     languageSelector: "மொழி தேர்வு",
+    openReport: "அறிக்கை திற",
     newestFirst: "புதியது முதலில்",
     oldestFirst: "பழையது முதலில்",
     deletePlant: "பயிரை நீக்கு",
@@ -502,7 +503,6 @@ export const translations = {
     clearHistoryConfirm: "அனைத்து வரலாற்றையும் நீக்க விரும்புகிறீர்களா? இந்தச் செயலை மீண்டும் மாற்ற முடியாது.",
     delete: "நீக்கு",
     deleting: "நீக்குகிறது...",
-    openReport: "அறிக்கை திற",
   }
 };
 

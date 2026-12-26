@@ -6,7 +6,7 @@ This guide covers deploying the **LeafGuard AI** plant disease detection system 
 
 - **Frontend**: Vercel (React + Vite)
 - **Backend**: Render (Python Flask + TensorFlow)
-- **Database**: SQLite (ephemeral on Render - consider PostgreSQL for production)
+- **Database**: PostgreSQL for persistent hosted accounts; SQLite only for local development. See [persistent account release gate](PERSISTENT_ACCOUNTS.md).
 
 ---
 

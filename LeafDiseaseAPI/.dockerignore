@@ -1,4 +1,7 @@
 venv/
+dataset/
+report/
+experiments/
 __pycache__/
 *.pyc
 *.pyo
@@ -10,3 +13,11 @@ database.db
 convert_to_tflite.py
 uploads/
 results/
+
+instance/
+*.db
+.env.*
+*.log
+*.ipynb
+test*.json
+llm_debug.txt

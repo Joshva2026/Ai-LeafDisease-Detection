@@ -7,6 +7,7 @@ injected by the `api_client` fixture.
 import os
 import sys
 import tempfile
+import secrets
 
 import pytest
 
@@ -15,9 +16,11 @@ if BACKEND_DIR not in sys.path:
     sys.path.insert(0, BACKEND_DIR)
 
 _TMP = tempfile.mkdtemp(prefix="leafguard-test-")
-os.environ.setdefault("UPLOAD_FOLDER", os.path.join(_TMP, "uploads"))
-os.environ.setdefault("DATABASE_PATH", os.path.join(_TMP, "test.db"))
-os.environ.setdefault("LEAFGUARD_SECRET", "test-only-secret")
+os.environ["UPLOAD_FOLDER"] = os.path.join(_TMP, "uploads")
+os.environ["DATABASE_PATH"] = os.path.join(_TMP, "test.db")
+os.environ["LEAFGUARD_DATABASE_URL"] = ""
+os.environ["LEAFGUARD_REQUIRE_PERSISTENT_DB"] = "0"
+os.environ["LEAFGUARD_SECRET"] = secrets.token_hex(32)
 os.chdir(BACKEND_DIR)  # app.py resolves model/ and registry paths from the working directory
 
 
@@ -50,6 +53,8 @@ def app_module():
 @pytest.fixture
 def api_client(app_module):
     app_module.app.config["TESTING"] = True
+    # Isolate per-IP rate limits between independent test scenarios.
+    app_module.limiter.reset()
     app_module.model = None
 
     def set_probs(probs):

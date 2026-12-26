@@ -4,9 +4,7 @@ Uses the Google Translate web API directly via requests.
 No external library dependency — avoids httpx conflicts.
 """
 import requests
-import json
 import time
-import urllib.parse
 
 
 def google_translate(text, source_lang="en", target_lang="ta", max_retries=2):
@@ -36,10 +34,7 @@ def google_translate(text, source_lang="en", target_lang="ta", max_retries=2):
             resp = requests.get(url, params=params, headers=headers, timeout=10)
             
             if resp.status_code == 429:
-                # Rate limited — wait and retry
-                wait = 2 * (attempt + 1)
-                time.sleep(wait)
-                continue
+                return None, "HTTP 429"
             
             if resp.status_code != 200:
                 return None, f"HTTP {resp.status_code}"
@@ -65,7 +60,7 @@ def google_translate(text, source_lang="en", target_lang="ta", max_retries=2):
         except requests.exceptions.Timeout:
             continue
         except Exception as e:
-            return None, f"{type(e).__name__}: {str(e)}"
+            return None, type(e).__name__
     
     return None, "Max retries exceeded"
 
@@ -80,14 +75,21 @@ def translate_report_to_tamil(english_report):
     if not english_report or not isinstance(english_report, dict):
         return None, [], "Invalid report"
     
+    deadline = time.monotonic() + 20
     translated = {}
     failed_keys = []
     
     for key, value in english_report.items():
+        if time.monotonic() >= deadline:
+            return None, failed_keys, "Translation deadline exceeded"
         if isinstance(value, list):
             translated_items = []
             for item in value:
-                result, err = google_translate(str(item))
+                if time.monotonic() >= deadline:
+                    return None, failed_keys, "Translation deadline exceeded"
+                result, err = google_translate(str(item), max_retries=1)
+                if err:
+                    return None, failed_keys + [key], err
                 if result:
                     translated_items.append(result)
                 else:
@@ -100,7 +102,9 @@ def translate_report_to_tamil(english_report):
             translated[key] = translated_items
             
         else:
-            result, err = google_translate(str(value))
+            result, err = google_translate(str(value), max_retries=1)
+            if err:
+                return None, failed_keys + [key], err
             if result:
                 translated[key] = result
             else:

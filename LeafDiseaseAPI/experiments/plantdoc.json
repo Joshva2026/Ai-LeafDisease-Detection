@@ -1,0 +1,1178 @@
+[
+  {
+    "file": "a11471891ea35fee4f273686e720125e6f16a677fe5fe4d76ac56e71a2a12937.jpeg",
+    "label": "Apple___Apple_scab",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Apple%20Scab%20Leaf/schurft.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "4090bd9db7eb935abe7a78288a8dafe790834498777373a4b073a96685cb88f2.jpeg",
+    "label": "Apple___Apple_scab",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Apple%20Scab%20Leaf/apple-scab-leaf-big.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "e6c45ecdafac34873aa4aef25fb1ed7084713c458a67ccef8bd6cfd016523575.jpeg",
+    "label": "Apple___Apple_scab",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Apple%20Scab%20Leaf/apples_apple-scab_03_zoom.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "1be602a32fc5516084769176607954b93d140746304ed6a0192f1bb12521d52a.jpeg",
+    "label": "Apple___Apple_scab",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Apple%20Scab%20Leaf/Malus-Scab-disease-225x300.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "ecdaa5fbd2e79f02989f8e7d29068f082a038f02e317f42363437d10f92f696f.jpeg",
+    "label": "Apple___Apple_scab",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Apple%20Scab%20Leaf/apple-scab-venturia-inaequalis-germinated-from-a-spore-shower-on-an-apple-leaf-X31BGG.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "7b630b5a6d1ade43a3d85085fde4c6f958d2fe8f26aa93e3da7225fc12f22bc2.jpeg",
+    "label": "Apple___Apple_scab",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Apple%20Scab%20Leaf/Apple%2520scab%2520-%2520late%2520season%2520infection%2520on%2520petiole%2520and%2520leaf%2520underside.JPG.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "2d2a97c41c74c3d84702c6f1e61d2a9b480e22baff6994ff4d89944e8ff05f9b.jpeg",
+    "label": "Apple___Apple_scab",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Apple%20Scab%20Leaf/6A642AA3-1DB1-4413-B0B6-7FBB68A5904A_original.jpeg%3F1528657579.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "f566ae728e3af90a88fcc76ba2db8d8486c1b91cbf82a3a11928b22bf6377f23.jpeg",
+    "label": "Apple___Apple_scab",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Apple%20Scab%20Leaf/branch-with-ill-leaf-of-apple-scab-disease-picture-id928917010%3Fk%3D6%26m%3D928917010%26s%3D612x612%26w%3D0%26h%3DUY6EBbnGkTzVcp4Tm8myYO7KoIOtrZo3VRDrd91qslo%3D.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "aa7c3abdc10f615356782c04af35a6cbd28db693bab86dea5aedee2ea2a54222.jpeg",
+    "label": "Apple___Apple_scab",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Apple%20Scab%20Leaf/scab_large.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "9c5f18a31156f524ca2099bb869a0da9ac33a99aeec4b0197d96c9b1af95990f.jpeg",
+    "label": "Apple___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Apple%20leaf/closeup-red-apple-fruit-leaf-isolated-white-background-57605895.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "1c442d9bbb74f16f1e10a135982b2b0130d28b2c717ac4415e0ba9764fdf7b46.jpeg",
+    "label": "Apple___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Apple%20leaf/stock-photo-red-apple-with-leaf-138430751.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "dd588b7bac18956540afc6f3936791aea133df73813eead1161b2d584b95c49f.jpeg",
+    "label": "Apple___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Apple%20leaf/depositphotos_55202179-stock-photo-green-apple-with-leaf-and.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "71dc6666eac525752a1d4d8e286a1d278370d98322705f3efb44454e872c21cb.jpeg",
+    "label": "Apple___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Apple%20leaf/stock-photo-green-apple-leaf-clipping-path-258728936.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "898bafa6a392794d417d91cef8088fe78e2372db508539eccd259c2b42329a1a.jpeg",
+    "label": "Apple___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Apple%20leaf/red-apple-leaf-slice-white-background-29914331.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "8d16827fb5981617d0995266f5507507e9fe2411a16d975f7114da563ed9a147.jpeg",
+    "label": "Apple___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Apple%20leaf/stock-photo-apple-leaves-isolated-on-a-white-background-leaf-from-an-apple-tree-cut-from-background-520909219.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "60a3928ca7e1856fe3787f246793db6acad0587a74288937b8dd6feeb40f1698.jpeg",
+    "label": "Apple___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Apple%20leaf/green-leaf-apple-tree-14300049.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "b4ee959c70cca6cb83985f8dc4424a8850bc9874bbdea4851fdd591fa67e3f7e.jpeg",
+    "label": "Apple___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Apple%20leaf/bright-red-crab-apple-fruit-malus-john-downie-on-the-tree-in-late-KH3WRX.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "af5db389e972445416fc4c5acb49588b268bc2c57082993dd88ff5b230a59a47.jpeg",
+    "label": "Apple___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Apple%20leaf/apple-tree-branch-plant-fruit-leaf-flower-food-green-produce-flora-immature-apple-tree-flowering-plant-wild-apple-tree-apple-gear-land-plant-606389.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "74623ff554212b2ab9defaf420d038d590784b995de1f74a3284afafcb54b6ca.jpeg",
+    "label": "Pepper,_bell___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Bell_pepper%20leaf/Seminis-Turnpike-Bell-Pepper-1024x756.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "0960dc5cb5f9a7711d037d59af37f3a70dbac7385f8e2c82e0feb5bb9effccc7.jpeg",
+    "label": "Pepper,_bell___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Bell_pepper%20leaf/2477703364_0c94646b48.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "6d16108c17f3ff3a6c7c5e59a5fd347d36a7567b342fb4ddc04a324a16832465.jpeg",
+    "label": "Pepper,_bell___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Bell_pepper%20leaf/stock-photo-black-pepper-plant-with-green-berries-and-leaves-555241408.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "147bb389f2c8cc83948e466fb052f35b7c31e2b9ae1a2fd0731b5d41268c8031.jpeg",
+    "label": "Pepper,_bell___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Bell_pepper%20leaf/DSCN3768.JPG.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "2190c670973232484012aaf53f8b7b2e9a90ba8a13a673dc100aaa3a200683a8.jpeg",
+    "label": "Pepper,_bell___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Bell_pepper%20leaf/xKh6iInh.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "f26da5e5df30af8ca2e65914a37acde6711c561edf543ede54da7b5176118139.jpeg",
+    "label": "Pepper,_bell___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Bell_pepper%20leaf/Bell-pepper-plant.JPG.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "330c8a29544d916d6de245ccf7fe3aa755d7c9999e4ce4684683c58f858dd752.jpeg",
+    "label": "Pepper,_bell___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Bell_pepper%20leaf/007.JPG.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "6035715c63c45d3ee4696bbfdaecc50460332a2b24bfe0f3e828a1b9ddb26b6c.jpeg",
+    "label": "Pepper,_bell___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Bell_pepper%20leaf/28a593.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "50e457302f0c704c684bc957abf8cda3f81f76e4b9184e21e638e6b83787151d.jpeg",
+    "label": "Pepper,_bell___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Bell_pepper%20leaf/e8199bb0e4a7edf94351ca07a5aadc06.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "a171d7a50d5af403033fd7a9c4a0250cfcfae0416a3b11d9500236ba93d09839.jpeg",
+    "label": "Blueberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Blueberry%20leaf/blueberry-leaves-5931369.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "87af6c808662af77ae4e7cc0f29ff54cd1813cec0ffd21504c2b4529468bddd6.jpeg",
+    "label": "Blueberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Blueberry%20leaf/blueberries-and-leaves.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "02653621380d73f386d343d20b9907c0384126735040bfcadca4c49d518b20a6.jpeg",
+    "label": "Blueberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Blueberry%20leaf/BLUEBERRY-SPARTAN-LEAF-500x500.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "78e703ede39227e44709f123783a251de8a4557d8edffbaae3716298cc77ddfd.jpeg",
+    "label": "Blueberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Blueberry%20leaf/stock-photo-blueberry-leaves-branch-isolated-on-white-background-490111684.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "704506d09f9f15be27bee0482798201f3f8ac9bfd596b8300406c358ee8c259e.jpeg",
+    "label": "Blueberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Blueberry%20leaf/image_1500x1500%25253E.jpeg%3F1472756546.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "08e56395508803201731c3af200dfd253ff84ac9522aa4319d10da1588a8eb58.jpeg",
+    "label": "Blueberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Blueberry%20leaf/wild-blueberries.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "74277c77fbc18a11aaaf72a33a61a260d74898fd84a6cfb42507e6897fc47caa.jpeg",
+    "label": "Blueberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Blueberry%20leaf/P1200644%2BVaccinium%2Balaskaense%2BAlaska%2BBlueberry%2Bcr.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "e9c5b96f46a662fb0eee756d752f4304a3dbb28305bc53a9f5c725e71ed9409b.jpeg",
+    "label": "Cherry_(including_sour)___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Cherry%20leaf/100_0123_2.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "0bb5aaf01ec82858c855cd7faff24f0bf0e1236c4964c1bd8619998e524d6ab9.jpeg",
+    "label": "Cherry_(including_sour)___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Cherry%20leaf/sunburst_cherry.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "d16b62e12ec79dbeb0dafa984def26e0366d0eb24579f0505011aafe4c36370d.jpeg",
+    "label": "Cherry_(including_sour)___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Cherry%20leaf/cherrytree-leaf.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "533737dfe87f3b0dae3e9bfd013f021cc7b2cdce2c4c9332acbb05e266d46244.jpeg",
+    "label": "Cherry_(including_sour)___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Cherry%20leaf/Leaf%2520cherry1.JPG.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "2d7ce98c2530bb92a8360dd9703a4013f74aa5e9d88b8d14d613ab131af85675.jpeg",
+    "label": "Cherry_(including_sour)___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Cherry%20leaf/cherry-tree-leaves.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "0ff707628e595d509ae7d5ebe926d3ae3d700f68867c5597e342385abe2c7f67.jpeg",
+    "label": "Cherry_(including_sour)___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Cherry%20leaf/CHERRY_CHOKE2_leaves.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "01503d9cd49f06e8f15a87fe30cb7d17a2ac69310ba703ae41328469979a340f.jpeg",
+    "label": "Cherry_(including_sour)___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Cherry%20leaf/cherry-leaves-e1335624103663.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "cb25d9037ea62d091cf84be8c05d64bb8cdfd34d5836aecae8d28a2beec912ad.jpeg",
+    "label": "Cherry_(including_sour)___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Cherry%20leaf/1b9155649757248759cdbe7d83cc94c0.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "f23287ae6afc97544328249d0dd8b0002e17976eb0668e56269a7271e74a2e37.jpeg",
+    "label": "Cherry_(including_sour)___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Cherry%20leaf/radish-black-cherry-fruits-leaves.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "f1cf2d9db0575a65fdc08c2e72f7f0e7a06c9eaf90e28bf626b3a9c7acc27b4d.jpeg",
+    "label": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Corn%20Gray%20leaf%20spot/g1902-3b.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "c47a3877968e56b974dc5292a0c3b40d4c14fbb4dbe3e9c62b0fa3bb21bf4c12.jpeg",
+    "label": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Corn%20Gray%20leaf%20spot/Gray%2520Leaf%2520SpotCORN039.JPG.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "fc4bb5f4f31e8ea6ca956b364499c6065bc67eb0b31c16f7733100033e9e3610.jpeg",
+    "label": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Corn%20Gray%20leaf%20spot/0796.16graylspot.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "cd2b8adebbc5f941da5668f87dd31c81781ea5d203204596aa5f052f23c29e89.jpeg",
+    "label": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Corn%20Gray%20leaf%20spot/corn-gray-leaf-spot.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "daa16cffbd2bf28b40e4059cf6490f5a543fcc8b7d96b75528616b2aaad72541.jpeg",
+    "label": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Corn%20Gray%20leaf%20spot/gray-leafspt-09-227x300.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "d5cddd1a948736993ecda96b0dfb1decf31f9bad9c033c09e0df7fafa0125553.jpeg",
+    "label": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Corn%20Gray%20leaf%20spot/1355.51grayleafspot.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "9bc4bab7012340fc205c6c5737e79f31676ab766052a6ad064e5277f578350dc.jpeg",
+    "label": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Corn%20Gray%20leaf%20spot/uuid%253D23d9bc54-c4a7-4958-890c-0505ac310594%2526groupId%253D1841%2526t%253D1278717199836.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "356078861d1c16972e0a0fa68ef3be7eebd48e179d5b7db6d5c4717852bce943.jpeg",
+    "label": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Corn%20Gray%20leaf%20spot/FJ_018_F16271-3.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "60f6e1daf63def6208a274da7d178df3c2cd8db16c3b8c4938c3c8754eb4eecc.jpeg",
+    "label": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Corn%20Gray%20leaf%20spot/1192.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "01f9da89110b83b5bc385f2ccc4f98bca6d6fdef88db1eb69d027ecddcd3e675.jpeg",
+    "label": "Peach___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Peach%20leaf/3940-960x960.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "11310e346de9a2b9b386821b58d420e575ab8f8937c498f6e20a814909118562.jpeg",
+    "label": "Peach___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Peach%20leaf/peach-leaf-isolated-white-background-43668230.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "540de979ea53b4128f5bb8fbf46bf1603867a26030ce79c74910c665d25bbd48.jpeg",
+    "label": "Peach___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Peach%20leaf/peach-leaves-18058413.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "569ee1e69ae441c85949cae8f6dd76e48fc5b57171c78e430b9dcfa31b94f199.jpeg",
+    "label": "Peach___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Peach%20leaf/Dwarf-Red-Leaf-Peach-leaves-closeup.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "3e557ad64269414513144ef37942807877d3b2788b34048f3a2dfa31d31ef32e.jpeg",
+    "label": "Peach___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Peach%20leaf/Peach-Leaf.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "6c694c4591a3acfa57bd3df77d3bed26be1485a37b0018ab9bd53897e7e5876e.jpeg",
+    "label": "Peach___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Peach%20leaf/stock-photo-fresh-peach-fruits-with-green-leaves-isolated-on-white-background-59305621.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "ab76e6be6b38a168fe5ec4089a73446d1d5b601748f39b17a4752488f6611ae9.jpeg",
+    "label": "Peach___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Peach%20leaf/stock-photo-peach-leaf-isolated-on-white-background-254975221.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "33045f5e3621a56c1ced80643edeb89d4959f98811ce9b0e18e6df9937f360a1.jpeg",
+    "label": "Peach___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Peach%20leaf/1200px-Illustration_Prunus_persica0.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "0620de5de8bc1c36a2877c595590031460f71891c7348a306f2a771f5c82d720.jpeg",
+    "label": "Peach___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Peach%20leaf/0052.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "277201bacd26529175733458740c1181de800c7199dbb250a61bd361a34d078c.jpeg",
+    "label": "Potato___Early_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Potato%20leaf%20early%20blight/00009.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "868ae5706f481a26f30fc76dec6c107896bedd45e24d04f6c360754169422a1f.jpeg",
+    "label": "Potato___Early_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Potato%20leaf%20early%20blight/IMG_0014.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "9d8cc89933bb4c3871bbc2885ab9e0af020b56d7f92caa735018f77bf90eeca5.jpeg",
+    "label": "Potato___Early_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Potato%20leaf%20early%20blight/Potato_Early_Blight_%2526_Late_Blight.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "adaee93874d17252870b7d4a49e8941af36309a0d1889afabd67aaf80fc0a261.jpeg",
+    "label": "Potato___Early_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Potato%20leaf%20early%20blight/45035_1.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "4609c3a996872ad426aa00a4e17dfe75359cb9137c8bb8c654c5909cd081b874.jpeg",
+    "label": "Potato___Early_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Potato%20leaf%20early%20blight/Potato-blight-leaves-B.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "e8b5d2f224ccdbba1094528560f9d0afbc9f58540b8a6b2c5230f6a824ac4cff.jpeg",
+    "label": "Potato___Early_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Potato%20leaf%20early%20blight/15hrt15a1f1.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "e1df8209b89fd2c1bedbe907188aaca7f165fb7d7b873e3dcaba1cd4e089ae53.jpeg",
+    "label": "Potato___Early_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Potato%20leaf%20early%20blight/1200px-Late_blight_on_potato_leaf_2.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "a6eaed0ba93463b51369ec7da6d6c9d067f6a9ea13a2ed9414f9a1a12cf2ec27.jpeg",
+    "label": "Potato___Early_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Potato%20leaf%20early%20blight/potato-early-blight-alternaria-alternata-lesion-on-a-potato-leaf-X96EFD.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "45388f4b9d5c3a9e9d8301d4f1f1f6b0672a0afc9c22b4a3c0324a096cc5b195.jpeg",
+    "label": "Potato___Early_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Potato%20leaf%20early%20blight/20080710-early%252Bblight%252Blesions%252Bwith%252Byellow%252Bhaloes.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "2a8f83a1e22d7c51f071c03f2f5bae21477ce00eb52e193a6790720a6a6dc7b3.jpeg",
+    "label": "Potato___Late_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Potato%20leaf%20late%20blight/Lateblight.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "abab30a68df3aedba164996386446275d6219e94f7608d7ebdb786bd477e855e.jpeg",
+    "label": "Potato___Late_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Potato%20leaf%20late%20blight/fig1a_500.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "9ab81b469622cc223347d0905549fb6b55f1953fae7aeda13a46b7d07f0c2bb4.jpeg",
+    "label": "Potato___Late_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Potato%20leaf%20late%20blight/Late_blight_on_potato_leaf_3-58bcf5055f9b58af5c27bf74.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "4d1d0324e2cbcb5f5eb585c42bc0d63901eb9aae0fea6298c9a8b2e1c298f21e.jpeg",
+    "label": "Potato___Late_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Potato%20leaf%20late%20blight/Potato-Late-Blight-3-06202014.jpeg.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "a1df5fd50e3e96fda8d8298f8982cbe6b1c509ab068b205287820ce9c9039bef.jpeg",
+    "label": "Potato___Late_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Potato%20leaf%20late%20blight/Late-Blight-336x437.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "13927ca7ce98841db41c0c0da50a0c1ac598d2c39a8a5ebf49c42fffdbc0fbdf.jpeg",
+    "label": "Potato___Late_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Potato%20leaf%20late%20blight/22-late%2520blight-advanced%2520symptoms%2520potato.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "4b6db3571c44bfef2db15f06bcad9dd140fccd5e49b59b44f8e4d297dad884d4.jpeg",
+    "label": "Potato___Late_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Potato%20leaf%20late%20blight/Potato-late-blight-caused-by-Phytophthora-infestans_Q320.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "d5ec0ce260f8449c1b5b379da414380bdb7c717c963e8cca139896f8e3de5302.jpeg",
+    "label": "Potato___Late_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Potato%20leaf%20late%20blight/Late%2BBlight%2Bof%2BPotato%2Band%2BTomato.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "973fe191f399e1e76c4cac20eabf75e47d025316e72037fc46a4f71f4b95c0f5.jpeg",
+    "label": "Potato___Late_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Potato%20leaf%20late%20blight/39-late-blight-mold.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "dd65d18ccf9173ee6e4d882678ec6324eedc7f056c9f7490bd0fb19d3f68d2de.jpeg",
+    "label": "Raspberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Raspberry%20leaf/Beetles-Berry_3998.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "2d238c4baf667d6c21580c27c2ffcc2012e76f91c444d41ddb9d6cae681e9c11.jpeg",
+    "label": "Raspberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Raspberry%20leaf/5944718_f1024.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "cfe911cce9a82ed8b9a21277bf66c72564df359a2188a386b06607bd6695f070.jpeg",
+    "label": "Raspberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Raspberry%20leaf/Rubus_idaeus_leaf.JPG.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "8712cebfd72232c368fc38c3870627e63de7dafdb47fe39d6dff793f86db98c6.jpeg",
+    "label": "Raspberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Raspberry%20leaf/Bee29A.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "b1a6d010df0b1c87b51195ae6f168db5be31415d4b8116e7d2a76be73976a3ce.jpeg",
+    "label": "Raspberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Raspberry%20leaf/gardening%2B004.JPG.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "d58b6a532c320690f2aa5e013d2ee2fd6cf46e3385a9119ba65f57ff8fd5b6fb.jpeg",
+    "label": "Raspberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Raspberry%20leaf/pbsNJ.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "b453d5a863a04e180bbba88e1289cfbf6984cde118d59b7bde86371d1a6bfcb6.jpeg",
+    "label": "Raspberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Raspberry%20leaf/IMG_7182_original.JPG%3F1493665266.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "8048c9b347d581e56dae85361f23e408cc1e5062849551982725a32236a2edbb.jpeg",
+    "label": "Raspberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Raspberry%20leaf/171322132-56a6d3693df78cf7729070d3.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "3268bc8a8a69e408f4ad6f636ebbbb56121908eb88f3efe15f60b7c30ccf341b.jpeg",
+    "label": "Raspberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Raspberry%20leaf/feuille-de-framboisier.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "9913959f1c6f6baf83760eabefd5f2deaf65fe564f94e6ad2a05b72c3b934c6b.jpeg",
+    "label": "Soybean___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Soyabean%20leaf/Soybean%2520oil%2520leaf.JPG.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "e9bf916351dd1e3443d77db9d64fb29355770f23ed33bc0ccd51aaddd407f92b.jpeg",
+    "label": "Soybean___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Soyabean%20leaf/487977347.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "c46631ff592ff3fce388b2c20e7d7a939e6e666318e2ec6bcf4e0dc22452ba89.jpeg",
+    "label": "Soybean___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Soyabean%20leaf/5834652565_6b00a70309_z.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "0743cb917569175d90fedcd07cacbd72ef7a2028c4d38947aa580ac296a54a9e.jpeg",
+    "label": "Soybean___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Soyabean%20leaf/soybean-plant-seedling.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "df9fc9751a7cc3404e46af006a7b8a7815b4e7f564df46f6d5d892aeb3b51dc4.jpeg",
+    "label": "Soybean___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Soyabean%20leaf/soybeans-glycine-max-with-leaves-e1hkcy.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "1cf3fdd66c912abf465562e5d65fbfd5eade580776889417f57041be3ecc6e3c.jpeg",
+    "label": "Soybean___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Soyabean%20leaf/soybean-leaves-Aug-19-2013_thumb.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "38979212a441dc53c516d7269628b24cd567c31148f2ea6c376416e088aa60b7.jpeg",
+    "label": "Soybean___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Soyabean%20leaf/double-crop-soybean-leaves-Aug-19-2013_thumb.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "0481b740472e92b10859a59c716a466d3b44a7dc37a9e5ba59c82a9ca8ad80c8.jpeg",
+    "label": "Soybean___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Soyabean%20leaf/stock-photo-fresh-soy-leaves-with-dew-isolated-on-white-416036248.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "8db9e14e5941ad638d7249392e9b84aba906d02e8d08a41e5d95862fbce86b2c.jpeg",
+    "label": "Soybean___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Soyabean%20leaf/IMG_1138.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "a1473169c74ee6ee2cb6d658b6de2a27ed2adc1afe9aaa0bfe730665ac571f01.jpeg",
+    "label": "Squash___Powdery_mildew",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Squash%20Powdery%20mildew%20leaf/pm-squash-big.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "e942bfd5264cf1ac17334bd5607f8a768010b6a43be8331e10dc86ae5dd7f4aa.jpeg",
+    "label": "Squash___Powdery_mildew",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Squash%20Powdery%20mildew%20leaf/Powdery-Mildew-on-Cucumber-Leaf.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "6e86dcf848538069262f93d8bc5f4d1342b034cf5068e001ec4116285f415a78.jpeg",
+    "label": "Squash___Powdery_mildew",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Squash%20Powdery%20mildew%20leaf/5HttOvj.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "7f05f29d1e9d8617623347a35a82482caf421943d9e40e95b12ebf0a3837fae0.jpeg",
+    "label": "Squash___Powdery_mildew",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Squash%20Powdery%20mildew%20leaf/Powdery%2BMilew%2BSquash%2B003.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "13b86d0791fb8c791d907c3e98a3081958751d12923a6eebbce4c657a6a5fb66.jpeg",
+    "label": "Squash___Powdery_mildew",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Squash%20Powdery%20mildew%20leaf/DIYPowderyMildewSpray.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "77289a4431885bc78eaf74e376637f7a8b0b76ddf4e3a0c7f58d0973a129627f.jpeg",
+    "label": "Squash___Powdery_mildew",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Squash%20Powdery%20mildew%20leaf/squash-powdery-mildew-4.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "af83282ad602437632b3a7bc7bda053ff334fd4da02adb59d3d082ada7e6a9ed.jpeg",
+    "label": "Squash___Powdery_mildew",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Squash%20Powdery%20mildew%20leaf/10_22-jul-11_f11.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "a890a17458115cec19bed0d7482e1727937a3ff03cc3278a83d26da41e90a787.jpeg",
+    "label": "Squash___Powdery_mildew",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Squash%20Powdery%20mildew%20leaf/mildew-on-leaf.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "b3d9478257b9812c490f8164561895be075422725aef676e402830e81c8e9a3f.jpeg",
+    "label": "Squash___Powdery_mildew",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Squash%20Powdery%20mildew%20leaf/87985926-1-56a349f35f9b58b7d0d14d82.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "d4c487adb3ff2c101e58eba753f2922a391a6f6284fba744abaebbfc37e9ffcc.jpeg",
+    "label": "Strawberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Strawberry%20leaf/stock-photo-strawberry-leaf-isolated-on-white-background-572055775.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "1a57103498ab99b6d976f88e10bff4ad935d2f124870146263cc7a1972e46396.jpeg",
+    "label": "Strawberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Strawberry%20leaf/F-vesca-leaf1.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "776200b628c9ef698d3126c0331f5e5b9b6e76e150c705450e2141f7735925f0.jpeg",
+    "label": "Strawberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Strawberry%20leaf/green-strawberry-leaf-isolated-white-single-background-78801845.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "3bd247a2541d45b9a307ed1f178a12a919930b4257d843410257d7a0d3e0ad9c.jpeg",
+    "label": "Strawberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Strawberry%20leaf/depositphotos_6570387-stock-photo-strawberry-leaf.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "1190452f8b7b72555af947488fc669e6b61d28fdaa4bc3d6af38da74c60e2993.jpeg",
+    "label": "Strawberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Strawberry%20leaf/fresh-green-strawberry-leaf-isolated-on-white-background-with-clipping-KH37KY.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "1946fdff0fe94a3f7da1ffdd97a3a5e40c84cc38411193b2d08bfc7c629d83b4.jpeg",
+    "label": "Strawberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Strawberry%20leaf/7.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "d374d196d8fc18021a1e4862ea871c0d83209d8d513ad7b5c7603eb782506323.jpeg",
+    "label": "Strawberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Strawberry%20leaf/depositphotos_8078382-stock-photo-strawberry-leaf.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "ef17fabf2e89110dd109d7cd1be4ec6a3b365e84922a979886e5c78d38fb4d5a.jpeg",
+    "label": "Strawberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Strawberry%20leaf/img_0034.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "e1b0780544504d99d6e6373ce14c81d912a7d728be4c48dc659dba7f6b9dd8df.jpeg",
+    "label": "Strawberry___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Strawberry%20leaf/270412tglr-wild-strawberry-leaf.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "70b3e43a7e28d4d4aa09d07b37f0be1682a77ae0e84071fb74835e3e3db3c967.jpeg",
+    "label": "Tomato___Early_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20Early%20blight%20leaf/IMG_0591.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "207e6d9c3b2fb702ac22d551d7add6f5df1dc20921f66ebbb25250d211e5aa4a.jpeg",
+    "label": "Tomato___Early_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20Early%20blight%20leaf/Diseased-Tomato-Plant.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "e6893f4af1ef2017d83bb63b027397b20d3d519592db2a46777b09d942786275.jpeg",
+    "label": "Tomato___Early_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20Early%20blight%20leaf/IMG_2436w.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "1989e34c3dd3cdf8d2867d6f2e8cfd0f8f45ab096264856776b049b243489396.jpeg",
+    "label": "Tomato___Early_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20Early%20blight%20leaf/ealryblight.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "4b602165b3be41fa2a30ed47b89ba746f1f56f11093128c615623247d7f60d81.jpeg",
+    "label": "Tomato___Early_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20Early%20blight%20leaf/early-tomato-blight.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "ad58b81b4efb75dab014cfd52f1a36f5a6aa5cccb2459f4a08fed3478bf0017b.jpeg",
+    "label": "Tomato___Early_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20Early%20blight%20leaf/blog_early_blight_628.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "17419a4b47683575f01f06bc0e875bdd062ee735a3ed85230eec0b681eaae639.jpeg",
+    "label": "Tomato___Early_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20Early%20blight%20leaf/early_blight_tomato.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "7a4acf69b4c2e40021ae5c225a9e82b7a4d0a19977401033cff9c57771d3b439.jpeg",
+    "label": "Tomato___Early_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20Early%20blight%20leaf/p1020084s.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "9d371a6c63fb291698ee47aa1c65fb0d2abb751b44df44db1c7570bc3f7a1f05.jpeg",
+    "label": "Tomato___Early_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20Early%20blight%20leaf/12July_mwnews_3-C.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "46884e0ed799561eb222f9947328edb85bad1f147bf033db1c3dbe4cfb39302c.jpeg",
+    "label": "Tomato___Septoria_leaf_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20Septoria%20leaf%20spot/tomato-septoria-3-500x384.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "bd09aee31743e02a62003cc24e9c373fe9e4b44f4c4404682fcada58214e8d40.jpeg",
+    "label": "Tomato___Septoria_leaf_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20Septoria%20leaf%20spot/5516100468998144-600x272.jpeg.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "2ad392423ff2760273e25387b398bf5e8118271879938be8b20643a55ca8d355.jpeg",
+    "label": "Tomato___Septoria_leaf_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20Septoria%20leaf%20spot/tomato-septoria-5-500x384.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "0383527063025378f7d6d254e2039dacbb9dd4a0b9557541a8535131a702ca5e.jpeg",
+    "label": "Tomato___Septoria_leaf_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20Septoria%20leaf%20spot/septoria%2Bon%2Brudbeckia.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "31fa261bb38e5f84a5beef2c39b7cc40ca55169641c4028fcb0bcb33bbbf10de.jpeg",
+    "label": "Tomato___Septoria_leaf_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20Septoria%20leaf%20spot/Sept9-300x225.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "3a39d339478fc54847452cf6421ff93a8f7b4327eb138f89ddc5dc450f7ffca2.jpeg",
+    "label": "Tomato___Septoria_leaf_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20Septoria%20leaf%20spot/Septoria_Leaf_Spot_of_Tomato2241-450x300.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "2eeff12c4b6713ac39e44150ad91538626044a11610c33738c2b5ef4773ff70e.jpeg",
+    "label": "Tomato___Septoria_leaf_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20Septoria%20leaf%20spot/5866245865865216.jpeg.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "d9970657c1755a2ff6803e6f238a1a9a3d3ec835eda621404e22cff9ab8b153b.jpeg",
+    "label": "Tomato___Septoria_leaf_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20Septoria%20leaf%20spot/6%2B1%2B09%2B019.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "44fa15ec1a60faa07d2e1b36692d07d9050716503ce2746a8a1cb1d982477a45.jpeg",
+    "label": "Tomato___Septoria_leaf_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20Septoria%20leaf%20spot/Tomato%2BProblems%2BSeptoria%2BLeaf%2BSpot.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "ab09247c404a1b58018980ceb0cfd8b9431a4ab5d9b90ca95d6a6dc69167eab4.jpeg",
+    "label": "Tomato___Bacterial_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20bacterial%20spot/Tomato%2520greenhouse%2520phythotoxicity03F.JPG.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "95a50e78f47ddbb2c69cf00b2f9637df19d90a56fa7d5790f25d0b6db20d1886.jpeg",
+    "label": "Tomato___Bacterial_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20bacterial%20spot/Bacterial-spot-on-tomato-leaves.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "e3367bee19c4c90507c3f63ad8db2ac357feaf0bb502f557d3813fa029de9294.jpeg",
+    "label": "Tomato___Bacterial_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20bacterial%20spot/bac_spot_tomato_leaf_l.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "306dd530d66ee2c88dfd1e4dc7474d4a9fff4807e79a60107f158a11e9576b30.jpeg",
+    "label": "Tomato___Bacterial_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20bacterial%20spot/bac_spot1-300x298.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "430fd0b508350dcb3013fb773ea273b4efb6c1abca487a8a0686537c33be5e24.jpeg",
+    "label": "Tomato___Bacterial_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20bacterial%20spot/266914753eb19d87b80567baed1a0f66.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "788de34f140030328d73add5aeb72f3b5a06fe4ec841ac86ec1d3dd2dc362b4f.jpeg",
+    "label": "Tomato___Bacterial_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20bacterial%20spot/tomato-plant-diseases-identification-leaf-spot-tomato-disease-tomato-plant-fungus-identification.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "e0feac443a0865fae782f1070f3e38f3bf71c567dc4d0e667540932d1f69677a.jpeg",
+    "label": "Tomato___Bacterial_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20bacterial%20spot/tomato-plant-leaves-brown-spots-tomato-leaves-older-ones-with-spots.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "04f466fd99811ef1e64049f95a78fb3709aeae4fe064cfc5913ab11f7666f3cc.jpeg",
+    "label": "Tomato___Bacterial_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20bacterial%20spot/bacterial-canker4x640-1nz1vm7.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "143e79b428ac80688234e1a6fe330037f9a5f654a12d0ffcbd6d92af936147a3.jpeg",
+    "label": "Tomato___Bacterial_spot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20bacterial%20spot/Bacterial_spots1300.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "c063ea0c9ad3302c45d414776d122f3f860c0b9307cfb84e03d843db7c67d4ec.jpeg",
+    "label": "Tomato___Late_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20late%20blight/TOMATO%2520LATE%2520BLIGHT%2520ON%2520LEAF.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "a10e343751d2ff445cd22c93d92140da735ef533b10c45795ea85d4c2d67ab10.jpeg",
+    "label": "Tomato___Late_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20late%20blight/late_blight_2013_longisland2x1200.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "daaa8f3f6b7dc8c79aafee2832574a300f8a3b30b0263c13670067d8a87dd183.jpeg",
+    "label": "Tomato___Late_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20late%20blight/late_blight_tomato_unusual-symptomsx1200.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "b031c7e4550ac090c4f7f1cb2aa150bd5c45dd1225f44d2a3f6144b22a71f45c.jpeg",
+    "label": "Tomato___Late_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20late%20blight/Pest2369.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "c13e63b73f74512f9dddf4e5aa558d96eff7406164e5d22f0d17225027766576.jpeg",
+    "label": "Tomato___Late_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20late%20blight/Late-Blight-on-Tomato-4JDill.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "5118060f0790a20d309f5e181248777912a72453c63d18c2d5db05da9a723995.jpeg",
+    "label": "Tomato___Late_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20late%20blight/IMG_5360.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "9002d48a4f1e28933902689bb9aad944121c82b94ea9492371f91f31fe1b1534.jpeg",
+    "label": "Tomato___Late_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20late%20blight/lb_leaf_lesions2x1200.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "e2a5a8fa44b401240bc20e971371df722267115731d247373489258e78c54f3c.jpeg",
+    "label": "Tomato___Late_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20late%20blight/LateBlightLeaf.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "7a077d03b215f85b61b5290f391d68339e53f2fb3935997f90517b0bb5ebcb17.jpeg",
+    "label": "Tomato___Late_blight",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20late%20blight/Tomato-late-blight-leaf-Margaret-McGrath-Cornell-Bugwood.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "1e1eaac19252fc29b868ce89c2808b5eeb962e14327b3fee3c351657ed06f115.jpeg",
+    "label": "Tomato___Tomato_mosaic_virus",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20mosaic%20virus/image022.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "fb579582240fce42338f4de48b6c73df73f190909d648af0a401ede993c5f3d9.jpeg",
+    "label": "Tomato___Tomato_mosaic_virus",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20mosaic%20virus/mosaic-virus-foliage.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "b2916e4342627b04c40f4d4bb45516b9e31a698b7c9f31985865a99b56d2bf65.jpeg",
+    "label": "Tomato___Tomato_mosaic_virus",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20mosaic%20virus/tomato-mosaic-virus.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "35f9d381bd7fb68db5d980c203413779367a939a9c69888076efbaea8e872fd3.jpeg",
+    "label": "Tomato___Tomato_mosaic_virus",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20mosaic%20virus/mosaic_virus_tomato_small.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "b8c5d419d9e6fbd49c133a51067dfb0db643dc331dd65656ac6f209d3edf2fa0.jpeg",
+    "label": "Tomato___Tomato_mosaic_virus",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20mosaic%20virus/tomato_virus_01_zoom.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "91dba347002d8cc2f70f1453543ddd43f8c38abd8580e1b8a3141c57e501f50d.jpeg",
+    "label": "Tomato___Tomato_mosaic_virus",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20mosaic%20virus/tomato_virus_06_zoom.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "46eb40c4f332e830bc8d159774b2b34984313b084889b0a032c6c71582edf14e.jpeg",
+    "label": "Tomato___Tomato_mosaic_virus",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20mosaic%20virus/tomato-mosaic-virus-disease-on-260nw-625499771.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "06abb18e0d50ff3033bfad357f0ba2ddee85f27f0f40127c5ff9a2a19ed352b4.jpeg",
+    "label": "Tomato___Tomato_mosaic_virus",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20mosaic%20virus/tomato_leaf_curl_ND_on_luffah_KC3701030-3.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "e7f67c86efd4d32885e40f88f8b087c44ba68930937b56b0c965b861c5c7d896.jpeg",
+    "label": "Tomato___Tomato_mosaic_virus",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf%20mosaic%20virus/image024.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "1f4c83af039d3ffa8d0e40c482b09502d280265e5f3d8fad32f681679e2300b7.jpeg",
+    "label": "Tomato___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf/stock-photo-tomato-leaves-close-up-macro-shot-isolated-on-white-background-78796204.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "1928c2ab76e67e8b653f054e4b930f5d23911d50c48231ec7fd4d6fbe7a463fa.jpeg",
+    "label": "Tomato___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf/stock-photo-tomato-leaf-isolated-on-white-background-580281301.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "d74f68edff7e6422ce148d1a574044649cb95c86bda82f951406d812682b6718.jpeg",
+    "label": "Tomato___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf/stock-photo-leaves-of-tomato-plant-isolated-on-white-12085288.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "8f1cab1969de06a57c663fffe5464aeb75ed3b38d7ee737783e98aab07a6dbc6.jpeg",
+    "label": "Tomato___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf/depositphotos_7182856-stock-photo-tomato-leaf.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "0fe6f9b56e0bfadf748293f8dc6e9328027e736b8198f4c543ff5f878196e11a.jpeg",
+    "label": "Tomato___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf/IMG_3192.JPG.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "887ceedf22efce49400c63d57e1512418f874ad3409548cc41a64508e4a5abef.jpeg",
+    "label": "Tomato___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf/20130609_151253_zpsc7d93f62.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "19a4c21f943ad7cd4748ddc3e5a095e7920188033c65b7312e1d38904ff45284.jpeg",
+    "label": "Tomato___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf/tomato-leaf-6291945.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "356f9de00f0ef794de790bcd76200255fe2dbbf027ebdc2fb23607dde218141b.jpeg",
+    "label": "Tomato___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf/Leaves-of-Tomato.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "a07add095885e0cb5193781fe287542029fdbfca1d73ab3f5acfb2532a3a4eaa.jpeg",
+    "label": "Tomato___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20leaf/IMG_3011.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "11ecaa35428fa9c1b42bb47d0a8dc1ffcb5db1844982c9be082af5ba93be17a9.jpeg",
+    "label": "Tomato___Leaf_Mold",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20mold%20leaf/tomato_fulvia.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "485aa250351c68755783b14c6f12a2360d984f9f887f3f09696cb32043360c82.jpeg",
+    "label": "Tomato___Leaf_Mold",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20mold%20leaf/gray-leaf-spot-300x225.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "9842b35b7947f1baf3f83dffad190623eee14370e1096da7635bc5025d835eba.jpeg",
+    "label": "Tomato___Leaf_Mold",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20mold%20leaf/black%2520leaf%2520mold%2520%25284%2529.JPG%3Fitok%3DDIIUw9JU.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "5d4b2e0d528b39131e2d53f733ca64a43a81c21766ddd63c209dbcac779f0506.jpeg",
+    "label": "Tomato___Leaf_Mold",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20mold%20leaf/100_4542.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "d234eb2911afd0e67f9a50437a87c5ee16cf89cf6131aeb134a05e1d14a49b75.jpeg",
+    "label": "Tomato___Leaf_Mold",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20mold%20leaf/image233.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "60979ca4de88782d17424fd35b7db021b4f3a15fbdb2e853acd2fff5a2b26fef.jpeg",
+    "label": "Tomato___Leaf_Mold",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20mold%20leaf/black%2520leaf%2520mold%2520%25283%2529.JPG%3Fitok%3Du5TDHCSM.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "cb7d56b2c938e5bdf9f53bac50354d7df86cddfaf1748bb2693e9eed6144afb8.jpeg",
+    "label": "Tomato___Leaf_Mold",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20mold%20leaf/tomato_fulvia2.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "db600d5a76cc60a041622eaf5e3fcef1c382fa333d8152865c4575eaa8db18a5.jpeg",
+    "label": "Tomato___Leaf_Mold",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20mold%20leaf/Botrytis-Tomato-Seedlings-2-copy-50QUALITY-17wck0d.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "4969b978aae3acb11df99666a0397b3268a81df85c5205822dd70de91558df0f.jpeg",
+    "label": "Tomato___Leaf_Mold",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/Tomato%20mold%20leaf/Tomato%2520greenhouse%2520leaf%2520edema%2520and%2520distortion2F.JPG.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "88ce95acdab368ff001072da0a8ee1888e8f5342f42d80f2a9dc0fce3c2dc366.jpeg",
+    "label": "Grape___Black_rot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/grape%20leaf%20black%20rot/guignardia-bidwellii-05.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "9bdb9dbbc21bd9b3440e6d76c5c02ee6ca4217057c7f73d68463b00b9b7b28de.jpeg",
+    "label": "Grape___Black_rot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/grape%20leaf%20black%20rot/072109%2520Hartman%2520Grape%2520black%2520rot-fruit%2520%26%2520lvs.JPG.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "a7d909e76254a619a5590da1110c2f16b74849df89686bcf2fbd3fe26978a6b3.jpeg",
+    "label": "Grape___Black_rot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/grape%20leaf%20black%20rot/Guignardia_bidwellii_%2528black_rot%2529_on_grape_4.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "a09bc77f43485b7af5429d3579772c0e066444c70e39fe04e77329f8927a3ffd.jpeg",
+    "label": "Grape___Black_rot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/grape%20leaf%20black%20rot/black-rot-of-grape_figure-1.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "9f69415b6c366eaecaf4498b7ed1258d903a59d758a25527a3682dde110b3627.jpeg",
+    "label": "Grape___Black_rot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/grape%20leaf%20black%20rot/2009%2B07%2B034%2Bblack%2Brot%2Bleaf%2Band%2Bberry.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "b3bbc4dee85a0103fcc554c67fcb8dc870ee80c60aa5bcd205bc2000fe1de7cd.jpeg",
+    "label": "Grape___Black_rot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/grape%20leaf%20black%20rot/0gb.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "f09e6929382fc733b0226d27aed8f631f65725680215a3e31939101758700f36.jpeg",
+    "label": "Grape___Black_rot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/grape%20leaf%20black%20rot/Black_Rot_of_Grapes1317.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "678e3ecfc9b25cecad03cfa6819605a7bb2f4be1e18ffc899690e6897c8cf9d9.jpeg",
+    "label": "Grape___Black_rot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/grape%20leaf%20black%20rot/Black_Rot_of_Grapes152.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "033b55ada5b76bd9347066ce6fb272b0a4ef709b14ff43fbe7944accb72f27ad.jpeg",
+    "label": "Grape___Black_rot",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/grape%20leaf%20black%20rot/Concord-Grapes.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "3844136b576fa619b915894d4bf9c910ef33e41000a25454f627751de336d306.jpeg",
+    "label": "Grape___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/grape%20leaf/Wild_Grape_Leaf.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "448dddee4db35be4981a7188b0fdb695fb2bde1f924fbb9716dd018ec28e1eb0.jpeg",
+    "label": "Grape___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/grape%20leaf/grapeleaf4.JPG.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "98ca24dcb9491b1bf007aa85714a79df71508b853ecb0ab66ff7c50e334b2650.jpeg",
+    "label": "Grape___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/grape%20leaf/dsc00849.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "4c797f1edaf7a06b8641cb9f40ca7fb8f3cdc4f401d8619d7c379fedc5c8e473.jpeg",
+    "label": "Grape___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/grape%20leaf/Grolleau_noir_leaves.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "21f2580b75b2a12ef97ec47694a40b400a972f122d8968a91338ff914a15a64e.jpeg",
+    "label": "Grape___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/grape%20leaf/4635766-green-grapevine-leaves.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "92812224d3d8b9d6bf659177e73946bd58996faef535e3a0cd92f19dda566ad3.jpeg",
+    "label": "Grape___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/grape%20leaf/P1130239.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "29ffa0c2d4ac012d3f069667d28021247556955e40453f7f3cd604e338e669c5.jpeg",
+    "label": "Grape___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/grape%20leaf/grape-leaf-15796930.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "28207ea13606226884dd63d8daaa550581977f7a15a524dfad7c4d6df0fb2357.jpeg",
+    "label": "Grape___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/grape%20leaf/grape-leaf-blossoming-buds-spring-macro-31132897.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  },
+  {
+    "file": "50836f19d7ba58732ec762fe005d8522e41d41cbfc6981697e401c371859ca94.jpeg",
+    "label": "Grape___healthy",
+    "url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/train/grape%20leaf/p1010008.jpg",
+    "credit": "Singh et al. PlantDoc CC BY 4.0"
+  }
+]

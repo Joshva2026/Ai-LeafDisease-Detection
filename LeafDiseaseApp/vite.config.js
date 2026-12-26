@@ -27,7 +27,8 @@ export default defineConfig({
             if (id.includes('aos')) {
               return 'utils';
             }
-            return 'vendor';
+            // Let Vite split lazy-only dependencies (including jsPDF) from initial load.
+            return undefined;
           }
         }
       }

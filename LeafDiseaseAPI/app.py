@@ -20,16 +20,21 @@ os.environ.setdefault('CUDA_VISIBLE_DEVICES', '-1')  # Force CPU-only mode
 
 import sys
 import re
-import sqlite3
+from account_storage import AccountStore, DatabaseUnavailable, DuplicateUsername
 import secrets
 import uuid
 import datetime
 import traceback
+import logging
+import math
+import time
+from concurrent.futures import ThreadPoolExecutor, wait
+from threading import BoundedSemaphore, Lock
 
-from flask import Flask, request, jsonify, send_from_directory
+from flask import Flask, g, request, jsonify, send_from_directory
 from flask_cors import CORS
 from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
-from werkzeug.utils import secure_filename
+import images
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 
@@ -40,25 +45,67 @@ tf = None
 np = None
 Image = None
 cv2 = None
-cm = None
+_load_lock = Lock()
 model = None
 grad_model = None
+feature_model = None
+combined_model = None
 last_conv_layer_name = None
 _model_loading = False
 _model_load_error = None
 
 app = Flask(__name__)
+app.logger.setLevel(os.getenv("LOG_LEVEL", "INFO").upper())
+_REQUEST_ID_RE = re.compile(r"[A-Za-z0-9._-]{1,64}")
+
+
+@app.before_request
+def start_request():
+    incoming = request.headers.get("X-Request-ID", "")
+    g.request_id = incoming if _REQUEST_ID_RE.fullmatch(incoming) else uuid.uuid4().hex
+    g.started_at = time.monotonic()
+
+
+@app.after_request
+def log_request(response):
+    if request.path.startswith("/api/ai/") or request.path == "/api/chat" or request.endpoint in {"serve_upload", "get_image_base64", "login", "update_profile", "predict"}:
+        response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Request-ID"] = g.request_id
+    # Log the route template only. Paths and query strings may contain user data.
+    app.logger.info(
+        "request_id=%s method=%s route=%s status=%d duration_ms=%.1f",
+        g.request_id, request.method, request.url_rule or "unmatched",
+        response.status_code, (time.monotonic() - g.started_at) * 1000,
+    )
+    return response
+
 
 # ── CORS ──────────────────────────────────────────────────────────────────
-# Allow the deployed frontend (Vercel) + localhost dev.  Update with your
-# production domain(s) as needed.
-# Only the local dev server and the Capacitor Android/iOS web views may call the API by default.
-# Set CORS_ORIGINS in the environment to add your deployed web domain (comma-separated).
-_cors_origins = os.getenv(
-    "CORS_ORIGINS",
-    "http://localhost:5173,http://localhost:4173,http://localhost,https://localhost,capacitor://localhost"
-)
-CORS(app, resources={r"/*": {"origins": _cors_origins.split(",") if _cors_origins != "*" else "*"}})
+PRODUCTION = os.getenv("LEAFGUARD_ENV") == "production" or os.getenv("RENDER") == "true"
+
+
+def cors_origins(configured, production):
+    from urllib.parse import urlsplit
+    origins = ["https://localhost", "capacitor://localhost"]
+    if not production:
+        origins.extend(["http://localhost:5173", "http://localhost:4173", "http://localhost"])
+    for item in configured.split(","):
+        origin = item.strip().rstrip("/")
+        if not origin:
+            continue
+        if origin == "*" and not production:
+            return "*"
+        url = urlsplit(origin)
+        if (not url.hostname or url.username is not None or url.path or url.query or url.fragment
+                or url.scheme not in ({"https"} if production else {"https", "http", "capacitor"})
+                or re.search(r"[^a-zA-Z0-9.:_-]", url.netloc)):
+            raise ValueError("CORS_ORIGINS must contain exact web origins")
+        origins.append(origin)
+    return origins
+
+
+CORS(app, expose_headers=["X-Request-ID"], origins=cors_origins(os.getenv("CORS_ORIGINS", ""), PRODUCTION))
 
 # ── Register AI blueprint ─────────────────────────────────────────────────
 from routes.ai import ai_bp
@@ -86,17 +133,6 @@ def request_entity_too_large(e):
         "error": "File too large."
     }), 413
 
-# ── Load .env natively ────────────────────────────────────────────────────
-if os.path.exists(".env"):
-    with open(".env") as f:
-        for line in f:
-            line = line.strip()
-            if line and not line.startswith("#") and "=" in line:
-                key, val = line.split("=", 1)
-                os.environ[key.strip()] = val.strip()
-
-print("[OK] Running app.py from:", os.path.abspath(__file__))
-
 # ── Configuration ─────────────────────────────────────────────────────────
 MODEL_PATH = os.getenv("MODEL_PATH", "model/leaf_disease_model.keras")
 UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", "uploads")
@@ -113,69 +149,76 @@ os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 # ── Ensure database tables exist ──────────────────────────────────────────
 def init_db():
     try:
-        conn = sqlite3.connect(DATABASE_PATH)
-        cursor = conn.cursor()
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                username TEXT UNIQUE NOT NULL,
-                password_hash TEXT NOT NULL,
-                location TEXT,
-                profile_image TEXT
-            )
-        """)
-        for col_def in ["location TEXT", "profile_image TEXT"]:
-            try:
-                cursor.execute(f"ALTER TABLE users ADD COLUMN {col_def}")
-            except sqlite3.OperationalError:
-                pass
-        conn.commit()
-        conn.close()
+        account_store.initialize()
         print("[OK] Database initialized")
-    except Exception as e:
-        print(f"[WARN] Database init failed: {e}")
+    except DatabaseUnavailable:
+        if PRODUCTION or account_store.postgres_url or account_store.require_persistent:
+            raise RuntimeError("Account database unavailable") from None
+        print("[WARN] Database unavailable")
+
+
+account_store = AccountStore.from_environment(DATABASE_PATH)
 
 init_db()
 
 # ── Lazy model loader ────────────────────────────────────────────────────
 def _load_model():
-    """Load TensorFlow model lazily on first prediction request."""
-    global tf, np, Image, cv2, cm, model, grad_model, last_conv_layer_name, _model_loading, _model_load_error
+    """Load the selected runtime lazily on the first eligible prediction."""
+    global tf, np, Image, cv2, model, grad_model, feature_model, combined_model, last_conv_layer_name, _model_loading, _model_load_error
 
     if model is not None:
         return True
+    if not _registry_valid:
+        _model_load_error = "Class registry does not match model labels"
+        return False
     if _model_load_error:
         return False
-    if _model_loading:
+    if not _load_lock.acquire(blocking=False):
         return False  # Already loading, wait
 
     _model_loading = True
     try:
-        import tensorflow as tf_mod
+        if model is not None:
+            return True
         import numpy as np_mod
         from PIL import Image as Image_mod
         import cv2 as cv2_mod
-        import matplotlib.cm as cm_mod
 
-        tf = tf_mod
         np = np_mod
         Image = Image_mod
         cv2 = cv2_mod
-        cm = cm_mod
 
         if not os.path.exists(MODEL_PATH):
             _model_load_error = f"Model file not found at {MODEL_PATH}"
             print(f"[WARN] {_model_load_error}")
             return False
 
-        model = tf.keras.models.load_model(MODEL_PATH)
+        if directory := os.getenv("LEAFGUARD_LITE_DIR"):
+            from lite import LiteModel
+            model = LiteModel(directory, MODEL_PATH)
+            return True
+
+        import tensorflow as tf_mod
+        tf = tf_mod
+        candidate = tf.keras.models.load_model(MODEL_PATH, compile=False)
+        if candidate.input_shape != (None, 224, 224, 3) or candidate.output_shape != (None, len(class_names)):
+            raise ValueError("Unexpected model input or registry size")
         print(f"[OK] Model loaded from {MODEL_PATH}")
 
-        last_conv_layer_name = _find_last_conv_layer(model)
+        last_conv_layer_name = _find_last_conv_layer(candidate)
         grad_model = tf.keras.models.Model(
-            inputs=model.input,
-            outputs=[model.get_layer(last_conv_layer_name).output, model.output]
+            inputs=candidate.input,
+            outputs=[candidate.get_layer(last_conv_layer_name).output, candidate.output]
         )
+        feature_model = tf.keras.Model(
+            candidate.input, [candidate.output, candidate.get_layer("global_average_pooling2d").output]
+        )
+        if os.getenv("LEAFGUARD_DEFER_GRADCAM", "true").lower() in {"1", "true", "yes"}:
+            combined_model = tf.keras.Model(
+                candidate.input, [candidate.get_layer(last_conv_layer_name).output,
+                                  candidate.output, candidate.get_layer("global_average_pooling2d").output]
+            )
+        model = candidate
         print("[OK] Grad-CAM explainability model initialized")
         return True
     except Exception as e:
@@ -185,6 +228,7 @@ def _load_model():
         return False
     finally:
         _model_loading = False
+        _load_lock.release()
 
 def _find_last_conv_layer(model_obj):
     for layer in reversed(model_obj.layers):
@@ -204,20 +248,7 @@ def _find_last_conv_layer(model_obj):
 # "Corn_(maize)___Common_rust" -> "Corn_(maize)___Common_rust_", which is the
 # label the model was trained and evaluated with.
 import json
-import logging
-import re
-import time
-import concurrent.futures
-from flask import g
 from registry import ClassRegistry
-
-logger = logging.getLogger("leafguard")
-if not logger.handlers:
-    logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(message)s")
-
-INFERENCE_TIMEOUT_S = float(os.getenv("INFERENCE_TIMEOUT_S", "20"))
-_inference_pool = concurrent.futures.ThreadPoolExecutor(max_workers=1, thread_name_prefix="inference")
-_REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 
 CLASS_REGISTRY = ClassRegistry()
 class_names = CLASS_REGISTRY.ids
@@ -228,12 +259,14 @@ def _check_registry_against_model_labels():
         with open(label_path, encoding="utf-8") as f:
             trained_labels = json.load(f)
     except (OSError, ValueError):
-        print("[WARN] model/class_names.json missing; registry not cross-checked")
-        return
+        print("[WARN] Model labels unavailable; inference disabled")
+        return False
     if trained_labels != class_names:
-        print("[WARN] Class registry does not match model/class_names.json; predictions may be mislabelled")
+        print("[WARN] Class registry does not match model labels; inference disabled")
+        return False
+    return True
 
-_check_registry_against_model_labels()
+_registry_valid = _check_registry_against_model_labels()
 
 # ── Routes ────────────────────────────────────────────────────────────────
 
@@ -246,12 +279,25 @@ def home():
         "model_path": MODEL_PATH
     })
 
+@app.route("/ready")
+@limiter.exempt
+def ready():
+    # Check prerequisites without forcing a TensorFlow cold start.
+    ok = not _model_load_error and os.path.isfile(MODEL_PATH)
+    try:
+        account_store.check()
+    except DatabaseUnavailable:
+        ok = False
+    return jsonify(ready=ok, model_loaded=model is not None), 200 if ok else 503
+
+
 @app.route("/health")
+@limiter.exempt
 def health_check():
     return jsonify({
         "status": "healthy",
         "model_loaded": model is not None,
-        "model_loading_error": _model_load_error
+        "model_loading_error": "Model load failed" if _model_load_error else None
     })
 
 _model_fingerprint = None
@@ -347,6 +393,8 @@ def is_likely_leaf(img):
 # ── Grad-CAM ─────────────────────────────────────────────────────────────
 
 def make_gradcam_heatmap(img_array, grad_model, pred_index=None):
+    if grad_model is None:
+        raise ValueError("Missing Grad-CAM model")
     import tensorflow as tf_mod
     with tf_mod.GradientTape() as tape:
         last_conv_layer_output, preds = grad_model(img_array)
@@ -367,19 +415,67 @@ def make_gradcam_heatmap(img_array, grad_model, pred_index=None):
 def save_and_display_gradcam(img_path, heatmap, cam_path, alpha=0.4):
     import cv2 as cv2_mod
     import numpy as np_mod
-    import matplotlib
     img = cv2_mod.imread(img_path)
-    heatmap = np_mod.uint8(255 * heatmap)
-    jet = matplotlib.colormaps.get_cmap("jet")
-    jet_colors = jet(np.arange(256))[:, :3]
-    jet_colors = np_mod.uint8(255 * jet_colors)
-    colorized_heatmap = jet_colors[heatmap]
+    colorized_heatmap = cv2_mod.applyColorMap(np_mod.uint8(255 * heatmap), cv2_mod.COLORMAP_JET)
     colorized_heatmap = cv2_mod.resize(colorized_heatmap, (img.shape[1], img.shape[0]))
     superimposed_img = colorized_heatmap * alpha + img
     superimposed_img = np_mod.clip(superimposed_img, 0, 255).astype(np_mod.uint8)
-    cv2_mod.imwrite(cam_path, superimposed_img)
+    if not cv2_mod.imwrite(cam_path, superimposed_img):
+        raise OSError("Cannot write heatmap")
 
 # ── Prediction endpoint ──────────────────────────────────────────────────
+
+def _inference_timeout():
+    try:
+        seconds = float(os.getenv("INFERENCE_TIMEOUT_SECONDS", os.getenv("INFERENCE_TIMEOUT_S", "30")))
+    except ValueError:
+        seconds = 0
+    return seconds if math.isfinite(seconds) and seconds > 0 else 30.0
+
+
+app.config["INFERENCE_TIMEOUT_SECONDS"] = _inference_timeout()
+# A running TensorFlow call cannot be interrupted safely. Hold its slot until
+# completion, even after the HTTP response, so no unbounded queue accumulates.
+_inference_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="inference")
+_inference_slots = BoundedSemaphore(1)
+_decode_slot = BoundedSemaphore(1)
+
+
+class InferenceTimeout(Exception):
+    pass
+
+
+def _run_inference(deadline, fn, *args, **kwargs):
+    slots = _inference_slots
+    remaining = deadline - time.monotonic()
+    if remaining <= 0 or not slots.acquire(timeout=remaining):
+        raise InferenceTimeout
+    try:
+        future = _inference_pool.submit(fn, *args, **kwargs)
+    except Exception:
+        slots.release()
+        raise
+    future.add_done_callback(lambda _: slots.release())
+    done, _ = wait([future], timeout=max(0, deadline - time.monotonic()))
+    if not done:
+        future.cancel()
+        raise InferenceTimeout
+    return future.result()
+
+
+def _predict_features(batch):
+    # One forward pass per classification. Keep all model calls inside the
+    # existing single-slot worker, including the LiteRT interpreter.
+    if hasattr(model, "evaluate_leaf"):
+        return model.evaluate_leaf(batch)
+    if combined_model is not None:
+        from inference_cam import forward_with_tape
+        return forward_with_tape(tf, combined_model, batch)
+    if feature_model is not None:
+        probabilities, embedding = feature_model(batch, training=False)
+        return probabilities.numpy(), None, embedding.numpy()
+    return model.predict(batch, verbose=0), None, None
+
 
 @app.route("/predict", methods=["POST"])
 @limiter.limit("20 per minute")
@@ -394,49 +490,58 @@ def predict():
         return jsonify({"success": False, "error": "No image selected"}), 400
 
     ext = os.path.splitext(file.filename)[1].lower()
-    if ext not in ['.jpg', '.jpeg', '.png', '.webp']:
+    if ext not in images.FORMATS:
         return jsonify({"success": False, "error": "Unsupported file format. Please upload JPG, PNG, or WEBP."}), 400
 
-    # Lazy-load the model only once the request itself is valid.
-    if not _load_model():
-        return jsonify({
-            "success": False,
-            "error": "AI model is not available on this server. Please contact support."
-        }), 503
-
-    safe_filename = f"{uuid.uuid4().hex}_{secure_filename(file.filename) if file.filename else 'upload'}{ext}"
-    filepath = os.path.join(UPLOAD_FOLDER, safe_filename)
-
     try:
-        file.save(filepath)
+        # Limit simultaneous full-resolution buffers, independently of inference.
+        with _decode_slot:
+            img = images.decode(file.stream, ext)
+    except (OSError, ValueError, SyntaxError, images.Image.DecompressionBombError):
+        return jsonify({"success": False, "error": "Invalid or corrupted image file."}), 400
 
-        try:
-            img = Image.open(filepath).convert("RGB")
-            img.thumbnail((1024, 1024))
-        except Exception:
-            return jsonify({"success": False, "error": "Invalid or corrupted image file."}), 400
-
+    safe_filename = f"{uuid.uuid4().hex}{ext}"
+    filepath = os.path.join(UPLOAD_FOLDER, safe_filename)
+    try:
+        images.sweep(UPLOAD_FOLDER)
         is_leaf, leaf_msg = is_likely_leaf(img)
         if not is_leaf:
             return jsonify({"success": False, "error": leaf_msg}), 400
+
+        if not _load_model():
+            return jsonify({
+                "success": False,
+                "error": "AI model is not available on this server. Please contact support."
+            }), 503
 
         img_resized = img.resize((224, 224))
         img_array = np.array(img_resized) / 255.0
         img_array = np.expand_dims(img_array, axis=0)
 
-        # One worker keeps Keras calls serialised; the timeout stops a stuck
-        # inference from holding the request open indefinitely.
-        future = _inference_pool.submit(model.predict, img_array, verbose=0)
-        try:
-            prediction = future.result(timeout=INFERENCE_TIMEOUT_S)
-        except concurrent.futures.TimeoutError:
-            logger.warning("inference_timeout request_id=%s timeout_s=%s", g.get("request_id"), INFERENCE_TIMEOUT_S)
-            return jsonify({
-                "success": False,
-                "error": "Analysis took too long. Please try again with a smaller or clearer photo."
-            }), 504
-
-        top_indices = np.argsort(prediction[0])[-3:][::-1]
+        deadline = time.monotonic() + app.config["INFERENCE_TIMEOUT_SECONDS"]
+        prediction, heatmap, embedding = _run_inference(deadline, _predict_features, img_array)
+        # Reject unfamiliar photos before accepting any label, however confident.
+        support = None
+        if embedding is None and (feature_model is not None or combined_model is not None or hasattr(model, "evaluate_leaf")):
+            return jsonify(success=False, error="Reference screening unavailable; retry after the model is ready.", reason="missing_embedding"), 503
+        if embedding is not None:
+            from novelty import reference_support
+            support = reference_support(embedding)
+            if not support["accepted"]:
+                return jsonify(success=False, reason=support["reason"], error=(
+                    "This photo does not resemble the supported leaf examples. Try a clear close-up. / "
+                    "படம் ஆதரிக்கப்படும் இலை மாதிரிகளுடன் பொருந்தவில்லை. இலையை அருகில் தெளிவாகப் படம் எடுக்கவும்."
+                )), 400
+        from decision import probability_assessment
+        assessment = probability_assessment(prediction[0])
+        top_indices = assessment["indices"]
+        if support is not None:
+            support = reference_support(embedding, class_names[top_indices[0]])
+            if not support["accepted"] and os.getenv("LEAFGUARD_CROP_SCREEN", "warn").lower() == "reject":
+                return jsonify(success=False, reason=support["reason"], error=(
+                    "The predicted crop disagrees with the reference leaf features. Please retake or seek expert advice. / "
+                    "கணிக்கப்பட்ட பயிர் இலை மாதிரிகளுடன் பொருந்தவில்லை. மீண்டும் படம் எடுக்கவும் அல்லது நிபுணரை அணுகவும்."
+                )), 400
         top_predictions = []
         for idx in top_indices:
             raw_class = class_names[idx]
@@ -462,34 +567,37 @@ def predict():
         # Softmax confidence says how sure the model is, not how bad the infection is,
         # so no severity grade is inferred from it. Report confidence as a tier instead.
         severity = "Healthy" if is_healthy else "Unassessed"
-        if confidence >= 85.0:
-            confidence_level = "High"
-        elif confidence >= 65.0:
-            confidence_level = "Medium"
-        else:
-            confidence_level = "Low"
+        confidence_level = assessment["tier"]
 
-        top_diff = (prediction[0][top_indices[0]] - prediction[0][top_indices[1]]) * 100 if len(top_indices) > 1 else confidence
-
-        if confidence < 50.0:
+        if assessment["reason"] == "low_confidence":
             return jsonify({
                 "success": False,
                 "error": f"Low prediction confidence ({confidence}%). The image might not clearly match any of the 38 supported crop leaf conditions, or may be out of focus. / போதுமான உறுதியுடன் இலை நோயை கண்டறிய முடியவில்லை ({confidence}%). ஆதரிக்கப்படும் தாவர இலையை தெளிவாக படம் எடுக்கவும்."
             }), 400
 
-        if confidence < 60.0 and top_diff < 7.5:
+        if assessment["reason"] == "ambiguous":
             return jsonify({
                 "success": False,
                 "error": f"Ambiguous condition detected between {top_predictions[0]['formatted_name']} ({confidence}%) and {top_predictions[1]['formatted_name']} ({top_predictions[1]['confidence']}%). Please capture the leaf closer under uniform lighting."
             }), 400
 
+        # Persist only a resized, metadata-free rendering after acceptance.
+        img.save(filepath, format=images.FORMATS[ext], quality=95)
         gradcam_url = None
         try:
-            heatmap = make_gradcam_heatmap(img_array, grad_model, pred_index=int(top_indices[0]))
+            from inference_cam import DeferredGradcam
+            if isinstance(heatmap, DeferredGradcam):
+                heatmap = _run_inference(deadline, heatmap.evaluate)
+            if heatmap is None:
+                heatmap = _run_inference(
+                    deadline, make_gradcam_heatmap, img_array, grad_model, pred_index=int(top_indices[0])
+                )
             gradcam_filename = f"gradcam_{safe_filename}"
             gradcam_path = os.path.join(UPLOAD_FOLDER, gradcam_filename)
             save_and_display_gradcam(filepath, heatmap, gradcam_path)
             gradcam_url = f"/uploads/{gradcam_filename}"
+        except InferenceTimeout:
+            app.logger.warning("request_id=%s Grad-CAM timed out", g.request_id)
         except Exception as cam_err:
             print("Grad-CAM generation failed:", cam_err)
 
@@ -502,25 +610,40 @@ def predict():
             "severity": severity,
             "confidence": confidence,
             "confidence_level": confidence_level,
+            "confidence_type": "uncalibrated_softmax",
+            "decision_status": "needs_verification" if support is not None and not support["accepted"] else "model_estimate",
+            "top_two_margin": round(assessment["margin"], 2),
+            "normalized_entropy": round(assessment["entropy"], 4),
+            "reference_screen": {"status": "unavailable"} if support is None else {
+                "similarity": round(support["similarity"], 4), "crop_checked": support["crop_checked"],
+                "status": "development_screen_only" if support["accepted"] else support["reason"]
+            },
             "top_predictions": top_predictions,
             "gradcam_url": gradcam_url,
             "original_url": f"/uploads/{safe_filename}"
         })
 
-    except Exception as e:
-        return jsonify({"success": False, "error": f"Error processing image: {str(e)}"}), 500
+    except InferenceTimeout:
+        app.logger.warning("inference_timeout request_id=%s", g.request_id)
+        return jsonify({"success": False, "error": "Inference timed out. Please try again."}), 504
+    except Exception:
+        app.logger.exception("request_id=%s processing failed", g.request_id)
+        return jsonify({"success": False, "error": "Error processing image."}), 500
 
 
 @app.route("/uploads/<filename>")
 def serve_upload(filename):
-    return send_from_directory(UPLOAD_FOLDER, filename)
+    path = images.result_path(UPLOAD_FOLDER, filename)
+    if not path:
+        return jsonify({"success": False, "error": "File not found"}), 404
+    return send_from_directory(path.parent.resolve(), path.name)
 
 
 @app.route("/api/image/get_base64/<filename>")
 def get_image_base64(filename):
     import base64
-    path = os.path.join(UPLOAD_FOLDER, filename)
-    if os.path.exists(path):
+    path = images.result_path(UPLOAD_FOLDER, filename)
+    if path:
         try:
             with open(path, "rb") as f:
                 encoded = base64.b64encode(f.read()).decode('utf-8')
@@ -528,7 +651,7 @@ def get_image_base64(filename):
                 mime = f"image/{ext}" if ext in ['png', 'jpg', 'jpeg', 'webp'] else "image/jpeg"
                 return jsonify({"success": True, "base64": f"data:{mime};base64,{encoded}"})
         except Exception as e:
-            return jsonify({"success": False, "error": str(e)}), 500
+            return jsonify({"success": False, "error": "Request could not be completed."}), 500
     return jsonify({"success": False, "error": "File not found"}), 404
 
 
@@ -548,16 +671,21 @@ PASSWORD_HINT = "Password must be at least 8 characters with an uppercase letter
 
 def _load_signing_key():
     env_key = os.getenv("LEAFGUARD_SECRET", "").strip()
+    if PRODUCTION and len(env_key) < 32:
+        raise RuntimeError("Provide a strong LEAFGUARD_SECRET of at least 32 characters")
     if env_key:
         return env_key
     key_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "instance")
     key_path = os.path.join(key_dir, "secret.key")
     os.makedirs(key_dir, exist_ok=True)
     if not os.path.exists(key_path):
-        with open(key_path, "w") as fh:
+        with os.fdopen(os.open(key_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as fh:
             fh.write(secrets.token_hex(32))
     with open(key_path) as fh:
-        return fh.read().strip()
+        key = fh.read().strip()
+        if not key:
+            raise RuntimeError("Empty signing key")
+        return key
 
 
 _token_serializer = URLSafeTimedSerializer(_load_signing_key(), salt="leafguard-session")
@@ -580,51 +708,35 @@ def username_from_request():
 
 
 @app.before_request
-def start_request_trace():
-    """Attach a request id and start the timer. Incoming ids are used only if well formed."""
-    incoming = request.headers.get("X-Request-ID", "")
-    g.request_id = incoming if _REQUEST_ID_RE.match(incoming) else uuid.uuid4().hex
-    g.request_started = time.perf_counter()
-    return None
-
-
-@app.after_request
-def finish_request_trace(response):
-    response.headers["X-Request-ID"] = g.get("request_id", "")
-    duration_ms = round((time.perf_counter() - g.get("request_started", time.perf_counter())) * 1000, 1)
-    # Log method, path and status only: no query strings, bodies or client IPs.
-    logger.info("request id=%s method=%s path=%s status=%s ms=%s",
-                g.get("request_id"), request.method, request.path, response.status_code, duration_ms)
-    return response
-
-
-@app.before_request
 def require_login_for_ai_routes():
     """AI report and chat endpoints are only for signed-in users."""
     if request.path.startswith("/api/ai/") or request.path == "/api/chat":
         if request.method != "OPTIONS" and not username_from_request():
             return jsonify({"success": False, "error": "Please sign in to use this feature."}), 401
+    if request.method == "POST" and request.path.startswith("/api/"):
+        if request.path.startswith("/api/ai/") or request.path == "/api/chat":
+            request.max_content_length = min(app.config["MAX_CONTENT_LENGTH"], 128 * 1024)
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify(success=False, error="Expected a JSON object."), 400
+        if request.path.startswith("/api/auth/"):
+            fields = ("username", "password", "location", "profile_image")
+        else:
+            fields = ("question", "message", "prompt", "plant", "disease", "context", "lang", "language")
+        if any(not isinstance(data.get(k, ""), str) for k in fields):
+            return jsonify(success=False, error="Invalid text field."), 400
+        if request.path == "/api/chat":
+            history = data.get("history", [])
+            if not isinstance(history, list) or len(history) > 100 or any(
+                not isinstance(item, dict) or not isinstance(item.get("content", ""), str)
+                or not isinstance(item.get("role", ""), str) for item in history
+            ):
+                return jsonify(success=False, error="Invalid chat history."), 400
     return None
 
 
-from contextlib import contextmanager
-
-
-@contextmanager
-def db_conn():
-    """One SQLite connection per request: waits for locks, rolls back on error, always closes."""
-    conn = sqlite3.connect(DATABASE_PATH, timeout=15)
-    try:
-        yield conn
-        conn.commit()
-    except Exception:
-        conn.rollback()
-        raise
-    finally:
-        conn.close()
-
-
 @app.route("/api/auth/register", methods=["POST"])
+@limiter.limit("5 per minute")
 def register():
     data = request.json or {}
     username = (data.get("username") or "").strip()
@@ -636,25 +748,22 @@ def register():
         return jsonify({"success": False, "error": "Username and password required"}), 400
     if not USERNAME_RE.match(username):
         return jsonify({"success": False, "error": "Username must be 3-32 characters: letters, numbers, _, @, . or -."}), 400
-    if not PASSWORD_RE.match(password):
+    if not PASSWORD_RE.fullmatch(password):
         return jsonify({"success": False, "error": PASSWORD_HINT}), 400
 
     hashed_pw = generate_password_hash(password)
 
     try:
-        with db_conn() as conn:
-            conn.execute(
-                "INSERT INTO users (username, password_hash, location, profile_image) VALUES (?, ?, ?, ?)",
-                (username, hashed_pw, location, profile_image)
-            )
+        account_store.register(username, hashed_pw, location, profile_image)
         return jsonify({"success": True, "message": "User registered successfully"})
-    except sqlite3.IntegrityError:
+    except DuplicateUsername:
         return jsonify({"success": False, "error": "Username already exists"}), 400
     except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({"success": False, "error": "Request could not be completed."}), 500
 
 
 @app.route("/api/auth/login", methods=["POST"])
+@limiter.limit("10 per minute")
 def login():
     data = request.json or {}
     username = data.get("username")
@@ -662,12 +771,11 @@ def login():
 
     if not username or not password:
         return jsonify({"success": False, "error": "Username and password required"}), 400
+    if len(username) > 32 or len(password) > 128:
+        return jsonify(success=False, error="Invalid username or password"), 401
 
     try:
-        with db_conn() as conn:
-            user = conn.execute(
-                "SELECT id, password_hash, location, profile_image FROM users WHERE username = ?", (username,)
-            ).fetchone()
+        user = account_store.get_login(username)
 
         if user and check_password_hash(user[1], password):
             return jsonify({
@@ -682,7 +790,7 @@ def login():
             })
         return jsonify({"success": False, "error": "Invalid username or password"}), 401
     except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({"success": False, "error": "Request could not be completed."}), 500
 
 
 @app.route("/api/auth/update", methods=["POST"])
@@ -699,17 +807,7 @@ def update_profile():
         return jsonify({"success": False, "error": "Please sign in again to update your profile."}), 401
 
     try:
-        with db_conn() as conn:
-            if profile_image:
-                conn.execute(
-                    "UPDATE users SET location = ?, profile_image = ? WHERE username = ?",
-                    (location, profile_image, username)
-                )
-            else:
-                conn.execute("UPDATE users SET location = ? WHERE username = ?", (location, username))
-            user_row = conn.execute(
-                "SELECT id, location, profile_image FROM users WHERE username = ?", (username,)
-            ).fetchone()
+        user_row = account_store.update_profile(username, location, profile_image)
 
         if not user_row:
             return jsonify({"success": False, "error": "Account not found. Please sign in again."}), 404
@@ -723,7 +821,7 @@ def update_profile():
             }
         })
     except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({"success": False, "error": "Request could not be completed."}), 500
 
 
 if __name__ == "__main__":

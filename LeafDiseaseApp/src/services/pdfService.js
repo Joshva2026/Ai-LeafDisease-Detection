@@ -4,76 +4,7 @@
  */
 
 import { jsPDF } from "jspdf";
-import "jspdf-autotable";
 import { mapClassName } from "../data/diseaseHelper";
-
-// ============================================================
-// TAMIL FONT BASE64 DATA (Noto Sans Tamil Regular)
-// Pre-encoded base64 font data for offline Tamil PDF generation
-// ============================================================
-
-// Tamil font base64 - Noto Sans Tamil Regular
-// This is a truncated version - the full base64 would be much longer
-// For production, use the full base64 string from the Noto Sans Tamil font file
-
-// Helper function to load Tamil font dynamically
-let tamilFontLoaded = false;
-let tamilFontBase64 = null;
-
-// Initialize Tamil font base64 - in production, this would be the full base64 string
-// For now, we'll use a placeholder and load dynamically if needed
-async function ensureTamilFontLoaded() {
-  if (tamilFontLoaded) return true;
-  
-  try {
-    // Try to fetch the font file from the public folder
-    const response = await fetch("/fonts/NotoSansTamil-Regular.ttf");
-    if (response.ok) {
-      const arrayBuffer = await response.arrayBuffer();
-      const base64 = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
-      tamilFontBase64 = base64;
-      tamilFontLoaded = true;
-      return true;
-    }
-  } catch (e) {
-    console.warn('Could not load Tamil font from /fonts/, will use fallback:', e);
-  }
-  
-  // Fallback: use a minimal base64 or return false
-  tamilFontLoaded = false;
-  return false;
-}
-
-/**
- * Register Tamil font with jsPDF document
- * @param {jsPDF} doc - jsPDF document instance
- * @returns {Promise<boolean>} - true if font registered successfully
- */
-async function registerTamilFont(doc) {
-  try {
-    // Try to load the font if not already loaded
-    if (!tamilFontLoaded) {
-      await ensureTamilFontLoaded();
-    }
-    
-    if (tamilFontBase64) {
-      // Add font to jsPDF VFS
-      doc.addFileToVFS('NotoSansTamil-Regular.ttf', tamilFontBase64);
-      doc.addFont('NotoSansTamil-Regular.ttf', 'NotoSansTamil', 'normal');
-      doc.addFont('NotoSansTamil-Regular.ttf', 'NotoSansTamil', 'bold');
-      return true;
-    }
-    return false;
-  } catch (e) {
-    console.warn('Failed to register Tamil font:', e);
-    return false;
-  }
-}
-
-/**
- * LeafGuard AI - PDF Generation Service
- * Generates professional PDF reports with images and disease information
- */
 
 /**
  * Generate PDF for a scan result
@@ -98,10 +29,24 @@ export const generateScanPDF = async ({
     format: 'a4',
   });
 
-  // Tamil text needs the bundled font; without it the PDF falls back to the default font.
-  if (lang === 'ta') {
-    const registered = await registerTamilFont(doc);
-    if (!registered) console.warn('Tamil font not available; Tamil PDF text may not render.');
+  let font;
+  if (lang === "ta") {
+    try {
+      const response = await fetch("/fonts/NotoSansTamil-Regular.ttf");
+      if (!response.ok) throw new Error("Font unavailable");
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      let binary = "";
+      for (let i = 0; i < bytes.length; i += 8192) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+      }
+      const file = "NotoSansTamil-Regular.ttf";
+      doc.addFileToVFS(file, btoa(binary));
+      for (const style of ["normal", "bold"]) doc.addFont(file, "NotoSansTamil", style);
+      font = "NotoSansTamil";
+      doc.setFont(font);
+    } catch {
+      console.warn("Tamil font unavailable for PDF report");
+    }
   }
 
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -118,7 +63,7 @@ export const generateScanPDF = async ({
   const addText = (text, x, y, options = {}) => {
     const { fontSize = 10, color = darkColor, fontStyle = 'normal', maxWidth = pageWidth - 2 * margin } = options;
     doc.setFontSize(fontSize);
-    doc.setFont(lang === 'ta' ? 'NotoSansTamil' : undefined, fontStyle);
+    doc.setFont(font, fontStyle);
     doc.setTextColor(...color);
     const lines = doc.splitTextToSize(text, maxWidth);
     doc.text(lines, x, y);

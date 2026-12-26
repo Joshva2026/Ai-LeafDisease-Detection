@@ -4,6 +4,7 @@ import api from "../../api/api";
 import { useApp } from "../useApp";
 import { t } from "../i18n";
 import { localAnswer } from "../knowledge";
+import EvidenceSources from "../EvidenceSources";
 
 // The label is translated; the query stays English because the knowledge base matches English terms.
 const SUGGESTIONS = [
@@ -33,21 +34,26 @@ export default function AgroChat() {
 
     let reply = null;
     let source = "guide";
-    // Signed-in users use the server's guide (same knowledge base, plus any optional AI key you configure).
+    let evidence = null;
+    // Signed-in users use the server's grounded route (optional AI provider + local cited guidance).
     if (user) {
       try {
         const { data } = await api.post("/api/chat", { question, lang });
         if (data.success && data.reply) {
           reply = data.reply;
+          evidence = data;
           source = data.provider === "nvidia_ai" || data.provider === "gemini_ai" ? "ai" : "guide";
         }
       } catch {
         reply = null;
       }
     }
-    if (!reply) reply = localAnswer(question,lang);
+    if (!reply) {
+      reply = localAnswer(question, lang);
+      evidence = { evidence_status: "bundled_guide_unverified", sources: [] };
+    }
 
-    setMessages((m) => [...m, { from: "bot", text: reply, source }]);
+    setMessages((m) => [...m, { from: "bot", text: reply, source, evidence }]);
     setBusy(false);
   };
 
@@ -57,15 +63,17 @@ export default function AgroChat() {
       <p className="lg-sub">{t(lang, "chat_intro")}</p>
 
       <section className="lg-card lg-card-pad">
-        <div className="lg-chat" role="log" aria-label={t(lang,"chat_message_log")} aria-live="polite" style={{ minHeight: 290 }}>
+        <div className="lg-chat" role="log" aria-label={t(lang, "chat_message_log")} aria-live="polite" style={{ minHeight: 290 }}>
           {messages.map((m, i) => (
             <div key={i} className={`lg-msg ${m.from === "user" ? "lg-msg-user" : "lg-msg-bot"}`}>
-              {m.from==="bot" && <span className="lg-row lg-muted"><Leaf size={16}/>{t(lang,"chat_assistant")}</span>}{m.key?t(lang,m.key):m.text}
+              {m.from === "bot" && <span className="lg-row lg-muted"><Leaf size={16} />{t(lang, "chat_assistant")}</span>}
+              {m.key ? t(lang, m.key) : m.text}
+              {m.from === "bot" && m.evidence && <EvidenceSources lang={lang} data={m.evidence} />}
               {m.source === "ai" && <span className="lg-msg-tag">{t(lang, "msg_tag_ai")}</span>}
               {m.source === "guide" && m.from === "bot" && i > 0 && <span className="lg-msg-tag">{t(lang, "msg_tag_guide")}</span>}
             </div>
           ))}
-          {busy && <div className="lg-msg lg-msg-bot lg-muted" role="status">{t(lang,"chat_busy")}</div>}
+          {busy && <div className="lg-msg lg-msg-bot lg-muted" role="status">{t(lang, "chat_busy")}</div>}
           <div ref={endRef} />
         </div>
 

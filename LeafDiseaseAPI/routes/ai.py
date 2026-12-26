@@ -2,16 +2,19 @@ import json
 import re
 import os
 import time
+import math
 from flask import Blueprint, request, jsonify
 from services.nvidia_service import call_nvidia_ai_service
 from services.gemini_service import call_gemini_ai_service
 from services.google_translate import google_translate, translate_report_to_tamil
 from services.intent_classifier import (
     classify_intent, is_plant_related, generate_contextual_response,
-    resolve_disease_context, normalize_disease_display
+    resolve_disease_context, normalize_disease_display, extract_disease_from_text
 )
 from utils.validators import validate_tamil_quality, validate_farmer_report_json, validate_agricultural_facts, clean_tamil_text
 from utils.disease_data import DISEASE_DATA
+from services.evidence import (BY_CLASS, REGISTRY, retrieve, source_fields, grounded_reply, grounded_report, LIMITATIONS)
+from services.provider_gateway import ProviderGateway, external_enabled
 
 ai_bp = Blueprint("ai_bp", __name__)
 
@@ -201,8 +204,17 @@ def farmer_report():
     disease = data.get("disease", "")
     confidence = data.get("confidence", 0)
 
-    if not disease:
-        return jsonify({"success": False, "error": "Disease identification required"}), 400
+    disease = REGISTRY.canonical(disease)
+    lang = "ta" if data.get("lang") == "ta" else "en"
+    if disease not in REGISTRY.ids:
+        return jsonify(success=False, error="Supported disease identification required", evidence_status="insufficient"), 400
+    if isinstance(confidence, bool) or not isinstance(confidence, (float,int)) or not math.isfinite(confidence) or not 0 <= confidence <= 100:
+        return jsonify(success=False, error="Invalid model confidence estimate"), 400
+    plant = REGISTRY.describe(disease)["plant"]
+    if disease in BY_CLASS:
+        row = BY_CLASS[disease]
+        return jsonify(success=True, language=lang, provider="offline_knowledge_base", report_text="",
+                       structured_report=grounded_report(row,disease,lang), **source_fields(row,lang,disease))
 
     disease_meta = DISEASE_DATA.get(disease, {})
     disease_display = disease.replace('___', ' → ').replace('_', ' ')
@@ -259,35 +271,21 @@ def farmer_report():
     structured_report = None
     provider_used = "none"
 
-    # --- TIER 1: NVIDIA NIM ---
-    for attempt in range(2):
-        current_temp = 0.2 + (attempt * 0.1)
-        ai_reply, err = call_nvidia_ai_service(
-            user_prompt, system_prompt, 
-            response_format={"type": "json_object"}, 
-            temperature=current_temp, 
-            max_tokens=1100,
-            timeout=20
-        )
-        if ai_reply:
-            parsed, json_err = validate_farmer_report_json(ai_reply)
-            if parsed:
-                is_fact_valid, _ = validate_agricultural_facts(parsed, disease, disease_meta)
-                if is_fact_valid:
-                    structured_report = parsed
-                    provider_used = "nvidia_ai"
-                    break
-
-    # --- TIER 2: Google Gemini Flash (if Tier 1 failed) ---
-    if not structured_report:
-        gemini_reply, g_err = call_gemini_ai_service(user_prompt, system_prompt, timeout=20)
-        if gemini_reply:
-            parsed, json_err = validate_farmer_report_json(gemini_reply)
-            if parsed:
-                is_fact_valid, _ = validate_agricultural_facts(parsed, disease, disease_meta)
-                if is_fact_valid:
-                    structured_report = ensure_complete_report(parsed, plant, disease, confidence)
-                    provider_used = "gemini_ai"
+    # Each configured provider gets at most one attempt within the shared budget.
+    gateway = ProviderGateway(call_nvidia_ai_service, call_gemini_ai_service)
+    for provider, reply in gateway.responses(user_prompt, system_prompt, json_mode=True, max_tokens=1100):
+        parsed, _ = validate_farmer_report_json(reply)
+        if parsed:
+            valid, _ = validate_agricultural_facts(parsed, disease, disease_meta)
+            # Do not permit dosage instructions or a contradictory provider diagnosis.
+            provider_text = json.dumps(parsed, ensure_ascii=False)
+            expected_words = set(re.findall(r"[a-z0-9]+", disease.lower()))
+            actual_words = set(re.findall(r"[a-z0-9]+", str(parsed.get("diagnosis", "")).lower()))
+            dosage = re.search(r"\b\d+(?:\.\d+)?\s*(?:ml|g|kg|oz|tsp)\s*/\s*(?:l|lit|liter|gallon)\b", provider_text, re.I)
+            if valid and expected_words.issubset(actual_words) and not dosage:
+                structured_report = parsed
+                provider_used = provider
+                break
 
     # --- TIER 3: Curated Offline Agricultural Database (Guaranteed Fallback) ---
     if not structured_report:
@@ -301,7 +299,10 @@ def farmer_report():
         "language": "en",
         "provider": provider_used,
         "report_text": "",
-        "structured_report": structured_report
+        "structured_report": structured_report,
+        "sources": [],
+        "evidence_status": "bundled_guide_unverified" if provider_used == "offline_knowledge_base" else "provider_generated_unverified",
+        "limitations": [LIMITATIONS["en"]]
     })
 
 
@@ -314,9 +315,17 @@ def translate_report():
     if not english_report or not isinstance(english_report, dict):
         return jsonify({"success": False, "error": "Valid English report JSON required"}), 400
 
+    if len(english_report) > 20 or sum(
+        len(value) if isinstance(value, list) else 1 for value in english_report.values()
+    ) > 80:
+        return jsonify(success=False, error="Report contains too many sections or items"), 400
+
     if target_language not in ["ta", "tamil", "தமிழ்"]:
         return jsonify({"success": False, "error": "Only Tamil (ta) is supported for translation currently"}), 400
 
+    # A local partial report remains available, but never claim full Tamil translation.
+    if not external_enabled() or os.getenv("LEAFGUARD_EXTERNAL_TRANSLATION", "false").lower() not in {"1", "true", "yes"}:
+        return _partial_translation(english_report)
     # Step 1: Fast & clean translation via Google Translate service
     try:
         translated, failed_keys, g_err = translate_report_to_tamil(english_report)
@@ -332,7 +341,7 @@ def translate_report():
                     "failed_keys": failed_keys
                 })
     except Exception as e:
-        print("[Translate] Google Translate fallback triggered:", str(e))
+        print("[Translate] Google Translate fallback triggered:", type(e).__name__)
 
     # Step 2: Fallback to NVIDIA NIM with strict Tamil prompt
     system_prompt = (
@@ -346,21 +355,19 @@ def translate_report():
     )
     user_prompt = f"Translate this JSON report to Tamil:\n{json.dumps(english_report, ensure_ascii=False)}"
 
-    ai_reply, err = call_nvidia_ai_service(user_prompt, system_prompt, response_format={"type": "json_object"}, temperature=0.1, max_tokens=1500, timeout=25)
-    if ai_reply:
+    gateway = ProviderGateway(call_nvidia_ai_service, call_gemini_ai_service)
+    for provider, ai_reply in gateway.responses(user_prompt, system_prompt, json_mode=True, max_tokens=1500):
         ai_reply = clean_tamil_text(ai_reply)
-        parsed, json_err = validate_farmer_report_json(ai_reply)
+        parsed, _ = validate_farmer_report_json(ai_reply)
         if parsed:
             is_valid, _ = validate_tamil_quality(json.dumps(parsed, ensure_ascii=False))
             if is_valid:
-                return jsonify({
-                    "success": True,
-                    "language": "ta",
-                    "provider": "nvidia_ai_translate",
-                    "structured_report": parsed
-                })
+                return jsonify(success=True, language="ta", provider=provider+"_translate",
+                               structured_report=parsed, translation_complete=True)
+    return _partial_translation(english_report)
 
-    # Step 3: Clean transliteration/offline fallback
+
+def _partial_translation(english_report):
     fallback_report = dict(english_report)
     fallback_report["diagnosis"] = f"{english_report.get('diagnosis', 'பயிர்')} (கள அறிக்கை)"
     fallback_report["farmer_advice"] = [
@@ -369,10 +376,11 @@ def translate_report():
     ]
     return jsonify({
         "success": True,
-        "language": "ta",
+        "language": "en",
         "provider": "offline_knowledge_base",
         "structured_report": fallback_report,
-        "note": "English report with localized essential Tamil advisory."
+        "translation_complete": False,
+        "note": "English report with limited Tamil advisory. Request /farmer-report with lang=ta for cited supported topics."
     })
 
 
@@ -386,8 +394,27 @@ def chat():
     conversation_history = data.get("history", [])  # Array of {role, content}
     is_ta = (lang == "ta")
 
-    if not user_msg:
+    if not user_msg.strip():
         return jsonify({"success": False, "error": "Question message required"}), 400
+    if len(user_msg) > 1500 or len(scan_disease_context) > 180:
+        return jsonify(success=False, error="Question or crop context is too long"), 400
+    conversation_history = [{"role": item["role"], "content": item.get("content", "")[:500]}
+                            for item in conversation_history[-8:] if item.get("role") in {"user", "assistant"}]
+    lang = "ta" if is_ta else "en"
+    explicit = extract_disease_from_text(user_msg)
+    # An explicit different diagnosis in a question takes precedence over any
+    # scan context, even when it has no cited-local record yet.
+    evidence_scan = scan_disease_context if not explicit or REGISTRY.canonical(explicit) == REGISTRY.canonical(scan_disease_context) else ""
+    row, class_id, matched = retrieve(user_msg, evidence_scan)
+    if row:
+        reply = grounded_reply(row,user_msg,lang,class_id)
+        return jsonify(success=True, provider="offline_knowledge_base", reply=reply, response=reply,
+                       context_source=matched, resolved_disease=class_id, **source_fields(row,lang,class_id))
+    if matched in {"ambiguous", "insufficient"}:
+        reply = ("Please name one crop and one disease; the local evidence cannot confirm this combination." if not is_ta else
+                 "ஒரு பயிரையும் ஒரு நோயையும் குறிப்பிடவும். இந்த இணைப்பை உள்ளூர் ஆதாரங்கள் உறுதி செய்யவில்லை.")
+        return jsonify(success=True, provider="offline_knowledge_base", reply=reply, response=reply,
+                       context_source="none", resolved_disease="", **source_fields(None,lang))
 
     # Resolve disease context based on priority:
     # 1. Explicit disease in current question
@@ -398,6 +425,9 @@ def chat():
         user_msg, conversation_history, scan_disease_context
     )
     
+    resolved_disease = REGISTRY.canonical(resolved_disease)
+    if resolved_disease not in REGISTRY.ids:
+        resolved_disease, context_source = "", "none"
     # Get disease info for the resolved disease
     disease_info = DISEASE_DATA.get(resolved_disease, {}) if resolved_disease else {}
     disease_display = normalize_disease_display(resolved_disease)
@@ -456,7 +486,7 @@ def chat():
             "You are LeafGuard AI Agronomic Doctor, an expert crop disease specialist.\n"
             "Provide helpful, concise, practical agricultural advice for plant health.\n"
             "Do not invent unapproved pesticide dosages or spray schedules.\n"
-            "The model disease classification is authoritative. Recommend consulting a local agriculture officer.\n"
+            "The image model provides an uncalibrated estimate, not proof. Do not change a recorded result. Recommend local confirmation.\n"
             "Use conversation history to maintain context and avoid repeating answers.\n"
             "Be specific to the farmer's actual question - do not give generic responses.\n"
             "If the user asks about a specific disease, answer about THAT disease, not the scan context."
@@ -464,33 +494,17 @@ def chat():
 
     context_str = f"{disease_context_str}\n{conversation_context}\n\nFarmer question: {user_msg}"
 
-    # Tier 1: NVIDIA NIM
-    ai_reply, err = call_nvidia_ai_service(context_str, system_prompt, temperature=0.3, max_tokens=800, timeout=20)
-    if ai_reply:
+    # Optional configured providers. Responses outside the cited local set are
+    # explicitly unverified; no citation is attached to generative text.
+    gateway = ProviderGateway(call_nvidia_ai_service, call_gemini_ai_service)
+    for provider, ai_reply in gateway.responses(context_str, system_prompt):
         if is_ta:
             ai_reply = clean_tamil_text(ai_reply)
-        return jsonify({
-            "success": True,
-            "provider": "nvidia_ai",
-            "reply": ai_reply,
-            "response": ai_reply,
-            "context_source": context_source,
-            "resolved_disease": resolved_disease
-        })
-
-    # Tier 2: Gemini Flash
-    gemini_reply, g_err = call_gemini_ai_service(context_str, system_prompt, timeout=20)
-    if gemini_reply:
-        if is_ta:
-            gemini_reply = clean_tamil_text(gemini_reply)
-        return jsonify({
-            "success": True,
-            "provider": "gemini_ai",
-            "reply": gemini_reply,
-            "response": gemini_reply,
-            "context_source": context_source,
-            "resolved_disease": resolved_disease
-        })
+        if not ai_reply or re.search(r"\b\d+(?:\.\d+)?\s*(?:ml|g|kg|oz|tsp)\s*/\s*(?:l|lit|liter|gallon)\b", ai_reply, re.I):
+            continue
+        return jsonify(success=True, provider=provider, reply=ai_reply, response=ai_reply,
+                       context_source=context_source, resolved_disease=resolved_disease,
+                       sources=[], evidence_status="provider_generated_unverified", limitations=[LIMITATIONS[lang]])
 
     # Tier 3: Intent-based Offline Response
     intents = classify_intent(user_msg)
@@ -509,7 +523,8 @@ def chat():
         "reply": offline_reply,
         "response": offline_reply,
         "context_source": context_source,
-        "resolved_disease": resolved_disease
+        "resolved_disease": resolved_disease,
+        "sources": [], "evidence_status": "bundled_guide_unverified", "limitations": [LIMITATIONS[lang]]
     })
 
 
