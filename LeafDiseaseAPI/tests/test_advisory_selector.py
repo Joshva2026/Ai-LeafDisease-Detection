@@ -1,0 +1,45 @@
+import pytest
+from services import advisory_selector as a
+from services.evidence import BY_CLASS
+from services.provider_gateway import provider_order
+
+@pytest.fixture
+def settings(monkeypatch):
+    a._CALLS.clear()
+    for key,value in {'LEAFGUARD_AI_TEST_ACCOUNTS':'owner-test','LEAFGUARD_AI_ENABLED':'true','LEAFGUARD_AI_PROVIDER':'nvidia','LEAFGUARD_AI_FREE_ONLY':'true','LEAFGUARD_NVIDIA_FREE_ENTITLEMENT_CONFIRMED':'true','LEAFGUARD_AI_GROUNDED_SELECTION_ENABLED':'true','NVIDIA_API_KEY':'placeholder-for-unit-test','NVIDIA_MODEL':'test-model','LEAFGUARD_AI_ACCOUNT_DAILY_LIMIT':'2','LEAFGUARD_AI_GLOBAL_DAILY_LIMIT':'3'}.items(): monkeypatch.setenv(key,value)
+    yield
+    a._CALLS.clear()
+
+def test_only_authenticated_prototype_can_use_provider(settings):
+    assert provider_order()==()
+    called=[]
+    def mock(*args,**kwargs): called.append(args); return '{"sections":["symptoms"]}',None
+    assert a.select_sections('public-user','q','Tomato___Early_blight','en',mock) is None
+    assert not called
+    assert a.select_sections('owner-test','q','Tomato___Early_blight','en',mock)==['symptoms']
+    assert 'owner-test' not in called[0][0]
+    assert a.status('owner-test')['remaining']==1
+    assert a.select_sections('owner-test','q','Tomato___Early_blight','en',mock)==['symptoms']
+    assert a.status('owner-test')['state']=='quota_exhausted'
+    assert a.select_sections('owner-test','q','Tomato___Early_blight','en',mock) is None and len(called)==2
+
+def test_malformed_and_untrusted_prose_fail_closed(settings):
+    assert a.select_sections('owner-test','q','Tomato___Early_blight','ta',lambda *a,**k:('{"sections":["invented"]}',None)) is None
+    assert a.select_sections('owner-test','q','Tomato___Early_blight','ta',lambda *a,**k:('Invented advice',None)) is None
+    assert a.status('owner-test')['remaining']==0
+    row=BY_CLASS['Tomato___Early_blight'];answer=a.render_selected(row,'Tomato___Early_blight','ta',['symptoms'])
+    assert row['ta']['symptoms'] in answer and a.LIMITATIONS['ta'] in answer
+
+def test_route_consent_and_honest_provenance(settings,api_client,app_module,monkeypatch):
+    from routes import ai
+    calls=[]
+    def mock(*a,**k): calls.append(a);return '{"sections":["symptoms"]}',None
+    monkeypatch.setattr(ai,'call_nvidia_ai_service',mock)
+    headers={'Authorization':'Bearer '+app_module.issue_token('owner-test')}
+    question={'question':'Tomato early blight symptoms','lang':'en'}
+    assert api_client.post('/api/chat',headers=headers,json=question).json['provider']=='offline_knowledge_base'
+    assert not calls
+    response=api_client.post('/api/chat',headers=headers,json={**question,'use_ai':True}).json
+    assert response['provider']=='nvidia_ai' and response['provider_role']=='evidence_selection_only' and response['sources']
+    assert len(calls)==1
+    assert api_client.get('/api/ai/status',headers=headers).json['remaining']==1

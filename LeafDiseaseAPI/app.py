@@ -719,8 +719,10 @@ def username_from_request():
 def require_login_for_ai_routes():
     """AI report and chat endpoints are only for signed-in users."""
     if request.path.startswith("/api/ai/") or request.path == "/api/chat":
-        if request.method != "OPTIONS" and not username_from_request():
-            return jsonify({"success": False, "error": "Please sign in to use this feature."}), 401
+        if request.method != "OPTIONS":
+            g.leafguard_username = username_from_request()
+            if not g.leafguard_username:
+                return jsonify({"success": False, "error": "Please sign in to use this feature."}), 401
     if request.method == "POST" and request.path.startswith("/api/"):
         if request.path.startswith("/api/ai/") or request.path == "/api/chat":
             request.max_content_length = min(app.config["MAX_CONTENT_LENGTH"], 128 * 1024)

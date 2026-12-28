@@ -175,3 +175,30 @@ describe("Account access", () => {
     expect(screen.getByLabelText(t("en","location")).required).toBe(false);
   });
 });
+
+describe("Voice controls",()=>{
+  it("starts recording only after a mic click and returns editable Tamil transcript",async()=>{
+    const {VoicePanel}=await import("../src/lg/voice/VoicePanel.jsx");
+    const heard=vi.fn();let instance;
+    class FakeSpeech { constructor(){instance=this;} start(){this.onstart?.();} stop(){this.onend?.();} abort(){this.onend?.();} }
+    vi.stubGlobal("SpeechRecognition",FakeSpeech);
+    render(<VoicePanel lang="en" onTranscript={heard} disabled={false}/>);
+    expect(instance).toBeUndefined();
+    fireEvent.click(screen.getByRole("button",{name:"தமிழ்"}));
+    fireEvent.click(screen.getByRole("button",{name:t("en","voice_start_mic")}));
+    expect(instance.lang).toBe("ta-IN");
+    act(()=>instance.onresult({results:[Object.assign([{transcript:"தக்காளி இலை"}],{isFinal:true})]}));
+    expect(heard).toHaveBeenCalledWith("தக்காளி இலை");
+    expect(screen.getByText(t("en","voice_transcript_ready"))).toBeTruthy();
+  });
+  it("requires explicit model download consent before file transcription",async()=>{
+    const {VoicePanel}=await import("../src/lg/voice/VoicePanel.jsx");
+    render(<VoicePanel lang="en" onTranscript={vi.fn()}/>);
+    const input=screen.getByLabelText("Choose audio, then transcribe");
+    fireEvent.change(input,{target:{files:[new File(["wav"],"clip.wav",{type:"audio/wav"})]}});
+    const transcribe=screen.getByRole("button",{name:"Choose audio, then transcribe"});
+    expect(transcribe.disabled).toBe(true);
+    fireEvent.click(screen.getByRole("checkbox"));
+    expect(transcribe.disabled).toBe(false);
+  });
+});

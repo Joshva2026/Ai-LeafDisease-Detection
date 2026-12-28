@@ -3,7 +3,7 @@ import re
 import os
 import time
 import math
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, g
 from services.nvidia_service import call_nvidia_ai_service
 from services.gemini_service import call_gemini_ai_service
 from services.google_translate import google_translate, translate_report_to_tamil
@@ -15,6 +15,7 @@ from utils.validators import validate_tamil_quality, validate_farmer_report_json
 from utils.disease_data import DISEASE_DATA
 from services.evidence import (BY_CLASS, REGISTRY, retrieve, source_fields, grounded_reply, grounded_report, LIMITATIONS)
 from services.provider_gateway import ProviderGateway, external_enabled
+from services.advisory_selector import select_sections, render_selected, status as prototype_status
 
 ai_bp = Blueprint("ai_bp", __name__)
 
@@ -384,6 +385,11 @@ def _partial_translation(english_report):
     })
 
 
+@ai_bp.route("/api/ai/status", methods=["GET"])
+def ai_status():
+    return jsonify(success=True, **prototype_status(getattr(g,'leafguard_username',None)))
+
+
 @ai_bp.route("/api/chat", methods=["POST"])
 def chat():
     data = request.json or {}
@@ -407,8 +413,10 @@ def chat():
     evidence_scan = scan_disease_context if not explicit or REGISTRY.canonical(explicit) == REGISTRY.canonical(scan_disease_context) else ""
     row, class_id, matched = retrieve(user_msg, evidence_scan)
     if row:
-        reply = grounded_reply(row,user_msg,lang,class_id)
-        return jsonify(success=True, provider="offline_knowledge_base", reply=reply, response=reply,
+        sections = select_sections(getattr(g,'leafguard_username',None),user_msg,class_id,lang,call_nvidia_ai_service) if data.get('use_ai') is True else None
+        reply = render_selected(row,class_id,lang,sections) if sections else grounded_reply(row,user_msg,lang,class_id)
+        return jsonify(success=True, provider="nvidia_ai" if sections else "offline_knowledge_base", reply=reply, response=reply,
+                       provider_role="evidence_selection_only" if sections else "local_retrieval", advisory_profile="leafguard-advisory-v2.0",
                        context_source=matched, resolved_disease=class_id, **source_fields(row,lang,class_id))
     if matched in {"ambiguous", "insufficient"}:
         reply = ("Please name one crop and one disease; the local evidence cannot confirm this combination." if not is_ta else
@@ -428,6 +436,15 @@ def chat():
     resolved_disease = REGISTRY.canonical(resolved_disease)
     if resolved_disease not in REGISTRY.ids:
         resolved_disease, context_source = "", "none"
+    # A clear question follow-up can reuse an actual, resolved disease context.
+    if resolved_disease in BY_CLASS and context_source in {"history", "scan"}:
+        row, class_id, matched = retrieve(user_msg, resolved_disease)
+        if row:
+            sections = select_sections(getattr(g,'leafguard_username',None),user_msg,class_id,lang,call_nvidia_ai_service) if data.get('use_ai') is True else None
+            reply = render_selected(row,class_id,lang,sections) if sections else grounded_reply(row,user_msg,lang,class_id)
+            return jsonify(success=True, provider="nvidia_ai" if sections else "offline_knowledge_base", reply=reply, response=reply,
+                           provider_role="evidence_selection_only" if sections else "local_retrieval", advisory_profile="leafguard-advisory-v2.0",
+                           context_source=context_source, resolved_disease=class_id, **source_fields(row,lang,class_id))
     # Get disease info for the resolved disease
     disease_info = DISEASE_DATA.get(resolved_disease, {}) if resolved_disease else {}
     disease_display = normalize_disease_display(resolved_disease)

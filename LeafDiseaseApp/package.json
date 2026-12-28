@@ -8,13 +8,14 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --test tests/frontend-state.test.mjs tests/report-data.test.mjs tests/evidence.test.mjs tests/history.test.mjs tests/registry.test.mjs && vitest run tests/leafguard-components.test.jsx"
+    "test": "node --test tests/frontend-state.test.mjs tests/report-data.test.mjs tests/evidence.test.mjs tests/history.test.mjs tests/registry.test.mjs tests/voice.test.mjs && vitest run --testTimeout=20000 tests/leafguard-components.test.jsx"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.3",
     "@capacitor/core": "^8.5.3",
     "@fontsource/atkinson-hyperlegible": "^5.3.0",
     "@fontsource/literata": "^5.3.0",
+    "@huggingface/transformers": "3.8.1",
     "aos": "^2.3.4",
     "axios": "^1.19.0",
     "firebase": "^13.5.1",

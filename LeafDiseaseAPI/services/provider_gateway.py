@@ -9,12 +9,15 @@ import time
 
 
 def external_enabled():
+    if os.getenv('LEAFGUARD_AI_FREE_ONLY','').lower()=='true':
+        return False
     return os.getenv('LEAFGUARD_AI_ENABLED', 'false').strip().lower() in {'1','true','yes'} and os.getenv('LEAFGUARD_AI_PROVIDER','auto').strip().lower() in {'auto','nvidia','gemini'}
 
 
 def provider_order():
     mode = os.getenv('LEAFGUARD_AI_PROVIDER', 'auto').strip().lower()
-    if not external_enabled():
+    if not external_enabled() or os.getenv('LEAFGUARD_AI_FREE_ONLY','').lower()=='true':
+        # Free prototype use is explicitly gated by advisory_selector only.
         return ()
     configured = [name for name, key in [('nvidia','NVIDIA_API_KEY'),('gemini','GEMINI_API_KEY')] if os.getenv(key,'').strip()]
     return tuple(configured if mode=='auto' else [name for name in configured if name==mode])

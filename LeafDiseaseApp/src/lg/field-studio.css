@@ -419,3 +419,8 @@ html[lang=ta] :is(.field-home-shell,.orchard-shell) .lg-nav .field-nav-short{dis
 .field-confidence-block .lg-row strong{font-size:21px}
 }
 
+.field-voice-panel .lg-field { margin-top: 14px; border-top: 1px solid var(--lg-line); padding-top: 14px; gap: 9px; }
+.field-voice-panel .lg-field label, .field-ai-status label { display:flex; gap:9px; align-items:flex-start; font-size:14px; line-height:1.5; }
+.field-voice-panel .lg-field input[type=checkbox], .field-ai-status input[type=checkbox] { margin:4px 0 0; flex:none; accent-color:var(--lg-green); }
+.field-voice-panel .lg-field strong { display:flex; align-items:center; gap:8px; }
+.field-voice-panel .lg-input[type=file] { width:100%; min-width:0; }
