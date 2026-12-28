@@ -41,7 +41,7 @@ def _prune(now):
     while _CALLS and now-_CALLS[0][0]>=_WINDOW: _CALLS.popleft()
 
 def _account_cap(account):
-    return _cap('LEAFGUARD_AI_ACCOUNT_DAILY_LIMIT',2,10)
+    return _cap('LEAFGUARD_AI_ACCOUNT_DAILY_LIMIT',2,25)
 
 def status(account):
     if not enabled(account): return {'eligible':False,'state':'offline'}

@@ -89,3 +89,23 @@ def test_account_and_global_quota(settings, monkeypatch):
     assert a.select_sections('owner-test','q','Tomato___Early_blight','en',lambda *a,**k:valid_answer())
     assert a.status('reviewer-test')['state']=='quota_exhausted'
     assert a.select_sections('reviewer-test','q','Tomato___Early_blight','en',lambda *a,**k:pytest.fail('Quota bypass')) is None
+
+
+def test_owner_25_request_quota(settings, monkeypatch):
+    monkeypatch.setenv('LEAFGUARD_AI_ACCOUNT_DAILY_LIMIT','25')
+    monkeypatch.setenv('LEAFGUARD_AI_GLOBAL_DAILY_LIMIT','25')
+    calls=[]
+    def mock(*args, **kwargs):
+        calls.append(1)
+        return valid_answer()
+    assert a.status('owner-test')['remaining']==25
+    assert not a.status('public-user')['eligible']
+    for i in range(25):
+        assert a.select_sections('owner-test','q','Tomato___Early_blight','en',mock)
+        assert a.status('owner-test')['remaining']==24-i
+    assert a.select_sections('owner-test','q','Tomato___Early_blight','en',mock) is None
+    assert a.status('owner-test')['state']=='quota_exhausted'
+    assert len(calls)==25
+    # Larger values cannot remove the bounded owner cap.
+    monkeypatch.setenv('LEAFGUARD_AI_ACCOUNT_DAILY_LIMIT','1000')
+    assert a._account_cap('owner-test')==25
