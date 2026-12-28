@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Search, Leaf, BookOpen } from "lucide-react";
 import diseaseData from "../../data/diseaseData";
 import { parseClass } from "../../utils/classNames";
@@ -13,7 +14,8 @@ export default function DiseaseGuide() {
   const { lang, registry: ctxRegistry } = useApp();
   const hookRegistry = useRegistry();
   const registry = ctxRegistry ?? hookRegistry;
-  const [query, setQuery] = useState(""), [plant, setPlant] = useState("all"), [status, setStatus] = useState("all");
+  const [searchParams] = useSearchParams();
+  const [query, setQuery] = useState(""), [plant, setPlant] = useState(searchParams.get("crop") || "all"), [status, setStatus] = useState("all");
   const entries = useMemo(() => (registry?.classes ?? fallback).map(e => ({ ...e, info: diseaseData[e.id] })), [registry]);
   const plants = useMemo(() => [...new Set(entries.map(e => e.plant))].sort(), [entries]);
   const selected = plants.includes(plant) ? plant : "all";
@@ -27,7 +29,7 @@ export default function DiseaseGuide() {
   }, [entries, query, selected, status, lang]);
 
   return (
-    <div>
+    <div className="field-guide">
       <span className="lg-kicker"><BookOpen size={15} />{t(lang, registry ? "source_registry" : "source_bundled")}</span>
       <h1 className="lg-h1">{t(lang, "enc_title")}</h1>
       <div className="lg-guide-meta">

@@ -14,6 +14,8 @@ export function scanReducer(state, action) {
 export function scanErrorKey(err, decoding = false) {
   if (decoding) return "predict_decode";
   const status = err?.response?.status;
+  if (status === 400 && err?.response?.data?.reason === "crop_disagreement") return "predict_crop_disagreement";
+  if (status === 400 && err?.response?.data?.reason === "unsupported_crop") return "predict_crop_unsupported";
   if (status === 400) return "predict_400";
   if (status === 429) return "predict_rate_limit";
   if (status === 502 || status === 503) return "predict_503";

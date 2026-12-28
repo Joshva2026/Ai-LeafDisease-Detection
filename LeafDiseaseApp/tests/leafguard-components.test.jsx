@@ -25,7 +25,7 @@ beforeEach(()=>{
 });
 afterEach(()=>{cleanup();vi.unstubAllGlobals();});
 describe("Leaf scanner component",()=>{
-  it("renders idle, captured, checking, analysing and result, with actions before diagnosis",async()=>{
+  it("renders idle, captured, checking, analysing and result, with diagnosis summary before actions",async()=>{
     const resized=defer(),pending=defer();mocks.resize.mockReturnValueOnce(resized.promise).mockResolvedValue({toDataURL:()=>"data:image/jpeg;base64,AA"});
     mocks.post.mockReturnValueOnce(pending.promise);
     const {container}=wrapper(<LeafScanner/>);
@@ -42,9 +42,21 @@ describe("Leaf scanner component",()=>{
     expect(screen.getByRole("button",{name:t("en","report_download")})).toBeTruthy();
     expect(screen.getByText("High · 91%")).toBeTruthy();
     const action=screen.getByRole("heading",{name:t("en","do_today")});
-    expect(action.compareDocumentPosition(screen.getByRole("heading",{name:"Early blight"}))&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("heading",{name:"Early blight"}).compareDocumentPosition(action)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(screen.getAllByRole("button",{name:"Retake / reset"})[0]);
     expect(screen.getByRole("heading",{name:"Waiting for an image"})).toBeTruthy();
+  });
+  it("withholds history and PDF when a selected crop is not confirmed by the backend",async()=>{
+    mocks.resize.mockResolvedValue({toDataURL:()=>"data:image/jpeg;base64,AA"});
+    mocks.post.mockResolvedValueOnce({data:result});
+    const {container}=wrapper(<LeafScanner/>);
+    fireEvent.change(screen.getByRole("combobox"),{target:{value:"Tomato"}});
+    fireEvent.change(container.querySelector('input[type="file"]'),{target:{files:[new File(["leaf"],"leaf.jpg",{type:"image/jpeg"})]}});
+    fireEvent.click(screen.getByRole("button",{name:"Analyse leaf"}));
+    expect(await screen.findByText(t("en","crop_constraint_unconfirmed"))).toBeTruthy();
+    expect(mocks.post.mock.calls[0][1].get("crop")).toBe("Tomato");
+    expect(mocks.add).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button",{name:t("en","report_download")})).toBeNull();
   });
   it("reports a 503 and retries without losing the selected photo",async()=>{
     mocks.resize.mockResolvedValue({toDataURL:()=>"data:image/jpeg;base64,AA"});

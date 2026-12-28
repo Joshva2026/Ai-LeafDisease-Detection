@@ -17,7 +17,10 @@ const items = v => Array.isArray(v) ? v.filter(x => typeof x === "string" && x.t
 const percent = v => Math.max(0, Math.min(100, Number(v) || 0));
 
 export default function LeafScanner() {
-  const { lang, historyUser } = useApp();
+  const { lang, historyUser, registry } = useApp();
+  const [crop, setCrop] = useState("");
+  const crops = [...new Set((registry?.classes ?? Object.keys(diseaseData).map(id => parseClass(id))).map(item => item.plant))].sort();
+  const cropMatched = value => value?.crop_constraint?.status === "matched" && value.crop_constraint.selected_crop === crop;
   const fileInput = useRef(null), nativeInput = useRef(null), cameraTrigger = useRef(null), controller = useRef(null), sequence = useRef(0), reportSeq = useRef(0);
   const [scan, dispatch] = useReducer(scanReducer, INITIAL_SCAN);
   const [preview, setPreview] = useState("");
@@ -54,18 +57,19 @@ export default function LeafScanner() {
       decoding = false;
       const form = new FormData();
       form.append("image", blob, "leaf.jpg");
+      if (crop) form.append("crop", crop);
       dispatch({ type: "analyse" });
       const { data } = await api.post("/predict", form, { headers: { "Content-Type": "multipart/form-data" }, signal: abort.signal });
       if (id !== sequence.current) return;
       if (!data?.success) {
-        dispatch({ type: "error", error: { key: "predict_400", detail: data?.error } });
+        dispatch({ type: "error", error: { key: scanErrorKey({response:{status:400,data}}), detail: data?.error } });
         return;
       }
       dispatch({ type: "result", result: data });
       setView(data.gradcam_url ? "heatmap" : "original");
 
-      const needsVerification = data.decision_status === "needs_verification";
-      if (historyUser && !needsVerification) {
+      const needsVerification = data.decision_status === "needs_verification" || Boolean(crop && !cropMatched(data));
+      if (historyUser && !needsVerification && confidenceTier(data) !== "Low") {
         const reportId = ++reportSeq.current;
         setReportLoading(true);
         api.post("/api/ai/farmer-report", { plant: data.plant, disease: data.disease, confidence: data.confidence, lang }, { signal: abort.signal })
@@ -108,7 +112,7 @@ export default function LeafScanner() {
     }
   };
 
-  const needsVerification = result?.decision_status === "needs_verification";
+  const needsVerification = result?.decision_status === "needs_verification" || Boolean(result && crop && !cropMatched(result));
   const info = result && !needsVerification ? diseaseData[result.disease] : null;
   const parsed = result ? parseClass(result.disease) : null;
   const report = !needsVerification ? aiReport?.structured_report : null;
@@ -141,15 +145,17 @@ export default function LeafScanner() {
           <p className="lg-sub">{t(lang, "scanner_help")}</p>
         </div>
       </header>
-      <div className="lg-grid-2">
+      <div className={`lg-grid-2 field-scan-grid${result ? " has-result" : ""}`}>
         <section className="lg-card lg-card-pad lg-scan-capture" aria-label={t(lang, "scanner_pick")}>
+          <div className="field-panel-label">{t(lang,"field_capture_label")}</div>
           <div className="lg-capture-top">
             <h2 className="lg-h2">{file ? t(lang, "scanner_preview") : t(lang, "scanner_pick")}</h2>
             {file && <span className="lg-badge"><CheckCircle2 size={15} />{t(lang, "scanner_ready")}</span>}
           </div>
+          <label className="lg-field field-crop-field"><span id="scan-crop-label"><Leaf size={16} />{t(lang,"scan_known_crop")}</span><select className="lg-select" aria-labelledby="scan-crop-label" aria-describedby="scan-crop-note" value={crop} disabled={loading} onChange={e=>{setCrop(e.target.value); if(file){cancel();clean();dispatch({type:"capture",file});}}}><option value="">{t(lang,"scan_crop_unspecified")}</option>{crops.map(name=><option key={name} value={name}>{name}</option>)}</select><small id="scan-crop-note" className="lg-muted">{t(lang,"scan_crop_hint")}</small></label>
           {!file ? (
             <>
-              <PhotoTips lang={lang} />
+              <div className="field-capture-demo"><img src="/assets/field-specimen.webp" alt="" aria-hidden="true"/><div className="field-photo-shade" aria-hidden="true"/><div className="field-focus" aria-hidden="true"><i/><i/><i/><i/><b/></div><div className="field-capture-caption"><ScanLine size={21}/><strong>{t(lang,"field_capture_prompt")}</strong><small>{t(lang,"field_illustration_note")}</small></div></div>
               <button ref={cameraTrigger} className="lg-btn lg-camera-primary" type="button" onClick={() => setLive(true)}>
                 <Camera size={21} />{t(lang, "camera_live")}<ChevronRight size={18} />
               </button>
@@ -161,6 +167,8 @@ export default function LeafScanner() {
                   <Camera size={28} /><strong>{t(lang, "scanner_camera_device")}</strong><span className="lg-muted">{t(lang, "camera_hint")}</span>
                 </button>
               </div>
+              <PhotoTips lang={lang} />
+              <p className="lg-muted field-scan-note">{t(lang,"field_capture_note")}</p>
             </>
           ) : (
             <>
@@ -190,6 +198,7 @@ export default function LeafScanner() {
         </section>
 
         <section className="lg-card lg-card-pad lg-result-card" aria-labelledby="result-title" aria-busy={loading}>
+          <div className="field-panel-label">{t(lang,"field_report_label")}</div>
           <div className="lg-result-top"><h2 className="lg-h2" id="result-title">{t(lang, "scanner_result_eyebrow")}</h2><ClipboardList size={20} aria-hidden="true" /></div>
           {!result ? (
             <div className="lg-empty" role="status">
@@ -199,11 +208,8 @@ export default function LeafScanner() {
             </div>
           ) : (
             <>
-              <div className="lg-do-today">
-                <h3 className="lg-section-title">{t(lang, "do_today")}</h3>
-                <ul className="lg-list">{doToday.map((x, i) => <li key={i}>{x}</li>)}</ul>
-              </div>
-              <div className="lg-report-identity">
+              <div className="field-diagnosis-summary">
+              <div className="lg-report-identity" aria-live="polite"><span className="field-panel-label">{t(lang,"field_model_estimate")}</span>
                 <div className="lg-row">
                   <span className="lg-muted">{parsed.plant}</span>
                   <span className={`lg-badge ${parsed.healthy && !needsVerification ? "" : "lg-badge-warn"}`}>
@@ -212,11 +218,10 @@ export default function LeafScanner() {
                   </span>
                 </div>
                 <h2 className="lg-h1" style={{ fontSize: 26, marginTop: 8 }}>{parsed.healthy ? t(lang, "healthy") : parsed.condition}</h2>
-                <p className="lg-alert lg-alert-warn">{t(lang, "verify_crop")}</p>
-                {needsVerification && <p className="lg-alert lg-alert-warn">{t(lang, "crop_reference_warning")}</p>}
+                {crop && cropMatched(result) && <p className="field-crop-observation"><Leaf size={17}/><span><strong>{t(lang,"crop_constraint_match")}: {crop}</strong><small>{t(lang,"crop_constraint_match_note")}</small></span></p>}
                 {!parsed.healthy && <p className="lg-muted">{t(lang, "severity")}: {result.severity && result.severity !== "Unassessed" ? result.severity : t(lang, "unassessed")}</p>}
               </div>
-              <div style={{ marginTop: 14 }}>
+              <div className="field-confidence-block">
                 <div className="lg-row" style={{ justifyContent: "space-between" }}>
                   <span>{t(lang, "confidence")}</span>
                   <strong>{t(lang, CONFIDENCE_KEYS[tier])} · {percent(result.confidence)}%</strong>
@@ -225,7 +230,12 @@ export default function LeafScanner() {
                 <div className="lg-bar" role="meter" aria-label={t(lang, "confidence")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent(result.confidence)}>
                   <span style={{ width: `${percent(result.confidence)}%` }} />
                 </div>
-                {tier === "Low" && <p className="lg-alert lg-alert-warn">{t(lang, "confidence_hint_low")}</p>}
+              </div>
+              </div>
+              <div className="field-verification-notes"><p className="lg-alert lg-alert-warn"><AlertTriangle size={17}/>{t(lang,"verify_crop")}</p>{needsVerification && <p className="lg-alert lg-alert-warn">{t(lang,crop&&!cropMatched(result)?"crop_constraint_unconfirmed":"crop_reference_warning")}</p>}{tier === "Low" && <p className="lg-alert lg-alert-warn">{t(lang,"confidence_hint_low")}</p>}</div>
+              <div className="lg-do-today">
+                <h3 className="lg-section-title">{t(lang, "do_today")}</h3>
+                <ul className="lg-list">{doToday.map((x, i) => <li key={i}>{x}</li>)}</ul>
               </div>
               {gradcam && (
                 <>
@@ -284,7 +294,7 @@ export default function LeafScanner() {
               {storageFailed && !loading && !needsVerification && <p role="alert">{t(lang, "storage_failed")}</p>}
               {saved && <p className="lg-row lg-muted"><Save size={16} />{t(lang, "saved_locally")}</p>}
               <p className="lg-alert lg-alert-warn">{t(lang, "disclaimer")}</p>
-              <ReportDownload result={result} lang={lang} guidance={doToday} evidence={aiReport} photo={preview} />
+              {!needsVerification && <ReportDownload result={result} lang={lang} guidance={doToday} evidence={aiReport} photo={preview} />}
               <button className="lg-btn lg-btn-ghost lg-btn-block" type="button" onClick={reset}><RotateCcw size={17} />{t(lang, "scanner_retake")}</button>
             </>
           )}

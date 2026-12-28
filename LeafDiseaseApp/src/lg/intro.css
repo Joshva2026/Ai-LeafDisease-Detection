@@ -49,3 +49,14 @@
 @media (prefers-reduced-motion: reduce) {
   .lg-intro-particle, .lg-intro-glow { animation: none; }
 }
+
+/* Restored studio intro palette. */
+.lg-intro{color:#fffef5;background:linear-gradient(90deg,#0b2114f2,#17392bd6),url(/assets/field-specimen.webp) 50%/cover}
+.lg-intro-name{letter-spacing:-.055em;color:#fffef5;background:0 0;font-family:Literata,LG Tamil,Georgia,serif;font-weight:400}
+.lg-intro-mark{box-shadow:none;background:#17392b;border-color:#a8c88c;border-radius:50%}
+.lg-intro-ring{border-color:#d7f38d;border-radius:50%}
+.lg-intro-beam{box-shadow:none;background:linear-gradient(90deg,#0000,#d7f38d,#0000)}
+.lg-intro-tagline{color:#d7f38d;font-family:Atkinson Hyperlegible,LG Tamil,sans-serif;font-size:14px}
+.lg-intro-icons span{background:#1b3c2b;border-color:#8fa78855;border-radius:5px}
+.lg-intro-glow,.lg-intro-particle{display:none}
+.lg-intro-skip{color:#fffef5;cursor:pointer;background:#17392b;border:1px solid #9bac92;border-radius:7px;min-height:44px;padding:12px 20px}

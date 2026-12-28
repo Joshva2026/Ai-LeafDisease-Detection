@@ -135,3 +135,25 @@ def test_uncertain_prediction(scanner, probs):
     scanner.set_probs(probs)
     response = upload(scanner)
     assert response.status_code == 400 and response.json["success"] is False
+
+
+def test_optional_crop_constraint(scanner, app_module, tmp_path):
+    expected = app_module.CLASS_REGISTRY.describe(app_module.class_names[0])["plant"]
+    other = next(app_module.CLASS_REGISTRY.describe(cid)["plant"] for cid in app_module.class_names if app_module.CLASS_REGISTRY.describe(cid)["plant"] != expected)
+    def scan(crop=None):
+        file = io.BytesIO()
+        Image.new("RGB", (256, 256), "green").save(file, "PNG")
+        file.seek(0)
+        data = {"image": (file, "leaf.png")}
+        if crop is not None:
+            data["crop"] = crop
+        return scanner.post("/predict", data=data)
+    invalid = scan("unsupported plant")
+    assert invalid.status_code == 400 and invalid.json["reason"] == "unsupported_crop"
+    disagreement = scan(other)
+    assert disagreement.status_code == 400 and disagreement.json["reason"] == "crop_disagreement"
+    assert not list(tmp_path.iterdir())
+    accepted = scan(expected)
+    assert accepted.status_code == 200 and accepted.json["crop_constraint"] == {"status":"matched","selected_crop":expected}
+    without_crop = scan()
+    assert without_crop.status_code == 200 and without_crop.json["crop_constraint"]["status"] == "not_supplied"

@@ -485,6 +485,11 @@ def predict():
     if "image" not in request.files:
         return jsonify({"success": False, "error": "No image uploaded"}), 400
 
+    crop = request.form.get("crop", "").strip()
+    supported_crops = {CLASS_REGISTRY.describe(cid)["plant"] for cid in class_names}
+    if crop and crop not in supported_crops:
+        return jsonify(success=False, reason="unsupported_crop", error="The selected crop is not supported."), 400
+
     file = request.files["image"]
     if file.filename == '':
         return jsonify({"success": False, "error": "No image selected"}), 400
@@ -561,6 +566,8 @@ def predict():
         parts = disease_raw.split('___')
         plant = parts[0].replace('_', ' ') if len(parts) > 1 else disease_raw
         disease_formatted = parts[1].replace('_', ' ') if len(parts) > 1 else ""
+        if crop and crop != plant:
+            return jsonify(success=False, reason="crop_disagreement", error="The estimated crop does not match your selected crop. Retake the image or consult an expert."), 400
         is_healthy = "healthy" in disease_formatted.lower()
         health_status = "Healthy" if is_healthy else "Diseased"
 
@@ -611,6 +618,7 @@ def predict():
             "confidence": confidence,
             "confidence_level": confidence_level,
             "confidence_type": "uncalibrated_softmax",
+            "crop_constraint": {"status": "matched" if crop else "not_supplied", "selected_crop": crop or None},
             "decision_status": "needs_verification" if support is not None and not support["accepted"] else "model_estimate",
             "top_two_margin": round(assessment["margin"], 2),
             "normalized_entropy": round(assessment["entropy"], 4),

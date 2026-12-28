@@ -1,5 +1,4 @@
 import { useState } from "react";
-import Citrus from "./Citrus";
 import "./Login.css";
 import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff, LoaderCircle, ArrowRight, UserRound, KeyRound, MapPin } from "lucide-react";
@@ -40,11 +39,9 @@ export default function Login() {
   return (
     <section className="orchard">
       <aside className="orchard-art" aria-hidden="true">
-        <div>{t(lang, "orchard_title")}</div>
-        <Citrus />
-        <i lang="la">Citrus × sinensis</i>
+        <img src="/assets/farmer_hero.jpg" alt=""/><div className="field-login-scrim" aria-hidden="true"/><span className="field-login-label">{t(lang,"hero_eyebrow")}</span><div className="field-login-copy"><h2>{t(lang,"field_hero_one")}<br/><em>{t(lang,"field_hero_two")}</em></h2><p>{t(lang,"hero_lede")}</p></div>
       </aside>
-      <div className="orchard-panel">
+      <div className="orchard-panel"><span className="field-eyebrow">{t(lang,"field_account_label")}</span>
         <h1>{t(lang, mode === "login" ? "auth_welcome" : "create_account")}</h1>
         <p>{t(lang, mode === "login" ? "login_sub" : "register_sub")}</p>
         <div className="lg-auth-tabs" role="group" aria-label={t(lang,"sign_in") + " / " + t(lang,"create_account")}>

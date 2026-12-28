@@ -65,7 +65,7 @@ export default function Advisory() {
   const dotClass = { good: "lg-dot-good", marginal: "lg-dot-marginal", rain: "lg-dot-rain" };
 
   return (
-    <div>
+    <div className="field-advisory">
       <h1 className="lg-h1">{t(lang, "adv_title")}</h1>
       <p className="lg-sub">{t(lang, "weather_source")} · {district.name ?? t(lang, "adv_my_location")}</p>
 

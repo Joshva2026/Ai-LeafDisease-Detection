@@ -1,3 +1,4 @@
+import { FIELD_STRINGS } from "./fieldStrings.js";
 // Interface text in English and Tamil. Disease names come from the model's 38 classes (English).
 const STRINGS = {
   en: {
@@ -510,3 +511,6 @@ Object.assign(STRINGS.ta, {
   "scan_slow_network": "ஆய்வு வழக்கத்தை விட அதிக நேரம் எடுக்கிறது. இலவச சேவையகம் தொடங்கிக் கொண்டிருக்கலாம். காத்திருக்கலாம் அல்லது படத்தை மீண்டும் தேர்வு செய்யாமல் ரத்து செய்து முயற்சிக்கலாம்.",
   "predict_rate_limit": "அதிக முயற்சிகள். சிறிது நேரம் காத்திருந்து மீண்டும் முயற்சிக்கவும்."
 });
+
+Object.assign(STRINGS.en, FIELD_STRINGS.en);
+Object.assign(STRINGS.ta, FIELD_STRINGS.ta);

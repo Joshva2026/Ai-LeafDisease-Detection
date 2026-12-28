@@ -10,6 +10,7 @@ import "@fontsource/literata/700.css";
 import "@fontsource/atkinson-hyperlegible/400.css";
 import "@fontsource/atkinson-hyperlegible/700.css";
 import "./leafguard.css";
+import "./field-studio.css";
 
 function ThemeToggle({ lang }) {
   const { theme, toggle } = useTheme();
@@ -51,7 +52,7 @@ export default function AppShell({ children }) {
   };
 
   return (
-    <div className={location.pathname === "/login" && !user ? "lg-shell orchard-shell" : "lg-shell"}>
+    <div className={location.pathname === "/login" && !user ? "lg-shell orchard-shell" : location.pathname === "/" ? "lg-shell field-home-shell" : "lg-shell field-workspace-shell"}>
       <a href="#main-content" className="lg-skip" onClick={(e) => { e.preventDefault(); document.getElementById("main-content")?.focus(); }}>{t(lang, "skip_main")}</a>
       <div className="lg-bg" aria-hidden="true" />
       <header className="lg-header">
@@ -65,8 +66,9 @@ export default function AppShell({ children }) {
           </NavLink>
 
           <nav className="lg-nav" aria-label={t(lang, "nav_primary")}>
-            {NAV.map(({ to, key, end }) => (
-              <NavLink key={to} to={to} end={end}>{t(lang, key)}</NavLink>
+            {location.pathname !== "/" && location.pathname !== "/login" && <span className="field-nav-label">{t(lang, "tools")}</span>}
+            {NAV.map(({ to, key, end, Icon }) => (
+              <NavLink key={to} to={to} end={end}><Icon size={19} />{t(lang, key)}</NavLink>
             ))}
           </nav>
 

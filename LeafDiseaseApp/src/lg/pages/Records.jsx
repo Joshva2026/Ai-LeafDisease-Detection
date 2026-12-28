@@ -23,7 +23,7 @@ export default function Records() {
   };
 
   return (
-    <div>
+    <div className="field-records">
       <h1 className="lg-h1">{t(lang, "rec_title")}</h1>
       <p className="lg-sub">{user ? user.username : t(lang, "guest")} · {t(lang, "records_local_note")}</p>
 

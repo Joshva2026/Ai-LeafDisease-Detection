@@ -58,11 +58,11 @@ export default function AgroChat() {
   };
 
   return (
-    <div>
+    <div className="field-chat">
       <h1 className="lg-h1">{t(lang, "chat_title")}</h1>
       <p className="lg-sub">{t(lang, "chat_intro")}</p>
 
-      <section className="lg-card lg-card-pad">
+      <section className="lg-card lg-card-pad field-chat-box">
         <div className="lg-chat" role="log" aria-label={t(lang, "chat_message_log")} aria-live="polite" style={{ minHeight: 290 }}>
           {messages.map((m, i) => (
             <div key={i} className={`lg-msg ${m.from === "user" ? "lg-msg-user" : "lg-msg-bot"}`}>
