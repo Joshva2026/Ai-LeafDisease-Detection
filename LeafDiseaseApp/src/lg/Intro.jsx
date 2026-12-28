@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Leaf } from "lucide-react";
+import { ChevronDown, Leaf } from "lucide-react";
 import { t } from "./i18n";
 import { useApp } from "./useApp";
 import LeafReveal from "./LeafReveal";
@@ -45,7 +45,12 @@ export default function Intro({ onDone }) {
           </header>
           <div className="lg-intro-stage">
             <div className="lg-intro-light" aria-hidden="true"/>
-            <LeafReveal enabled={!reduce}/>
+            <div className="lg-intro-specimen">
+              <LeafReveal enabled={!reduce}/>
+              <button type="button" className="lg-intro-skip" ref={button} disabled={!ready} aria-hidden={!ready} data-ready={ready} onClick={() => setShow(false)}>
+                {t(lang,"intro_skip")} <ChevronDown size={14} aria-hidden="true"/>
+              </button>
+            </div>
           </div>
           <div className="lg-intro-brand">
             <h1>{t(lang,"brand")}</h1>
@@ -53,9 +58,6 @@ export default function Intro({ onDone }) {
           </div>
           <footer className="lg-intro-bottom">
             <span>{t(lang,"hero_caption")}</span>
-            <button type="button" className="lg-intro-skip" ref={button} disabled={!ready} aria-hidden={!ready} data-ready={ready} onClick={() => setShow(false)}>
-              {t(lang,"intro_skip")} <ArrowRight size={18} aria-hidden="true"/>
-            </button>
           </footer>
         </motion.div>
       )}

@@ -317,6 +317,11 @@ describe("Botanical entrance and task routes",()=>{
       expect(window.location.hash).toBe("#/");
       expect(screen.queryByRole("button",{name:t("en","intro_skip")})).toBeNull();
       const open=await screen.findByRole("button",{name:t("en","intro_skip")},{timeout:3000});
+      expect(open.parentElement?.classList.contains("lg-intro-specimen")).toBe(true);
+      expect(open.previousElementSibling?.classList.contains("lg-intro-figure")).toBe(true);
+      // The stage and the rest of the cover are not clickable.
+      fireEvent.click(intro.querySelector(".lg-intro-stage"));
+      expect(container.querySelector(".lg-intro")).toBeTruthy();
       // No automatic dismissal once the leaf has landed.
       await act(async()=>{await new Promise(resolve=>setTimeout(resolve,700));});
       expect(window.location.hash).toBe("#/");

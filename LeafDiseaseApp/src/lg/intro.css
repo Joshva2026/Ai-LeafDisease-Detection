@@ -23,12 +23,16 @@
   font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:.10em; color:#dce9ce;
 }
 .lg-intro-top-mark { width:35px; height:35px; flex:none; display:grid; place-items:center; color:#d7f38d; border:1px solid #d7f38d75; border-radius:50%; }
-.lg-intro-stage { position:relative; min-height:0; overflow:hidden; }
+.lg-intro-stage { position:relative; min-height:0; overflow:hidden; container-type:size; }
 .lg-intro-light { position:absolute; inset:0; background:radial-gradient(ellipse at 48% 50%,#6a9c4b20 0%,transparent 62%); pointer-events:none; }
-.lg-intro-figure {
+.lg-intro-specimen {
   position:absolute; left:50%; top:50%;
-  width:min(100%,800px,calc((100svh - 215px)*1.27)); aspect-ratio:4/3;
-  transform:translate(-50%,-48%); overflow:hidden;
+  width:min(100%,800px,calc((100svh - 280px)*1.27));
+  width:min(100%,800px,calc((100cqh - 48px)*1.27));
+  transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center;
+}
+.lg-intro-figure {
+  position:relative; width:100%; aspect-ratio:4/3; overflow:hidden;
   -webkit-mask-image:linear-gradient(to bottom,#000 88%,transparent 100%); mask-image:linear-gradient(to bottom,#000 88%,transparent 100%);
 }
 .lg-intro-leaf-canvas,.lg-intro-leaf-fallback {
@@ -55,34 +59,36 @@
 .lg-intro-brand p { color:#cdddbd; margin:0; font-size:clamp(13px,1.6vw,18px); line-height:1.45; font-weight:400; }
 @keyframes lg-intro-caption-in { from { opacity:0; transform:translateY(13px); } to { opacity:1; transform:translateY(0); } }
 .lg-intro-bottom {
-  display:flex; justify-content:space-between; align-items:center; gap:12px;
+  display:flex; justify-content:center; align-items:center; gap:12px;
   border-top:1px solid #c6e39c40; padding-top:15px;
 }
 .lg-intro-bottom>span { color:#d5e4c7; text-transform:uppercase; font-size:11px; letter-spacing:.09em; line-height:1.4; }
 .lg-intro .lg-intro-skip {
-  min-height:44px; min-width:44px; flex:none; display:inline-flex; align-items:center; justify-content:center; gap:11px;
-  padding:10px 15px; border:1px solid #d7f38d; border-radius:7px;
-  color:#13291d; background:#d7f38d; font-family:inherit; font-size:13px; font-weight:700;
-  cursor:pointer; text-decoration:none; white-space:normal; text-align:center;
+  min-height:44px; min-width:44px; width:max-content; max-width:100%; flex:none;
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  padding:6px 12px; border:0; border-radius:3px;
+  color:#dce9ce; background:transparent; font-family:inherit; font-size:12px; font-weight:400;
+  letter-spacing:.045em; cursor:pointer; white-space:normal; text-align:center;
+}
+.lg-intro .lg-intro-skip:hover { color:#fffef5; text-decoration:underline; text-underline-offset:4px;
 }
 .lg-intro .lg-intro-skip[data-ready="false"] { visibility:hidden; pointer-events:none; }
 .lg-intro .lg-intro-skip[data-ready="true"] { animation:lg-intro-caption-in .32s ease-out both; }
-.lg-intro .lg-intro-skip:focus-visible { outline:2px solid #fffef5; outline-offset:4px; }
+.lg-intro .lg-intro-skip:focus-visible { outline:1px solid #dce9ce; outline-offset:2px; }
 @media (max-width:600px) {
   .lg-intro { padding-inline:21px; }
   .lg-intro-top { padding-bottom:12px; font-size:10px; }
-  .lg-intro-figure { width:min(124%,620px,calc((100svh - 210px)*1.27)); transform:translate(-50%,-49%); }
+  .lg-intro-specimen { width:min(100%,620px,calc((100svh - 250px)*1.27)); width:min(100%,620px,calc((100cqh - 48px)*1.27)); }
   .lg-intro-brand { padding-bottom:23px; }
   .lg-intro-brand h1 { font-size:clamp(43px,12vw,68px); }
-  .lg-intro-bottom>span { max-width:46%; font-size:10px; }
-  .lg-intro .lg-intro-skip { max-width:54%; font-size:12px; }
+  .lg-intro-bottom>span { font-size:10px; text-align:center; }
 }
 @media (max-height:440px) and (orientation:landscape) {
   .lg-intro { grid-template-rows:auto minmax(0,1fr) auto; padding-block:11px; }
   .lg-intro-top { padding-bottom:5px; }
   .lg-intro-top-mark { width:27px; height:27px; }
   .lg-intro-stage { grid-area:2/1; }
-  .lg-intro-figure { width:min(46%,calc((100svh - 100px)*1.25)); left:32%; transform:translate(-50%,-50%); }
+  .lg-intro-specimen { width:min(46%,calc((100svh - 125px)*1.25)); width:min(46%,calc((100cqh - 48px)*1.27)); left:32%; }
   .lg-intro-brand { grid-area:2/1; align-self:center; justify-self:end; width:45%; padding:0 0 0 10px; }
   .lg-intro-brand h1 { font-size:clamp(28px,5.8vw,51px); }
   .lg-intro-bottom { padding-top:7px; }
