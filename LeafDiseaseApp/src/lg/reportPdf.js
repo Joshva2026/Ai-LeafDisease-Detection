@@ -38,8 +38,9 @@ async function localPhoto(url) {
   finally { clearTimeout(timer); }
 }
 
-export async function downloadScanReport(result, lang, guidance, evidence, photo) {
-  const report = buildReport(result, lang, guidance, evidence);
+export async function downloadScanReport(result, lang, guidance, evidence, photo, fullReport) {
+  // Callers pass only the validated, rendered local chat report. Default remains the scan report builder.
+  const report = fullReport ?? buildReport(result, lang, guidance, evidence);
   if (lang === "ta") {
     const fonts = await document.fonts.load('30px "LG Tamil"', "\u0BA4\u0BAE\u0BBF\u0BB4\u0BCD");
     if (!fonts.length) throw new Error("Tamil font unavailable");

@@ -3,7 +3,7 @@ import { Download, Loader2 } from "lucide-react";
 import { t } from "./i18n";
 import { isReportable } from "./reportData";
 
-export default function ReportDownload({ result, lang, guidance, evidence, photo }) {
+export default function ReportDownload({ result, lang, guidance, evidence, photo, report }) {
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(false);
   if (!isReportable(result)) return null;
   const download = async () => {
@@ -11,7 +11,7 @@ export default function ReportDownload({ result, lang, guidance, evidence, photo
     setBusy(true); setFailed(false);
     try {
       const { downloadScanReport } = await import("./reportPdf");
-      await downloadScanReport(result, lang, guidance, evidence, photo);
+      await downloadScanReport(result, lang, guidance, evidence, photo, report);
     } catch { setFailed(true); }
     finally { setBusy(false); }
   };

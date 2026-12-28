@@ -1,105 +1,150 @@
 import { useState, useRef, useEffect } from "react";
-import { Leaf } from "lucide-react";
+import { Leaf, FileText } from "lucide-react";
+import { Link } from "react-router-dom";
 import api from "../../api/api";
 import { useApp } from "../useApp";
 import { t } from "../i18n";
-import { localAnswer } from "../knowledge";
+import { localAnswer, localCitedAnswer, localAdvisoryForClass } from "../knowledge";
 import EvidenceSources from "../EvidenceSources";
+import ReportDownload from "../ReportDownload";
 import { VoicePanel, ReadResponse } from "../voice/VoicePanel";
 import { getScans } from "../../services/historyService";
-
-// The label is translated; the query stays English because the knowledge base matches English terms.
-const SUGGESTIONS = [
-  { key: "chat_suggest_1", query: "Tomato early blight" },
-  { key: "chat_suggest_2", query: "Apple scab symptoms" },
-  { key: "chat_suggest_3", query: "Corn gray leaf spot treatment" },
-  { key: "chat_suggest_4", query: "Potato late blight prevention" },
-];
+import { isReportable } from "../reportData";
+import { chatCopy, replyLanguage, reportRequestPayload, requestsScanReport, scanReportContent } from "../chatReport";
+import { parseClass } from "../../utils/classNames";
 
 export default function AgroChat() {
   const { lang, user, historyUser } = useApp();
+  // Account transitions must not show another account’s conversation or scan report.
+  return <ChatWorkspace key={JSON.stringify([historyUser,user?.username])} lang={lang} user={user} historyUser={historyUser}/>;
+}
+function ChatWorkspace({lang,user,historyUser}) {
+  const copy = chatCopy(lang);
   const [statusRecord, setStatusRecord] = useState(null);
   const eligibility = user && statusRecord?.username === user.username ? statusRecord.data : null;
   const [aiConsentAccount, setAiConsentAccount] = useState(null);
   const useAi = Boolean(user && aiConsentAccount === user.username);
-  const [useScan, setUseScan] = useState(false);
-  const scan = getScans(historyUser).find(item=>item.decision_status!=="needs_verification" && typeof item.disease === "string");
+  const [scanContextId, setScanContextId] = useState(null);
+  const latest = getScans(historyUser)[0];
+  const scan = isReportable(latest) ? latest : null;
+  const useScan = Boolean(scan && reportRequestPayload(scan,lang) && scanContextId && scanContextId === scan.id);
   const refresh = () => user && api.get("/api/ai/status",{timeout:8000}).then(({data})=>setStatusRecord({username:user.username,data})).catch(()=>setStatusRecord({username:user.username,data:null}));
   useEffect(()=>{let active=true;if(!user)return undefined;api.get("/api/ai/status",{timeout:8000}).then(({data})=>{if(active)setStatusRecord({username:user.username,data})}).catch(()=>{if(active)setStatusRecord({username:user.username,data:null})});return()=>{active=false};},[user]);
-  const [messages, setMessages] = useState([{ from: "bot", key: "chat_intro" }]);
+  const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
+  const [speechLang, setSpeechLang] = useState(null);
   const [busy, setBusy] = useState(false);
-  const logRef = useRef(null);
-  const firstRender = useRef(true);
+  const inFlight = useRef(false);
+  const request = useRef(null);
+  useEffect(()=>()=>request.current?.abort(),[]);
 
-  useEffect(() => {
-    if(firstRender.current){firstRender.current=false;return;}
-    const log=logRef.current; if(log)log.scrollTop=log.scrollHeight;
-  }, [messages,busy]);
-
-  const send = async (text) => {
+  const send = async (text, preferredLang) => {
     const question = (text ?? input).trim();
-    if (!question || busy) return;
+    if (!question || inFlight.current) return;
+    const answerLang = replyLanguage(question, preferredLang ?? speechLang ?? lang);
+    const answerCopy = chatCopy(answerLang);
+    const isReport = requestsScanReport(question);
+    inFlight.current = true;
+    const abort = new AbortController();
+    request.current = abort;
     setInput("");
+    setSpeechLang(null);
     setAiConsentAccount(null);
-    setMessages((m) => [...m, { from: "user", text: question }]);
+    setScanContextId(null);
+    setMessages(m => [...m, { from: "user", text: question, lang: answerLang, contextual: !isReport }]);
     setBusy(true);
-
-    let reply = null;
-    let source = "guide";
-    let evidence = null;
-    // Signed-in users use the server's grounded route (optional AI provider + local cited guidance).
-    if (user) {
-      try {
-        const history=messages.filter(m=>typeof m.text==="string").slice(-8).map(m=>({role:m.from==="user"?"user":"assistant",content:m.text.slice(0,500)}));
-        const { data } = await api.post("/api/chat", { question, lang, history, disease:useScan&&scan?scan.disease:"", use_ai:useAi&&eligibility?.eligible===true });
-        refresh();
-        if (data.success && data.reply) {
-          reply = data.reply;
-          evidence = data;
-          source = data.provider === "nvidia_ai" || data.provider === "gemini_ai" ? "ai" : "guide";
+    let message = { from: "bot", lang: answerLang, source: "guide" };
+    try {
+      if (isReport) {
+        if (!scan) message.text = answerCopy.noScan;
+        else {
+          const payload = reportRequestPayload(scan, answerLang);
+          let advisory = null;
+          // Request only the existing screening metadata, with an explicit user report request.
+          // The report endpoint uses the backend's bounded/disabled provider gateway, not a second AI request.
+          if (user && payload) {
+            try {
+              const { data } = await api.post("/api/ai/farmer-report", payload, {signal:abort.signal, timeout:25000});
+              if (data?.success) advisory=data;
+            } catch { /* Saved screening report is still available locally. */ }
+          }
+          const content = scanReportContent(scan, answerLang, advisory || (payload ? localAdvisoryForClass(scan.disease,answerLang) : null));
+          if (content) message = {...message, text: content.text, report: content.report, scan, evidence: content.advisory, source: content.source, contextual:false};
+          else message.text = answerCopy.noScan;
         }
-      } catch {
-        reply = null;
+      } else {
+        let reply = null;
+        let evidence = null;
+        if (user) {
+          try {
+            const history = messages.filter(m=>m.contextual!==false && typeof m.text==="string").slice(-8).map(m=>({role:m.from==="user"?"user":"assistant",content:m.text.slice(0,500)}));
+            const { data } = await api.post("/api/chat", { question, lang:answerLang, history, disease:useScan&&scan?scan.disease:"", use_ai:useAi&&eligibility?.eligible===true&&(eligibility?.remaining??0)>0 }, {signal:abort.signal, timeout:25000});
+            if (!abort.signal.aborted) refresh();
+            if(data?.success&&typeof data.reply === "string"&&data.reply.trim()) {
+              reply = data.reply;
+              evidence = data;
+              message.source = ["nvidia_ai","gemini_ai"].includes(data.provider) ? data.provider : "guide";
+            }
+          } catch { /* Explicit local fallback. */ }
+        }
+        if (!reply) {
+          const cited=localCitedAnswer(question,answerLang);
+          reply = cited?.reply ?? localAnswer(question, answerLang);
+          evidence = cited?.evidence ?? { evidence_status: "bundled_guide_unverified", sources: [] };
+        }
+        message.text = reply;
+        message.evidence = evidence;
       }
+      if (!abort.signal.aborted) setMessages(m=>[...m,message]);
+    } finally {
+      if(!abort.signal.aborted) setBusy(false);
+      if(request.current===abort){inFlight.current=false;request.current=null;}
     }
-    if (!reply) {
-      reply = localAnswer(question, lang);
-      evidence = { evidence_status: "bundled_guide_unverified", sources: [] };
-    }
-
-    setMessages((m) => [...m, { from: "bot", text: reply, source, evidence }]);
-    setBusy(false);
   };
+  const reportLatest = () => send(copy.reportRequest,lang);
+  const aiStatus = !user ? t(lang,"ai_status_guest") : eligibility?.eligible ? `${t(lang,"ai_status_eligible")} · ${eligibility.remaining ?? 0} ${lang==="ta"?"மீதமுள்ள சோதனைகள்":"prototype requests left"}` : eligibility ? t(lang,"ai_status_offline") : t(lang,"ai_status_unknown");
 
   return (
-    <div className="field-chat">
-      <h1 className="lg-h1">{t(lang, "chat_title")}</h1>
-      <p className="lg-sub">{t(lang, "chat_intro")}</p>
-
-      <section className="lg-card lg-card-pad field-chat-box">
-        <div className="field-ai-status"><div className="field-ai-status-head"><strong>{t(lang,"ai_status_heading")}</strong>{user&&<button type="button" className="lg-chip-btn" onClick={refresh}>{t(lang,"ai_status_refresh")}</button>}</div><p>{!user?t(lang,"ai_status_guest"):eligibility?.eligible?`${t(lang,"ai_status_eligible")} · ${eligibility.remaining ?? 0} ${lang==="ta"?"மீதமுள்ள சோதனைகள்":"prototype requests left"}`:eligibility?t(lang,"ai_status_offline"):t(lang,"ai_status_unknown")}</p>{eligibility?.eligible&&<label><input type="checkbox" checked={useAi} onChange={e=>setAiConsentAccount(e.target.checked?user.username:null)} disabled={busy||!eligibility.remaining}/> {lang==="ta"?"இந்தக் கேள்விக்கு NVIDIA சோதனையை அனுமதி (கேள்வி மட்டும் அனுப்பப்படும்).":"Allow a bounded NVIDIA prototype call for this question (question text only)."}</label>}<p className="lg-muted">{t(lang,"ai_status_note")}</p>{scan&&<label><input type="checkbox" checked={useScan} onChange={e=>setUseScan(e.target.checked)}/>{lang==="ta"?"சமீபத்திய இலை மதிப்பீட்டைப் பயன்படுத்து":"Use latest leaf estimate as context"} · {scan.disease.replaceAll("_"," ")}</label>}</div>
-        <div ref={logRef} className="lg-chat" role="log" aria-label={t(lang, "chat_message_log")} aria-live="polite">
-          {messages.map((m, i) => (
-            <div key={i} className={`lg-msg ${m.from === "user" ? "lg-msg-user" : "lg-msg-bot"}`}>
-              {m.from === "bot" && <span className="lg-row lg-muted"><Leaf size={16} />{t(lang, "chat_assistant")}</span>}
-              {m.key ? t(lang, m.key) : m.text}
-              {m.from === "bot" && m.evidence && <EvidenceSources lang={lang} data={m.evidence} />}
-              {m.source === "ai" && <span className="lg-msg-tag">NVIDIA · {["evidence_selection_only","validated_evidence_extract"].includes(m.evidence?.provider_role) ? (lang==="ta"?"AI ஆதாரத் தேர்வு":"AI evidence extract") : t(lang, "msg_tag_ai")}</span>}
-              {m.from === "bot" && m.text && <ReadResponse text={m.text} lang={lang}/>}
-              {m.source === "guide" && m.from === "bot" && i > 0 && <span className="lg-msg-tag">{t(lang, "msg_tag_guide")}</span>}
+    <div className="field-chat field-chat-standard">
+      <header className="field-chat-heading">
+        <h1 className="lg-h1">{t(lang,"chat_title")}</h1>
+        <p className="lg-sub">{t(lang,"chat_intro")}</p>
+      </header>
+      <section className="field-chat-box" aria-label={t(lang,"chat_title")}>
+        <div className="field-chat-context">
+          <div className="field-chat-scan">
+            <div>
+              <strong>{copy.scanReport}</strong>
+              <p className="lg-muted">{scan ? parseClass(scan.disease).label + " · " + scan.confidence.toFixed(1) + "%" : copy.noScan}</p>
             </div>
-          ))}
-          {busy && <div className="lg-msg lg-msg-bot lg-muted" role="status">{t(lang, "chat_busy")}</div>}
+            {scan ? <button type="button" className="lg-btn lg-btn-ghost field-report-action" disabled={busy} onClick={reportLatest}><FileText size={18}/>{copy.scanReport}</button> : <Link className="lg-chip-btn" to="/scan">{t(lang,"nav_scanner")}</Link>}
+          </div>
+          {scan && <p className="lg-muted field-chat-small">{copy.reportConsent}</p>}
+          {scan && user && reportRequestPayload(scan,lang) && <label className="field-chat-consent"><input type="checkbox" checked={useScan} disabled={busy} onChange={e=>setScanContextId(e.target.checked?scan.id:null)}/><span>{copy.scanContext}</span></label>}
+          <details className="field-ai-details">
+            <summary>{copy.consentStatus} <span>{aiStatus}</span></summary>
+            <p className="lg-muted">{t(lang,"ai_status_note")}</p>
+            {user&&<button type="button" className="lg-chip-btn" onClick={refresh} disabled={busy}>{t(lang,"ai_status_refresh")}</button>}
+          </details>
+          {eligibility?.eligible && <label className="field-chat-consent field-provider-consent"><input type="checkbox" checked={useAi} onChange={e=>setAiConsentAccount(e.target.checked?user.username:null)} disabled={busy||!eligibility.remaining}/><span>{copy.providerConsent}</span></label>}
         </div>
-
-        <div className="lg-pill-row" style={{ marginTop: 14 }}>
-          {SUGGESTIONS.map((s) => (
-            <button key={s.key} className="lg-chip-btn" disabled={busy} onClick={() => send(s.query)} type="button">{t(lang, s.key)}</button>
-          ))}
+        <div className="lg-chat" role="log" aria-label={t(lang, "chat_message_log")} aria-live="polite">
+          {messages.length===0 && <div className="field-chat-welcome"><span className="lg-row"><Leaf size={20}/>{t(lang,"chat_assistant")}</span><p>{t(lang,"chat_intro")}</p><p className="lg-muted">{copy.replyLanguage}</p><div className="lg-pill-row">{[["chat_suggest_1","Tomato early blight"],["chat_suggest_2","Apple scab symptoms"]].map(([key,query])=><button key={key} className="lg-chip-btn" disabled={busy} onClick={()=>send(query,lang)} type="button">{t(lang,key)}</button>)}</div></div>}
+          {messages.map((m,i) => {
+            const messageCopy=chatCopy(m.lang);
+            const isAI=["nvidia_ai","gemini_ai"].includes(m.source);
+            return <article key={i} lang={m.lang} className={`lg-msg ${m.from==="user"?"lg-msg-user":"lg-msg-bot"} ${m.report?"field-report-message":""}`}>
+              {m.from==="bot"&&<span className="lg-row lg-muted"><Leaf size={16}/>{t(m.lang,"chat_assistant")}</span>}
+              {m.report ? <div className="field-chat-report"><p className="lg-muted">{messageCopy.referenceOnly} · {m.report.date}</p>{m.report.sections.filter(section=>!m.evidence||section.title!==t(m.lang,"evidence_sources")).map((section,index)=><section key={index}><h3>{section.title}</h3><ul>{section.lines.map((line,n)=><li key={n}>{line}</li>)}</ul></section>)}</div> : <div>{m.text}</div>}
+              {m.from==="bot"&&m.evidence&&<EvidenceSources lang={m.lang} data={m.evidence}/>}
+              {m.from==="bot"&&<span className="lg-msg-tag">{isAI ? (["evidence_selection_only","validated_evidence_extract"].includes(m.evidence?.provider_role)? messageCopy.sourceAI : (m.source==="gemini_ai"?"Gemini":"NVIDIA") + " · "+t(m.lang,"msg_tag_ai")) : messageCopy.reportGuide}</span>}
+              {m.report&&<ReportDownload result={m.scan} lang={m.lang} guidance={[]} evidence={m.evidence} report={m.report}/>}
+              {m.from==="bot"&&m.text&&<ReadResponse text={m.text} lang={m.lang}/>}
+            </article>;
+          })}
+          {busy&&<div className="lg-msg lg-msg-bot lg-muted" role="status">{t(lang,"chat_busy")}</div>}
         </div>
-
-        <VoicePanel lang={lang} disabled={busy} value={input} onChange={setInput} onSend={()=>send()} onTranscript={value=>setInput(value.slice(0,1500))}/>
+        <VoicePanel lang={lang} disabled={busy} value={input} onChange={value=>{setInput(value);if(!value.trim())setSpeechLang(null);}} onSend={mode=>send(undefined,speechLang??mode)} onTranscript={(value,mode)=>{setInput(value.slice(0,1500));setSpeechLang(mode);}}/>
       </section>
     </div>
   );

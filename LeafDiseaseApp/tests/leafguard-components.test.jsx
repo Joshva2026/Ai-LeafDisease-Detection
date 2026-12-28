@@ -7,10 +7,10 @@ import LeafScanner from "../src/lg/pages/LeafScanner";
 import AppShell from "../src/lg/AppShell";
 import { translationKeys,t } from "../src/lg/i18n";
 
-const mocks=vi.hoisted(()=>({post:vi.fn(),resize:vi.fn(),blob:vi.fn(),add:vi.fn(),registry:null}));
-vi.mock("../src/api/api",()=>({default:{post:mocks.post},API_BASE_URL:""}));
+const mocks=vi.hoisted(()=>({post:vi.fn(),get:vi.fn(),scans:vi.fn(),resize:vi.fn(),blob:vi.fn(),add:vi.fn(),registry:null}));
+vi.mock("../src/api/api",()=>({default:{post:mocks.post,get:mocks.get},API_BASE_URL:""}));
 vi.mock("../src/utils/imageTools",()=>({resizeToCanvas:mocks.resize,canvasToBlob:mocks.blob}));
-vi.mock("../src/services/historyService",()=>({addScan:mocks.add,getScans:()=>[{id:"1"}]}));
+vi.mock("../src/services/historyService",()=>({addScan:mocks.add,getScans:mocks.scans}));
 vi.mock("../src/lg/registry",()=>({useRegistry:()=>mocks.registry}));
 const context={lang:"en",setLang:vi.fn(),user:null,historyUser:null,signOut:vi.fn()};
 const result={success:true,plant:"Tomato",disease:"Tomato___Early_blight",health_status:"Diseased",severity:"Unassessed",confidence:91,confidence_level:"High",top_predictions:[{disease:"Tomato___Early_blight",confidence:91},{disease:"Tomato___Late_blight",formatted_name:"Late blight",confidence:9}]};
@@ -20,7 +20,7 @@ beforeEach(()=>{
   mocks.registry=null;localStorage.clear();document.documentElement.removeAttribute("data-theme");
   vi.stubGlobal("matchMedia",vi.fn(()=>({matches:false,addEventListener:vi.fn(),removeEventListener:vi.fn(),addListener:vi.fn(),removeListener:vi.fn()})));
   URL.createObjectURL=vi.fn(()=> "blob:leaf");URL.revokeObjectURL=vi.fn();
-  mocks.post.mockReset();mocks.resize.mockReset();mocks.blob.mockReset();mocks.add.mockReset();
+  mocks.post.mockReset();mocks.get.mockReset();mocks.scans.mockReset();mocks.scans.mockReturnValue([{id:"1"}]);mocks.resize.mockReset();mocks.blob.mockReset();mocks.add.mockReset();
   mocks.blob.mockResolvedValue(new Blob(["data"],{type:"image/jpeg"}));mocks.add.mockReturnValue({id:"1"});
 });
 afterEach(()=>{cleanup();vi.unstubAllGlobals();});
@@ -188,7 +188,7 @@ describe("Voice controls",()=>{
     fireEvent.click(screen.getByRole("button",{name:t("en","voice_start_mic")}));
     expect(instance.lang).toBe("ta-IN");
     act(()=>instance.onresult({results:[Object.assign([{transcript:"தக்காளி இலை"}],{isFinal:true})]}));
-    expect(heard).toHaveBeenCalledWith("தக்காளி இலை");
+    expect(heard).toHaveBeenCalledWith("தக்காளி இலை","ta");
     expect(screen.getByText(t("en","voice_transcript_ready"))).toBeTruthy();
   });
   it("requires explicit model download consent before file transcription",async()=>{
@@ -213,5 +213,73 @@ describe("Voice controls",()=>{
     expect(transcribe.disabled).toBe(false);
     fireEvent.click(screen.getByRole("button",{name:"Close attachment"}));
     expect(screen.queryByRole("button",{name:"Transcribe audio"})).toBeNull();
+  });
+});
+
+describe("Standard AgroChat", ()=>{
+  it("uses Tamil for Tamil text and keeps provider consent explicit and one-shot",async()=>{
+    const {default:AgroChat}=await import("../src/lg/pages/AgroChat.jsx");
+    const signed={...context,user:{username:"owner"},historyUser:"owner",lang:"en"};
+    mocks.get.mockResolvedValue({data:{eligible:true,remaining:1}});
+    mocks.post.mockResolvedValue({data:{success:true,provider:"nvidia_ai",provider_role:"validated_evidence_extract",reply:"இலைக்கான சரிபார்க்கப்பட்ட ஆலோசனை",evidence_status:"bundled_guide_unverified",sources:[]}});
+    render(<AppContext.Provider value={signed}><HashRouter><AgroChat/></HashRouter></AppContext.Provider>);
+    const consent=await screen.findByLabelText(/Allow one free-tier NVIDIA test/);
+    fireEvent.click(consent);
+    fireEvent.change(screen.getByRole("textbox"),{target:{value:"தக்காளி முன்பருவ இலைக்கருகல் அறிகுறி என்ன?"}});
+    fireEvent.click(screen.getByRole("button",{name:t("en","chat_send")}));
+    expect(await screen.findByText("இலைக்கான சரிபார்க்கப்பட்ட ஆலோசனை")).toBeTruthy();
+    expect(mocks.post).toHaveBeenCalledWith("/api/chat",expect.objectContaining({lang:"ta",use_ai:true,disease:""}),expect.anything());
+    expect(consent.checked).toBe(false);
+    expect(screen.getByText("NVIDIA · சரிபார்க்கப்பட்ட ஆதாரத் தேர்வு")).toBeTruthy();
+  });
+  it("uses only saved scan metadata and shows detailed report + PDF without re-predicting or sending an image",async()=>{
+    const {default:AgroChat}=await import("../src/lg/pages/AgroChat.jsx");
+    const signed={...context,user:{username:"owner"},historyUser:"owner",lang:"en"};
+    mocks.scans.mockReturnValue([{...result,id:"saved-1",thumb:"data:image/jpeg;base64,PRIVATE",createdAt:"2026-12-28T10:00:00Z"}]);
+    mocks.get.mockResolvedValue({data:{eligible:false,remaining:0}});
+    mocks.post.mockResolvedValue({data:{success:true,language:"en",provider:"offline_knowledge_base",evidence_status:"bundled_guide_unverified",structured_report:{diagnosis:"Wrong identity must not be shown",summary:"Actual report summary",symptoms:["Leaf spots"],causes:["Moisture"],immediate_actions:["Inspect leaves"],prevention:["Improve airflow"],monitoring:["Monitor spread"],farmer_advice:["Consult officer"]}}});
+    render(<AppContext.Provider value={signed}><HashRouter><AgroChat/></HashRouter></AppContext.Provider>);
+    fireEvent.click(screen.getByRole("button",{name:"Latest scan report"}));
+    expect(await screen.findByText("Actual report summary")).toBeTruthy();
+    expect(screen.getByText("Monitor spread")).toBeTruthy();
+    expect(screen.getByRole("button",{name:t("en","report_download")})).toBeTruthy();
+    expect(mocks.post).toHaveBeenCalledTimes(1);
+    expect(mocks.post).toHaveBeenCalledWith("/api/ai/farmer-report",{plant:"Tomato",disease:"Tomato___Early_blight",confidence:91,lang:"en"},expect.anything());
+    expect(screen.queryByText("Wrong identity must not be shown")).toBeNull();
+  });
+  it("uses only the local screening report for low confidence, with no backend request",async()=>{
+    const {default:AgroChat}=await import("../src/lg/pages/AgroChat.jsx");
+    const signed={...context,user:{username:"owner"},historyUser:"owner",lang:"en"};
+    mocks.scans.mockReturnValue([{...result,id:"saved-low",confidence:41,confidence_level:"Low"}]);
+    mocks.get.mockResolvedValue({data:{eligible:false,remaining:0}});
+    render(<AppContext.Provider value={signed}><HashRouter><AgroChat/></HashRouter></AppContext.Provider>);
+    fireEvent.click(screen.getByRole("button",{name:"Latest scan report"}));
+    expect(await screen.findByText("This estimate is uncertain. Retake the photo before seeking treatment guidance.")).toBeTruthy();
+    expect(mocks.post).not.toHaveBeenCalled();
+    expect(screen.queryByLabelText(/Use this scan in my next message/)).toBeNull();
+  });
+});
+
+describe("Speech output fallback",()=>{
+  it("updates when local Tamil voices load asynchronously and speaks only after click",async()=>{
+    const {ReadResponse}=await import("../src/lg/voice/VoicePanel.jsx");
+    let voices=[],utterance;
+    const synth=new EventTarget();
+    synth.getVoices=()=>voices;synth.speak=vi.fn(u=>{utterance=u;u.onstart?.();});synth.cancel=vi.fn();
+    vi.stubGlobal("speechSynthesis",synth);
+    vi.stubGlobal("SpeechSynthesisUtterance",class {constructor(text){this.text=text;}});
+    render(<ReadResponse text="தக்காளி இலை" lang="ta"/>);
+    expect(screen.getByRole("button",{name:"பதிலை நகலெடு"})).toBeTruthy();
+    expect(screen.queryByRole("button",{name:"பதிலை வாசி"})).toBeNull();
+    voices=[{lang:"ta-IN",localService:false},{lang:"ta-IN",localService:true}];
+    act(()=>synth.dispatchEvent(new Event("voiceschanged")));
+    const read=await screen.findByRole("button",{name:"பதிலை வாசி"});
+    expect(synth.speak).not.toHaveBeenCalled();
+    fireEvent.click(read);
+    expect(utterance.voice.localService).toBe(true);
+    expect(utterance.lang).toBe("ta-IN");
+    expect(screen.getByRole("button",{name:"வாசிப்பை நிறுத்து"})).toBeTruthy();
+    act(()=>utterance.onend?.());
+    expect(screen.getByRole("button",{name:"பதிலை வாசி"})).toBeTruthy();
   });
 });
