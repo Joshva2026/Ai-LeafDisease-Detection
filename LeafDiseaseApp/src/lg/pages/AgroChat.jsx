@@ -21,10 +21,6 @@ export default function AgroChat() {
 function ChatWorkspace({lang,user,historyUser}) {
   const copy = chatCopy(lang);
   const [statusRecord, setStatusRecord] = useState(null);
-  const [demoDraft,setDemoDraft]=useState("");
-  const [demoCode,setDemoCode]=useState("");
-  const [demoMessage,setDemoMessage]=useState("");
-  const demoHeaders=code=>code?{"X-LeafGuard-Demo-Code":code}:undefined;
   const eligibility = user && statusRecord?.username === user.username ? statusRecord.data : null;
   const [aiConsentAccount, setAiConsentAccount] = useState(null);
   const useAi = Boolean(user && aiConsentAccount === user.username);
@@ -32,8 +28,7 @@ function ChatWorkspace({lang,user,historyUser}) {
   const latest = getScans(historyUser)[0];
   const scan = isReportable(latest) ? latest : null;
   const useScan = Boolean(scan && reportRequestPayload(scan,lang) && scanContextId && scanContextId === scan.id);
-  const refresh = (code=demoCode) => user && api.get("/api/ai/status",{timeout:8000,...(code?{headers:demoHeaders(code)}:{})}).then(({data})=>{setStatusRecord({username:user.username,data});return data;}).catch(()=>{setStatusRecord({username:user.username,data:null});return null;});
-  const unlockDemo=async()=>{const code=demoDraft.trim();if(!code||busy)return;setAiConsentAccount(null);const data=await refresh(code);if(data?.eligible){setDemoCode(code);setDemoDraft("");setDemoMessage(lang==="ta"?"AI டெமோ தயார்":"AI demo ready");}else{setDemoCode("");setDemoMessage(lang==="ta"?"டெமோ குறியீட்டை சரிபார்க்கவும்":"Demo code not accepted");}};
+  const refresh = () => user && api.get("/api/ai/status",{timeout:8000}).then(({data})=>{setStatusRecord({username:user.username,data});return data;}).catch(()=>{setStatusRecord({username:user.username,data:null});return null;});
   useEffect(()=>{let active=true;if(!user)return undefined;api.get("/api/ai/status",{timeout:8000}).then(({data})=>{if(active)setStatusRecord({username:user.username,data})}).catch(()=>{if(active)setStatusRecord({username:user.username,data:null})});return()=>{active=false};},[user]);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
@@ -85,8 +80,8 @@ function ChatWorkspace({lang,user,historyUser}) {
         if (user) {
           try {
             const history = messages.filter(m=>m.contextual!==false && typeof m.text==="string").slice(-8).map(m=>({role:m.from==="user"?"user":"assistant",content:m.text.slice(0,500)}));
-            const { data } = await api.post("/api/chat", { question, lang:answerLang, history, disease:useScan&&scan?scan.disease:"", use_ai:useAi&&eligibility?.eligible===true&&(eligibility?.remaining??0)>0 }, {signal:abort.signal, timeout:25000,...(demoCode&&useAi?{headers:demoHeaders(demoCode)}:{})});
-            if (!abort.signal.aborted) refresh(demoCode);
+            const { data } = await api.post("/api/chat", { question, lang:answerLang, history, disease:useScan&&scan?scan.disease:"", use_ai:useAi&&eligibility?.eligible===true&&(eligibility?.remaining??0)>0 }, {signal:abort.signal, timeout:25000});
+            if (!abort.signal.aborted) refresh();
             if(data?.success&&typeof data.reply === "string"&&data.reply.trim()) {
               reply = data.reply;
               evidence = data;
@@ -132,7 +127,7 @@ function ChatWorkspace({lang,user,historyUser}) {
           <details className="field-ai-details">
             <summary>{copy.consentStatus} <span>{aiStatus}</span></summary>
             <p className="lg-muted">{t(lang,"ai_status_note")}</p>
-            {user&&<><div className="field-demo-access"><label htmlFor="leaf-demo-code">{lang==="ta"?"AI டெமோ குறியீடு":"AI demo code"}</label><div><input className="lg-input" id="leaf-demo-code" type="password" autoComplete="off" maxLength={128} value={demoDraft} onChange={e=>setDemoDraft(e.target.value)} placeholder={lang==="ta"?"குறியீட்டை உள்ளிடு":"Enter demo code"}/><button className="lg-chip-btn" type="button" disabled={busy||!demoDraft.trim()} onClick={unlockDemo}>{lang==="ta"?"இயக்கு":"Unlock AI"}</button></div>{demoMessage&&<span role="status">{demoMessage}</span>}</div><button type="button" className="lg-chip-btn" onClick={()=>refresh()} disabled={busy}>{t(lang,"ai_status_refresh")}</button></>}
+            {user&&<button type="button" className="lg-chip-btn" onClick={()=>refresh()} disabled={busy}>{t(lang,"ai_status_refresh")}</button>}
           </details>
 
         </div>

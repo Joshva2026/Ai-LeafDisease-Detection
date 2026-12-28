@@ -232,25 +232,21 @@ describe("Standard AgroChat", ()=>{
     expect(consent.checked).toBe(false);
     expect(screen.getByText("NVIDIA · சரிபார்க்கப்பட்ட ஆதாரத் தேர்வு")).toBeTruthy();
   });
-  it("unlocks an authenticated demo with a memory-only code and requires per-question consent",async()=>{
+  it("uses the signed-in account eligibility directly without a demo code",async()=>{
     const {default:AgroChat}=await import("../src/lg/pages/AgroChat.jsx");
-    const signed={...context,user:{username:"reviewer"},historyUser:"reviewer",lang:"en"};
-    const code="synthetic-demo-value";
-    mocks.get.mockImplementation((_path,options)=>Promise.resolve({data:{eligible:options?.headers?.["X-LeafGuard-Demo-Code"]===code,remaining:1}}));
+    const signed={...context,user:{username:"owner-test"},historyUser:"owner-test",lang:"en"};
+    mocks.get.mockResolvedValue({data:{eligible:true,remaining:1}});
     mocks.post.mockResolvedValue({data:{success:true,provider:"nvidia_ai",provider_role:"validated_evidence_extract",reply:"Reviewed response",sources:[]}});
     render(<AppContext.Provider value={signed}><HashRouter><AgroChat/></HashRouter></AppContext.Provider>);
-    fireEvent.click(screen.getByText("Advisory settings",{exact:false}));
-    fireEvent.change(screen.getByLabelText("AI demo code"),{target:{value:code}});
-    fireEvent.click(screen.getByRole("button",{name:"Unlock AI"}));
     const consent=await screen.findByLabelText(/Allow one free-tier NVIDIA test/);
+    expect(screen.queryByLabelText("AI demo code")).toBeNull();
     expect(consent.checked).toBe(false);
     fireEvent.click(consent);
     fireEvent.change(screen.getByRole("textbox"),{target:{value:"Tomato early blight symptoms"}});
     fireEvent.click(screen.getByRole("button",{name:t("en","chat_send")}));
     expect(await screen.findByText("Reviewed response")).toBeTruthy();
-    expect(mocks.post).toHaveBeenCalledWith("/api/chat",expect.objectContaining({use_ai:true}),expect.objectContaining({headers:{"X-LeafGuard-Demo-Code":code}}));
+    expect(mocks.post).toHaveBeenCalledWith("/api/chat",expect.objectContaining({use_ai:true}),expect.not.objectContaining({headers:expect.anything()}));
     expect(consent.checked).toBe(false);
-    expect(screen.getByLabelText("AI demo code").value).toBe("");
   });
   it("uses only saved scan metadata and shows detailed report + PDF without re-predicting or sending an image",async()=>{
     const {default:AgroChat}=await import("../src/lg/pages/AgroChat.jsx");
