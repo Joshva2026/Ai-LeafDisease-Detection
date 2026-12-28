@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef, lazy, Suspense } from "react";
+import { useState, useCallback, lazy, Suspense } from "react";
 import { HashRouter, Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
 import { AppProvider } from "./lg/AppContext";
 import { useApp } from "./lg/useApp";
@@ -23,15 +23,6 @@ function IntroGate({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [playing, setPlaying] = useState(() => location.pathname === "/");
-  const initialEntry = useRef(true);
-  useEffect(() => {
-    if (!initialEntry.current) return;
-    initialEntry.current = false;
-    // Prepare the actual destination behind the cover so a guest never sees
-    // a flash of Home during exit. Direct task routes remain untouched.
-    if (location.pathname === "/" && !user) navigate("/login", { replace: true });
-  }, [location.pathname, navigate, user]);
-
   const finish = useCallback(() => {
     setPlaying(false);
     // Only the home page is redirected; a deep link (e.g. the disease guide) opens where it points.

@@ -302,7 +302,7 @@ describe("Speech output fallback",()=>{
 
 describe("Botanical entrance and task routes",()=>{
   afterEach(()=>window.history.replaceState(null,"","/#/"));
-  it("keeps the covered route inert without introducing a layout box, then opens guest login on skip",async()=>{
+  it("keeps the covered route inert without introducing a layout box, then opens guest login only after explicitly tapping",async()=>{
     const {default:App}=await import("../src/App.jsx");
     window.history.replaceState(null,"","/#/");
     mocks.get.mockResolvedValue({data:{success:false}});
@@ -314,11 +314,18 @@ describe("Botanical entrance and task routes",()=>{
       expect(intro.querySelector(".lg-intro-leaf-fallback")).toBeTruthy();
       const route=container.querySelector("[inert]");
       expect(route?.style.display).toBe("contents");
-      expect(window.location.hash).toBe("#/login");
-      fireEvent.click(screen.getByRole("button",{name:t("en","intro_skip")}));
+      expect(window.location.hash).toBe("#/");
+      expect(screen.queryByRole("button",{name:t("en","intro_skip")})).toBeNull();
+      const open=await screen.findByRole("button",{name:t("en","intro_skip")},{timeout:3000});
+      // No automatic dismissal once the leaf has landed.
+      await act(async()=>{await new Promise(resolve=>setTimeout(resolve,700));});
+      expect(window.location.hash).toBe("#/");
+      expect(container.querySelector(".lg-intro")).toBeTruthy();
+      fireEvent.click(open);
       await waitFor(()=>expect(container.querySelector(".lg-intro")).toBeNull());
       expect(container.querySelector("[inert]")).toBeNull();
-      expect(await screen.findByRole("heading",{name:t("en","auth_welcome")})).toBeTruthy();
+      expect(window.location.hash).toBe("#/login");
+      expect(await screen.findByRole("heading",{name:t("en","auth_welcome")},{timeout:5000})).toBeTruthy();
     } finally { canvasContext.mockRestore(); }
   });
   it("opens a direct chat link without a splash, redirect or layout wrapper box",async()=>{

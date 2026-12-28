@@ -1,4 +1,4 @@
-/* Brief full-screen botanical film: a photograph-textured curved mesh rises
+/* Brief full-screen botanical film: a photograph-textured curved mesh descends
    from the centre, on a subdued, photographic forest field. */
 .lg-intro {
   position:fixed; inset:0; z-index:200; overflow:hidden; isolation:isolate;
@@ -39,10 +39,12 @@
 .lg-intro-leaf-canvas[data-rendered="true"] + .lg-intro-leaf-fallback { opacity:0; visibility:hidden; }
 .lg-intro-leaf-fallback {
   object-fit:contain; transform-origin:20% 80%; transform:scale(.95);
-  animation:lg-leaf-fallback-rise 1.45s cubic-bezier(.19,.82,.28,1) both;
+  animation:lg-leaf-fallback-fall 1.45s cubic-bezier(.19,.82,.28,1) both;
 }
-@keyframes lg-leaf-fallback-rise {
-  from { transform:perspective(760px) translateY(47%) rotateY(-38deg) rotateX(17deg) scale(.90); opacity:0; }
+@keyframes lg-leaf-fallback-fall {
+  from { transform:perspective(760px) translateY(-125%) rotateY(38deg) rotateX(-17deg) scale(.90); opacity:0; }
+  60% { transform:perspective(760px) translateY(-20%) rotateY(-12deg) rotateX(5deg) scale(.95); opacity:1; }
+  87% { transform:perspective(760px) translateY(2%) rotateY(3deg) rotateX(-2deg) scale(.95); opacity:1; }
   to { transform:perspective(760px) translateY(0) rotateY(0) rotateX(0) scale(.95); opacity:1; }
 }
 .lg-intro-brand { text-align:center; padding:0 4px clamp(18px,3vh,34px); animation:lg-intro-caption-in .68s .30s cubic-bezier(.22,.66,.23,1) both; }
@@ -63,6 +65,8 @@
   color:#13291d; background:#d7f38d; font-family:inherit; font-size:13px; font-weight:700;
   cursor:pointer; text-decoration:none; white-space:normal; text-align:center;
 }
+.lg-intro .lg-intro-skip[data-ready="false"] { visibility:hidden; pointer-events:none; }
+.lg-intro .lg-intro-skip[data-ready="true"] { animation:lg-intro-caption-in .32s ease-out both; }
 .lg-intro .lg-intro-skip:focus-visible { outline:2px solid #fffef5; outline-offset:4px; }
 @media (max-width:600px) {
   .lg-intro { padding-inline:21px; }
@@ -84,5 +88,5 @@
   .lg-intro-bottom { padding-top:7px; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .lg-intro-leaf-fallback,.lg-intro-brand { animation:none!important; }
+  .lg-intro-leaf-fallback,.lg-intro-brand,.lg-intro .lg-intro-skip { animation:none!important; }
 }

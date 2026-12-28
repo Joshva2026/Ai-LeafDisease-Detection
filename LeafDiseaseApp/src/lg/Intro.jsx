@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Leaf } from "lucide-react";
 import { t } from "./i18n";
@@ -7,27 +7,31 @@ import LeafReveal from "./LeafReveal";
 import "./intro.css";
 
 // A brief cinematic, dimensional leaf reveal; no media download or waiting for
-// GPU initialization. Continue and Escape are available immediately.
-const TOTAL_MS = 1840;
+// GPU initialization. Opening is always an explicit action; Escape is available immediately.
+const SETTLE_MS = 1540;
 export default function Intro({ onDone }) {
   const { lang } = useApp();
   const reduce = useReducedMotion();
   const [show, setShow] = useState(true);
+  const [ready, setReady] = useState(Boolean(reduce));
+  const button = useRef(null);
+  const dialog = useRef(null);
   useEffect(() => {
-    const timer = setTimeout(() => setShow(false), reduce ? 0 : TOTAL_MS);
+    const timer = setTimeout(() => setReady(true), reduce ? 0 : SETTLE_MS);
     return () => clearTimeout(timer);
   }, [reduce]);
+  useEffect(() => { (ready ? button.current : dialog.current)?.focus({preventScroll:true}); }, [ready]);
 
   return (
     <AnimatePresence onExitComplete={onDone}>
       {show && (
         <motion.div
-          key="intro"
+          key="intro" ref={dialog}
           className="lg-intro"
-          role="dialog" aria-modal="true" aria-label={t(lang,"brand")}
+          role="dialog" aria-modal="true" aria-label={t(lang,"brand")} tabIndex={-1}
           onKeyDown={e => {
             if (e.key === "Escape") setShow(false);
-            if (e.key === "Tab") { e.preventDefault(); e.currentTarget.querySelector("button")?.focus(); }
+            if (e.key === "Tab") { e.preventDefault(); if (ready) button.current?.focus(); }
           }}
           initial={{opacity:1}}
           animate={{opacity:1}}
@@ -49,7 +53,7 @@ export default function Intro({ onDone }) {
           </div>
           <footer className="lg-intro-bottom">
             <span>{t(lang,"hero_caption")}</span>
-            <button type="button" className="lg-intro-skip" autoFocus onClick={() => setShow(false)}>
+            <button type="button" className="lg-intro-skip" ref={button} disabled={!ready} aria-hidden={!ready} data-ready={ready} onClick={() => setShow(false)}>
               {t(lang,"intro_skip")} <ArrowRight size={18} aria-hidden="true"/>
             </button>
           </footer>

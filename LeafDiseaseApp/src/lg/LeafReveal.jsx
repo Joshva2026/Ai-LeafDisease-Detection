@@ -55,11 +55,14 @@ const VERT = `
     return p;
   }
   void main() {
-    float t = u_time*u_time*(3.0-2.0*u_time);
-    float curl = mix(.68, .06, t);
-    float yaw = mix(-.87, .08, t);
-    float pitch = mix(.40, -.07, t);
-    float roll = mix(-.16, .015, t);
+    // Gravity accelerates the descent, air resistance eases the landing;
+    // diminishing flutter rolls the blade about its midrib during the fall.
+    float t = smoothstep(0.0,.88,u_time);
+    float flutter = sin(u_time*9.0) * (1.0-t);
+    float curl = mix(.62, .06, t) + .09*flutter;
+    float yaw = mix(.85, .08, t) + .24*flutter;
+    float pitch = mix(-.38, -.07, t) + .17*flutter;
+    float roll = mix(.21, .015, t) - .13*flutter;
     vec3 p = rotate(surface(a_uv, curl), yaw, pitch, roll);
     vec3 dx = rotate(surface(a_uv+vec2(.003, 0.0),curl),yaw,pitch,roll)-p;
     vec3 dy = rotate(surface(a_uv+vec2(0.0,.003),curl),yaw,pitch,roll)-p;
@@ -68,8 +71,11 @@ const VERT = `
     v_light = .72 + .31 * max(0.0, dot(normal, normalize(vec3(-.45,.70,1.0))));
     float perspective = 3.5 / (3.5 - p.z);
     vec2 pos = vec2(.88 * p.x, 1.18 * p.y) * perspective;
-    pos.y += mix(-.80, .02, t);
-    pos.x += mix(.13, -.015, t);
+    float fall = u_time;
+    float gravity = smoothstep(0.0,.86,fall);
+    float landing = sin(3.14159*clamp((u_time-.86)/.14,0.0,1.0))*.035;
+    pos.y += mix(1.90, .02, gravity) - landing;
+    pos.x += mix(-.09, -.015, t) + .075*flutter;
     gl_Position = vec4(pos, -p.z * .1, 1.0);
     v_uv = a_uv;
   }`;
@@ -162,7 +168,7 @@ export default function LeafReveal({ enabled = true }) {
     photo.onload = () => {
       if (disposed) return;
       try {
-        gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: false, antialias: true, powerPreference: "low-power" });
+        gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: false, antialias: true, preserveDrawingBuffer: true, powerPreference: "low-power" });
         if (!gl) return;
         vertex = compile(gl,gl.VERTEX_SHADER,VERT); fragment = compile(gl,gl.FRAGMENT_SHADER,FRAG);
         program = gl.createProgram(); gl.attachShader(program,vertex); gl.attachShader(program,fragment); gl.linkProgram(program);
