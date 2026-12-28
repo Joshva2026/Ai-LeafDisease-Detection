@@ -299,3 +299,39 @@ describe("Speech output fallback",()=>{
     expect(screen.getByRole("button",{name:"பதிலை வாசி"})).toBeTruthy();
   });
 });
+
+describe("Botanical entrance and task routes",()=>{
+  afterEach(()=>window.history.replaceState(null,"","/#/"));
+  it("keeps the covered route inert without introducing a layout box, then opens guest login on skip",async()=>{
+    const {default:App}=await import("../src/App.jsx");
+    window.history.replaceState(null,"","/#/");
+    mocks.get.mockResolvedValue({data:{success:false}});
+    // JSDOM does not provide WebGL; the decorative fallback must remain safe.
+    const canvasContext=vi.spyOn(HTMLCanvasElement.prototype,"getContext").mockReturnValue(null);
+    try {
+      const {container}=render(<App/>);
+      const intro=screen.getByRole("dialog",{name:t("en","brand")});
+      expect(intro.querySelector(".lg-intro-leaf-fallback")).toBeTruthy();
+      const route=container.querySelector("[inert]");
+      expect(route?.style.display).toBe("contents");
+      expect(window.location.hash).toBe("#/login");
+      fireEvent.click(screen.getByRole("button",{name:t("en","intro_skip")}));
+      await waitFor(()=>expect(container.querySelector(".lg-intro")).toBeNull());
+      expect(container.querySelector("[inert]")).toBeNull();
+      expect(await screen.findByRole("heading",{name:t("en","auth_welcome")})).toBeTruthy();
+    } finally { canvasContext.mockRestore(); }
+  });
+  it("opens a direct chat link without a splash, redirect or layout wrapper box",async()=>{
+    const {default:App}=await import("../src/App.jsx");
+    window.history.replaceState(null,"","/#/chat");
+    mocks.get.mockResolvedValue({data:{success:false}});
+    const {container}=render(<App/>);
+    expect(await screen.findByRole("heading",{name:t("en","chat_title")})).toBeTruthy();
+    expect(window.location.hash).toBe("#/chat");
+    expect(container.querySelector(".lg-intro")).toBeNull();
+    expect(container.querySelector("[inert]")).toBeNull();
+    expect(container.firstElementChild?.style.display).toBe("contents");
+    expect(container.querySelector(".field-chat-standard")).toBeTruthy();
+    expect(screen.getByRole("textbox")).toBeTruthy();
+  });
+});

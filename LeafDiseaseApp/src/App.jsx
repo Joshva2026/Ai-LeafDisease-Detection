@@ -1,4 +1,4 @@
-import { useState, useCallback, lazy, Suspense } from "react";
+import { useState, useCallback, useEffect, useRef, lazy, Suspense } from "react";
 import { HashRouter, Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
 import { AppProvider } from "./lg/AppContext";
 import { useApp } from "./lg/useApp";
@@ -17,12 +17,20 @@ const Records = lazy(() => import("./lg/pages/Records"));
 const Login = lazy(() => import("./lg/pages/Login"));
 const Profile = lazy(() => import("./lg/pages/Profile"));
 
-// Shown on every app open: the cinematic intro, then the sign-in page (or home if already signed in).
+// Show the brief brand reveal when entering the root page, not when opening a direct task link.
 function IntroGate({ children }) {
   const { user } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(() => location.pathname === "/");
+  const initialEntry = useRef(true);
+  useEffect(() => {
+    if (!initialEntry.current) return;
+    initialEntry.current = false;
+    // Prepare the actual destination behind the cover so a guest never sees
+    // a flash of Home during exit. Direct task routes remain untouched.
+    if (location.pathname === "/" && !user) navigate("/login", { replace: true });
+  }, [location.pathname, navigate, user]);
 
   const finish = useCallback(() => {
     setPlaying(false);
@@ -35,7 +43,7 @@ function IntroGate({ children }) {
   return (
     <>
       {playing && <Intro onDone={finish} />}
-      {children}
+      <div style={{display: "contents"}} inert={playing ? true : undefined}>{children}</div>
     </>
   );
 }

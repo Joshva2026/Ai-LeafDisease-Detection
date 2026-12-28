@@ -1,62 +1,88 @@
+/* Brief full-screen botanical film: a photograph-textured curved mesh rises
+   from the centre, on a subdued, photographic forest field. */
 .lg-intro {
-  position: fixed; inset: 0; z-index: 200; overflow: hidden;
-  display: grid; place-items: center;
-  background:
-    radial-gradient(900px 600px at 50% 35%, #15803d 0%, #0b3d1f 55%, #051a0e 100%);
-  color: #ecfdf3; cursor: pointer;
+  position:fixed; inset:0; z-index:200; overflow:hidden; isolation:isolate;
+  box-sizing:border-box;
+  display:grid; grid-template-rows:auto minmax(0,1fr) auto auto;
+  padding:max(24px,env(safe-area-inset-top)) clamp(22px,5.6vw,90px) max(24px,env(safe-area-inset-bottom));
+  color:#fffef5; background:#08150e;
+  font-family:"Atkinson Hyperlegible","LG Tamil",sans-serif;
 }
-.lg-intro-glow {
-  position: absolute; width: 60vmin; height: 60vmin; border-radius: 50%;
-  background: radial-gradient(circle, rgba(74,222,128,0.35), transparent 70%);
-  filter: blur(20px); animation: lg-breathe 4s ease-in-out infinite;
+.lg-intro-landscape {
+  position:absolute; inset:0; z-index:-2;
+  background:linear-gradient(180deg,#08170dca 3%,#0c2518a0 46%,#08150ef5 100%),url("/assets/field-specimen.webp") 50% 55%/cover;
+  opacity:.7; transform:scale(1.03);
 }
-@keyframes lg-breathe { 0%,100% { transform: scale(0.9); opacity: .6 } 50% { transform: scale(1.1); opacity: 1 } }
-
-.lg-intro-particle {
-  position: absolute; bottom: -20px; border-radius: 50%;
-  background: rgba(134, 239, 172, 0.55); animation: lg-rise linear infinite; opacity: 0;
+.lg-intro::after {
+  content:""; position:absolute; inset:0; pointer-events:none; z-index:-1;
+  background:radial-gradient(ellipse at 50% 30%,#6a98431c 0%,transparent 58%),linear-gradient(90deg,#08150e8c,transparent 20% 80%,#08150e8c);
 }
-@keyframes lg-rise {
-  0% { transform: translateY(0) translateX(0); opacity: 0; }
-  15% { opacity: .9; }
-  100% { transform: translateY(-110vh) translateX(40px); opacity: 0; }
+.lg-intro-top {
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  padding-bottom:14px; border-bottom:1px solid #c6e39c40;
+  font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:.10em; color:#dce9ce;
 }
-
-.lg-intro-stage { position: relative; display: grid; justify-items: center; gap: 14px; padding: 24px; text-align: center; }
-.lg-intro-mark { position: relative; width: 150px; height: 150px; overflow: hidden; border-radius: 36px;
-  background: rgba(255,255,255,0.06); border: 1px solid rgba(134,239,172,0.25); display: grid; place-items: center;
-  box-shadow: 0 0 60px rgba(74,222,128,0.25); }
-.lg-intro-svg { width: 104px; height: 104px; }
-.lg-intro-beam {
-  position: absolute; left: 0; right: 0; height: 3px;
-  background: linear-gradient(90deg, transparent, #bbf7d0, transparent);
-  box-shadow: 0 0 18px #4ade80;
+.lg-intro-top-mark { width:35px; height:35px; flex:none; display:grid; place-items:center; color:#d7f38d; border:1px solid #d7f38d75; border-radius:50%; }
+.lg-intro-stage { position:relative; min-height:0; overflow:hidden; }
+.lg-intro-light { position:absolute; inset:0; background:radial-gradient(ellipse at 48% 50%,#6a9c4b20 0%,transparent 62%); pointer-events:none; }
+.lg-intro-figure {
+  position:absolute; left:50%; top:50%;
+  width:min(100%,800px,calc((100svh - 215px)*1.27)); aspect-ratio:4/3;
+  transform:translate(-50%,-48%); overflow:hidden;
+  -webkit-mask-image:linear-gradient(to bottom,#000 88%,transparent 100%); mask-image:linear-gradient(to bottom,#000 88%,transparent 100%);
 }
-.lg-intro-ring { position: absolute; inset: 0; border-radius: 36px; border: 2px solid #4ade80; }
-
-.lg-intro-name {
-  margin: 8px 0 0; font-size: clamp(34px, 7vw, 56px); font-weight: 800; letter-spacing: -0.01em;
-  background: linear-gradient(90deg, #ffffff, #bbf7d0 60%, #4ade80);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
+.lg-intro-leaf-canvas,.lg-intro-leaf-fallback {
+  position:absolute; inset:0; width:100%; height:100%; pointer-events:none;
 }
-.lg-intro-tagline { margin: 0; font-size: 16px; color: #bbf7d0; display: flex; gap: 8px; align-items: center; justify-content: center; font-family: "LG Tamil", system-ui, sans-serif; }
-.lg-intro-icons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
-.lg-intro-icons span {
-  display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
-  background: rgba(255,255,255,0.08); border: 1px solid rgba(134,239,172,0.25); font-size: 13px; font-weight: 600; color: #dcfce7;
+.lg-intro-leaf-canvas { opacity:0; }
+.lg-intro-leaf-canvas[data-rendered="true"] { opacity:1; }
+.lg-intro-leaf-canvas[data-rendered="true"] + .lg-intro-leaf-fallback { opacity:0; visibility:hidden; }
+.lg-intro-leaf-fallback {
+  object-fit:contain; transform-origin:20% 80%; transform:scale(.95);
+  animation:lg-leaf-fallback-rise 1.45s cubic-bezier(.19,.82,.28,1) both;
 }
-.lg-intro-skip { position: absolute; bottom: 28px; font-size: 12px; color: rgba(220,252,231,0.6); letter-spacing: 0.08em; }
-@media (prefers-reduced-motion: reduce) {
-  .lg-intro-particle, .lg-intro-glow { animation: none; }
+@keyframes lg-leaf-fallback-rise {
+  from { transform:perspective(760px) translateY(47%) rotateY(-38deg) rotateX(17deg) scale(.90); opacity:0; }
+  to { transform:perspective(760px) translateY(0) rotateY(0) rotateX(0) scale(.95); opacity:1; }
 }
-
-/* Restored studio intro palette. */
-.lg-intro{color:#fffef5;background:linear-gradient(90deg,#0b2114f2,#17392bd6),url(/assets/field-specimen.webp) 50%/cover}
-.lg-intro-name{letter-spacing:-.055em;color:#fffef5;background:0 0;font-family:Literata,LG Tamil,Georgia,serif;font-weight:400}
-.lg-intro-mark{box-shadow:none;background:#17392b;border-color:#a8c88c;border-radius:50%}
-.lg-intro-ring{border-color:#d7f38d;border-radius:50%}
-.lg-intro-beam{box-shadow:none;background:linear-gradient(90deg,#0000,#d7f38d,#0000)}
-.lg-intro-tagline{color:#d7f38d;font-family:Atkinson Hyperlegible,LG Tamil,sans-serif;font-size:14px}
-.lg-intro-icons span{background:#1b3c2b;border-color:#8fa78855;border-radius:5px}
-.lg-intro-glow,.lg-intro-particle{display:none}
-.lg-intro-skip{color:#fffef5;cursor:pointer;background:#17392b;border:1px solid #9bac92;border-radius:7px;min-height:44px;padding:12px 20px}
+.lg-intro-brand { text-align:center; padding:0 4px clamp(18px,3vh,34px); animation:lg-intro-caption-in .68s .30s cubic-bezier(.22,.66,.23,1) both; }
+.lg-intro-brand h1 {
+  color:#fffef5; font-family:Literata,"LG Tamil",Georgia,serif; font-weight:400;
+  letter-spacing:-.075em; font-size:clamp(49px,8.5vw,106px); line-height:1.05; margin:0 0 9px;
+}
+.lg-intro-brand p { color:#cdddbd; margin:0; font-size:clamp(13px,1.6vw,18px); line-height:1.45; font-weight:400; }
+@keyframes lg-intro-caption-in { from { opacity:0; transform:translateY(13px); } to { opacity:1; transform:translateY(0); } }
+.lg-intro-bottom {
+  display:flex; justify-content:space-between; align-items:center; gap:12px;
+  border-top:1px solid #c6e39c40; padding-top:15px;
+}
+.lg-intro-bottom>span { color:#d5e4c7; text-transform:uppercase; font-size:11px; letter-spacing:.09em; line-height:1.4; }
+.lg-intro .lg-intro-skip {
+  min-height:44px; min-width:44px; flex:none; display:inline-flex; align-items:center; justify-content:center; gap:11px;
+  padding:10px 15px; border:1px solid #d7f38d; border-radius:7px;
+  color:#13291d; background:#d7f38d; font-family:inherit; font-size:13px; font-weight:700;
+  cursor:pointer; text-decoration:none; white-space:normal; text-align:center;
+}
+.lg-intro .lg-intro-skip:focus-visible { outline:2px solid #fffef5; outline-offset:4px; }
+@media (max-width:600px) {
+  .lg-intro { padding-inline:21px; }
+  .lg-intro-top { padding-bottom:12px; font-size:10px; }
+  .lg-intro-figure { width:min(124%,620px,calc((100svh - 210px)*1.27)); transform:translate(-50%,-49%); }
+  .lg-intro-brand { padding-bottom:23px; }
+  .lg-intro-brand h1 { font-size:clamp(43px,12vw,68px); }
+  .lg-intro-bottom>span { max-width:46%; font-size:10px; }
+  .lg-intro .lg-intro-skip { max-width:54%; font-size:12px; }
+}
+@media (max-height:440px) and (orientation:landscape) {
+  .lg-intro { grid-template-rows:auto minmax(0,1fr) auto; padding-block:11px; }
+  .lg-intro-top { padding-bottom:5px; }
+  .lg-intro-top-mark { width:27px; height:27px; }
+  .lg-intro-stage { grid-area:2/1; }
+  .lg-intro-figure { width:min(46%,calc((100svh - 100px)*1.25)); left:32%; transform:translate(-50%,-50%); }
+  .lg-intro-brand { grid-area:2/1; align-self:center; justify-self:end; width:45%; padding:0 0 0 10px; }
+  .lg-intro-brand h1 { font-size:clamp(28px,5.8vw,51px); }
+  .lg-intro-bottom { padding-top:7px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .lg-intro-leaf-fallback,.lg-intro-brand { animation:none!important; }
+}
