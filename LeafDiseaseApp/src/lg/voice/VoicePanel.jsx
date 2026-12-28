@@ -1,11 +1,12 @@
-import { useEffect,useRef,useState } from 'react';
-import { Mic,MicOff,FileAudio,StopCircle,Volume2 } from 'lucide-react';
+import { useEffect,useRef,useState,useId } from 'react';
+import { Mic,MicOff,FileAudio,StopCircle,Volume2,Paperclip,Send,X } from 'lucide-react';
 import { t } from '../i18n';
 import { voiceLanguage,decodeAudio,validateAudio,matchingVoice } from './audio';
 
 const extra={en:{upload:'Transcribe an audio file',consent:'I agree to download the free speech model. Tamil uses a larger model (about 80 MB plus runtime); English uses a smaller model. Review the transcript for errors. Audio remains on this device.',choose:'Choose audio, then transcribe',selected:'Audio file selected',working:'Transcribing locally…',download:'Downloading speech model',invalid:'Choose a supported audio file up to 10 MB.',duration:'Audio must be 30 seconds or shorter.',failed:'Unable to transcribe this audio on this device. Try a shorter clip or type your question.',empty:'No speech was recognized. Try again.',cancel:'Cancel transcription',read:'Read response',stop:'Stop reading',noVoice:'No matching speech voice is installed. Read the text instead.'},ta:{upload:'ஒலிக் கோப்பை உரையாக மாற்று',consent:'இலவச குரல் மாதிரியைப் பதிவிறக்க ஒப்புக்கொள்கிறேன். தமிழ் மாதிரி சுமார் 80 MB மற்றும் இயக்கக் கோப்புகள்; ஆங்கில மாதிரி சிறியது. உரையைச் சரிபார்க்கவும். ஒலி இந்தச் சாதனத்திலேயே இருக்கும்.',choose:'ஒலிக் கோப்பைத் தேர்ந்தெடுத்து உரையாக்கவும்',selected:'ஒலிக் கோப்பு தேர்ந்தெடுக்கப்பட்டது',working:'சாதனத்தில் உரையாக்கப்படுகிறது…',download:'குரல் மாதிரி பதிவிறக்கம்',invalid:'10 MB வரை ஆதரிக்கப்படும் ஒலிக் கோப்பைத் தேர்ந்தெடுக்கவும்.',duration:'ஒலி 30 விநாடிகளுக்குள் இருக்க வேண்டும்.',failed:'இந்தச் சாதனத்தில் ஒலியை உரையாக்க முடியவில்லை. சிறிய ஒலியை முயற்சிக்கவும் அல்லது தட்டச்சு செய்யவும்.',empty:'பேச்சு கண்டறியப்படவில்லை. மீண்டும் முயற்சிக்கவும்.',cancel:'உரையாக்கத்தை ரத்து செய்',read:'பதிலை வாசி',stop:'வாசிப்பை நிறுத்து',noVoice:'இந்த மொழிக்கான குரல் நிறுவப்படவில்லை. உரையைப் படிக்கவும்.'}};
-export function VoicePanel({lang,onTranscript,disabled}){
+export function VoicePanel({lang,onTranscript,disabled,value="",onChange,onSend}){
   const [mode,setMode]=useState(lang),[mic,setMic]=useState(false),[status,setStatus]=useState(''),[file,setFile]=useState(null),[consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[progress,setProgress]=useState('');
+  const [attachments,setAttachments]=useState(false); const attachmentId=useId();
   const recognition=useRef(null),worker=useRef(null),timer=useRef(null),sequence=useRef(0); const x=extra[lang==='ta'?'ta':'en'];
   const stopWorker=()=>{sequence.current++;clearTimeout(timer.current);worker.current?.terminate();worker.current=null;};
   useEffect(()=>()=>{sequence.current++;clearTimeout(timer.current);worker.current?.terminate();recognition.current?.abort();},[]);
@@ -28,7 +29,32 @@ export function VoicePanel({lang,onTranscript,disabled}){
       w.onerror=()=>finish(x.failed);w.postMessage({type:'transcribe',lang:mode,audio},[audio.buffer]);
     } catch(error){finish(error.message==='duration'?x.duration:x.failed);}
   };
-  return <section className="field-voice-panel" aria-label={t(lang,'voice_heading')}><div className="field-voice-heading"><strong><Mic size={17}/> {t(lang,'voice_heading')}</strong><div className="field-voice-language" role="group" aria-label={t(lang,'language')}><button disabled={mic||busy} type="button" aria-pressed={mode==='en'} onClick={()=>{setMode('en');setConsent(false);}}>English</button><button disabled={mic||busy} type="button" aria-pressed={mode==='ta'} onClick={()=>{setMode('ta');setConsent(false);}}>தமிழ்</button></div></div><button className="lg-btn lg-btn-ghost field-mic-button" type="button" disabled={disabled||busy} onClick={micToggle}>{mic?<MicOff size={18}/>:<Mic size={18}/>} {t(lang,mic?'voice_stop_mic':'voice_start_mic')}</button><p className="lg-muted">{t(lang,'voice_privacy')}</p><div className="lg-field"><strong><FileAudio size={18}/> {x.upload}</strong><input className="lg-input" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm,.flac" aria-label={x.choose} disabled={busy||mic} onChange={e=>{const f=e.target.files?.[0];setFile(validateAudio(f)?f:null);setStatus(validateAudio(f)?x.selected:x.invalid);}}/><label><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/> {x.consent}</label><button className="lg-btn lg-btn-ghost" type="button" disabled={!consent||!file||busy||mic||disabled} onClick={transcribe}>{x.choose}</button>{busy&&<button className="lg-btn lg-btn-ghost" type="button" onClick={()=>{stopWorker();setBusy(false);setProgress('');setStatus(t(lang,'voice_stopped'));}}><StopCircle size={16}/>{x.cancel}</button>}</div><p className="field-voice-status" role="status" aria-live="polite">{progress||status}</p></section>;
+  const isTamil=lang==='ta';
+  const attachLabel=isTamil?'ஒலிக் கோப்பு இணை':'Attach audio';
+  const stopTranscription=()=>{stopWorker();setBusy(false);setProgress('');setStatus(t(lang,'voice_stopped'));};
+  return <section className="field-voice-panel" aria-label={t(lang,'voice_heading')}>
+    {attachments&&<div className="field-attachment-panel" id={attachmentId}>
+      <div className="field-attachment-title"><strong><FileAudio size={18}/>{x.upload}</strong><button className="field-icon-btn" type="button" aria-label={isTamil?'மூடு':'Close attachment'} disabled={busy} onClick={()=>setAttachments(false)}><X size={18}/></button></div>
+      <input className="lg-input" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm,.flac" aria-label={isTamil?'ஒலிக் கோப்பைத் தேர்ந்தெடு':'Choose audio file'} disabled={busy||mic||disabled} onChange={e=>{const f=e.target.files?.[0];setFile(validateAudio(f)?f:null);setStatus(validateAudio(f)?x.selected:x.invalid);}}/>
+      {file&&<span className="field-file-name">{file.name}</span>}
+      <label className="field-consent"><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/>{x.consent}</label>
+      <div className="field-attachment-actions"><button className="lg-btn lg-btn-ghost" type="button" disabled={!consent||!file||busy||mic||disabled} onClick={transcribe}>{isTamil?'உரையாக மாற்று':'Transcribe audio'}</button>{busy&&<button className="lg-btn lg-btn-ghost" type="button" onClick={stopTranscription}><StopCircle size={16}/>{x.cancel}</button>}</div>
+    </div>}
+    <form className="field-composer" onSubmit={e=>{e.preventDefault();if(!busy&&!mic&&!disabled&&value.trim())onSend?.();}}>
+      {onChange&&<textarea className="field-composer-input" value={value} rows={2} maxLength={1500} onChange={e=>onChange(e.target.value)} placeholder={t(lang,'chat_placeholder')} aria-label={t(lang,'chat_placeholder')}/>}
+      <div className="field-composer-tools">
+        <div className="field-tool-group">
+          <button className="field-icon-btn" type="button" disabled={disabled||busy||mic} aria-label={attachLabel} aria-expanded={attachments} aria-controls={attachments?attachmentId:undefined} title={attachLabel} onClick={()=>setAttachments(v=>!v)}><Paperclip size={20}/></button>
+          <button className={`field-icon-btn field-mic-button ${mic?'is-listening':''}`} type="button" disabled={disabled||busy} aria-label={t(lang,mic?'voice_stop_mic':'voice_start_mic')} title={t(lang,mic?'voice_stop_mic':'voice_start_mic')} onClick={micToggle}>{mic?<MicOff size={20}/>:<Mic size={20}/>}</button>
+          <div className="field-voice-language" role="group" aria-label={t(lang,'language')}><button disabled={mic||busy||disabled} type="button" aria-pressed={mode==='en'} onClick={()=>{setMode('en');setConsent(false);}}>English</button><button disabled={mic||busy||disabled} type="button" aria-pressed={mode==='ta'} onClick={()=>{setMode('ta');setConsent(false);}}>தமிழ்</button></div>
+        </div>
+        {onSend&&<button className="field-send-button" aria-label={t(lang,'chat_send')} title={t(lang,'chat_send')} type="submit" disabled={disabled||busy||mic||!value.trim()}><Send size={19}/><span>{t(lang,'chat_send')}</span></button>}
+      </div>
+    </form>
+    <p className="lg-muted field-voice-privacy">{t(lang,'voice_privacy')}</p>
+    <p className="field-voice-status" role="status" aria-live="polite">{progress||status}</p>
+  </section>;
+
 }
 export function ReadResponse({text,lang}){
   const [speaking,setSpeaking]=useState(false),[status,setStatus]=useState(''); const s=useRef(null),x=extra[lang==='ta'?'ta':'en'];

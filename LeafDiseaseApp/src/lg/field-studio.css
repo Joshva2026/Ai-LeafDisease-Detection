@@ -424,3 +424,50 @@ html[lang=ta] :is(.field-home-shell,.orchard-shell) .lg-nav .field-nav-short{dis
 .field-voice-panel .lg-field input[type=checkbox], .field-ai-status input[type=checkbox] { margin:4px 0 0; flex:none; accent-color:var(--lg-green); }
 .field-voice-panel .lg-field strong { display:flex; align-items:center; gap:8px; }
 .field-voice-panel .lg-input[type=file] { width:100%; min-width:0; }
+
+/* AgroBot: independent chat scroll and a single responsive composer. */
+.field-chat{max-width:1040px;margin-inline:auto;min-width:0}
+.field-chat .field-chat-box{width:100%;margin:0 auto;display:flex;flex-direction:column;min-width:0;overflow:visible}
+.field-chat .field-ai-status{margin:16px 18px 0;max-width:100%;overflow-wrap:anywhere}
+.field-chat .lg-chat{padding:20px;min-height:220px!important;max-height:min(44svh,460px);overscroll-behavior:contain;overflow:auto;min-width:0;grid-auto-rows:max-content}
+.field-chat .lg-msg{min-width:0;overflow-wrap:anywhere;max-width:88%}
+.field-chat .lg-pill-row{padding:0 18px;margin:0!important;gap:8px;min-width:0}
+.field-chat .lg-pill-row .lg-chip-btn{white-space:normal;max-width:100%;text-align:left}
+.field-chat .field-voice-panel{background:none;border:0;border-radius:0;border-top:1px solid var(--lg-line);margin:15px 0 0;padding:13px 18px 18px;min-width:0}
+.field-composer{display:grid;gap:7px;min-width:0;background:var(--lg-card);border:1px solid var(--lg-control-line,var(--lg-line));border-radius:16px;padding:10px;box-shadow:0 3px 12px #162b1b0c}
+.field-composer:focus-within{border-color:var(--lg-green)}
+.field-composer-input{display:block;background:transparent;color:var(--lg-ink);width:100%;min-width:0;max-height:140px;min-height:54px;resize:vertical;border:0;outline:0;padding:6px;font:inherit;line-height:1.45}
+.field-composer-tools,.field-tool-group{display:flex;align-items:center;gap:6px;min-width:0}
+.field-composer-tools{justify-content:space-between;flex-wrap:wrap}
+.field-tool-group{flex-wrap:wrap}
+.field-icon-btn,.field-send-button{display:inline-flex;align-items:center;justify-content:center;flex:none;gap:7px;min-height:44px;border-radius:11px;font:inherit;cursor:pointer}
+.field-icon-btn{width:44px;border:1px solid var(--lg-line);background:var(--lg-subtle);color:var(--lg-green-dark);padding:0}
+.field-icon-btn[aria-expanded=true]{background:var(--lg-green-soft);border-color:var(--lg-green)}
+.field-icon-btn.is-listening{background:var(--lg-danger-soft);color:var(--lg-danger);border-color:var(--lg-danger)}
+.field-send-button{background:var(--lg-green);color:var(--lg-on-green,white);border:0;padding:0 14px;font-size:13px;font-weight:700}
+.field-icon-btn:disabled,.field-send-button:disabled,.field-voice-language button:disabled{opacity:.5;cursor:not-allowed}
+.field-icon-btn:focus-visible,.field-send-button:focus-visible,.field-voice-language button:focus-visible{outline:2px solid var(--lg-green);outline-offset:2px}
+.field-chat .field-voice-language{display:flex;gap:2px;align-items:center;padding:3px;border-radius:11px;min-width:0}
+.field-voice-language button{color:var(--lg-muted);background:transparent;border:0;border-radius:7px;font:inherit;min-height:37px;padding:0 7px;font-weight:700;cursor:pointer}
+.field-voice-language button[aria-pressed=true]{color:var(--lg-green-dark);background:var(--lg-green-soft)}
+.field-attachment-panel{display:grid;gap:10px;padding:12px;margin-bottom:10px;border:1px solid var(--lg-line);border-radius:14px;background:var(--lg-subtle);min-width:0}
+.field-attachment-title,.field-attachment-title strong,.field-attachment-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.field-attachment-title{justify-content:space-between}
+.field-file-name{font-size:12px;color:var(--lg-muted);overflow-wrap:anywhere}
+.field-consent{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.field-consent input{flex:none;margin-top:3px;accent-color:var(--lg-green)}
+.field-chat .field-voice-privacy{font-size:11px;line-height:1.5;margin-top:8px;overflow-wrap:anywhere}
+@media (width<=480px){
+.field-chat .field-ai-status{margin:10px 10px 0}
+.field-chat .lg-chat{padding:11px;max-height:40svh;min-height:180px!important}
+.field-chat .lg-msg{max-width:94%}
+.field-chat .lg-pill-row{padding:0 10px}
+.field-chat .field-voice-panel{padding:10px}
+.field-composer{padding:7px}
+.field-composer-input{font-size:16px}
+.field-send-button span{display:none}
+.field-send-button{width:44px;padding:0}
+.field-voice-language button{padding-inline:5px;font-size:11px}
+.field-composer-tools{gap:4px}
+.field-tool-group{gap:4px}
+}

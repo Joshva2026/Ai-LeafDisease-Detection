@@ -416,7 +416,7 @@ def chat():
         sections = select_sections(getattr(g,'leafguard_username',None),user_msg,class_id,lang,call_nvidia_ai_service) if data.get('use_ai') is True else None
         reply = render_selected(row,class_id,lang,sections) if sections else grounded_reply(row,user_msg,lang,class_id)
         return jsonify(success=True, provider="nvidia_ai" if sections else "offline_knowledge_base", reply=reply, response=reply,
-                       provider_role="evidence_selection_only" if sections else "local_retrieval", advisory_profile="leafguard-advisory-v2.0",
+                       provider_role="validated_evidence_extract" if sections else "local_retrieval", advisory_profile="leafguard-advisory-v2.1",
                        context_source=matched, resolved_disease=class_id, **source_fields(row,lang,class_id))
     if matched in {"ambiguous", "insufficient"}:
         reply = ("Please name one crop and one disease; the local evidence cannot confirm this combination." if not is_ta else
@@ -443,7 +443,7 @@ def chat():
             sections = select_sections(getattr(g,'leafguard_username',None),user_msg,class_id,lang,call_nvidia_ai_service) if data.get('use_ai') is True else None
             reply = render_selected(row,class_id,lang,sections) if sections else grounded_reply(row,user_msg,lang,class_id)
             return jsonify(success=True, provider="nvidia_ai" if sections else "offline_knowledge_base", reply=reply, response=reply,
-                           provider_role="evidence_selection_only" if sections else "local_retrieval", advisory_profile="leafguard-advisory-v2.0",
+                           provider_role="validated_evidence_extract" if sections else "local_retrieval", advisory_profile="leafguard-advisory-v2.1",
                            context_source=context_source, resolved_disease=class_id, **source_fields(row,lang,class_id))
     # Get disease info for the resolved disease
     disease_info = DISEASE_DATA.get(resolved_disease, {}) if resolved_disease else {}

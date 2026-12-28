@@ -194,11 +194,15 @@ describe("Voice controls",()=>{
   it("requires explicit model download consent before file transcription",async()=>{
     const {VoicePanel}=await import("../src/lg/voice/VoicePanel.jsx");
     render(<VoicePanel lang="en" onTranscript={vi.fn()}/>);
-    const input=screen.getByLabelText("Choose audio, then transcribe");
+    expect(screen.queryByLabelText("Choose audio file")).toBeNull();
+    fireEvent.click(screen.getByRole("button",{name:"Attach audio"}));
+    const input=screen.getByLabelText("Choose audio file");
     fireEvent.change(input,{target:{files:[new File(["wav"],"clip.wav",{type:"audio/wav"})]}});
-    const transcribe=screen.getByRole("button",{name:"Choose audio, then transcribe"});
+    const transcribe=screen.getByRole("button",{name:"Transcribe audio"});
     expect(transcribe.disabled).toBe(true);
     fireEvent.click(screen.getByRole("checkbox"));
     expect(transcribe.disabled).toBe(false);
+    fireEvent.click(screen.getByRole("button",{name:"Close attachment"}));
+    expect(screen.queryByRole("button",{name:"Transcribe audio"})).toBeNull();
   });
 });
