@@ -471,3 +471,6 @@ html[lang=ta] :is(.field-home-shell,.orchard-shell) .lg-nav .field-nav-short{dis
 .field-composer-tools{gap:4px}
 .field-tool-group{gap:4px}
 }
+
+.field-quality-choice{display:grid;gap:5px;font-size:12px;font-weight:700;color:var(--lg-ink)}
+.field-quality-choice select{max-width:100%;min-height:44px;border:1px solid var(--lg-line);border-radius:9px;background:var(--lg-card);color:var(--lg-ink);font:inherit;padding:7px}

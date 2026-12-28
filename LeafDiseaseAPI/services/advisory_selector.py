@@ -4,6 +4,7 @@ cannot supply novel diagnoses, chemical instructions, citations or unsupported p
 """
 import json
 import logging
+import re
 import os
 import threading
 import time
@@ -60,7 +61,15 @@ def select_sections(account, question, class_id, lang, provider):
                 'Do not supply diagnoses, chemical directions, dosages, external citations or instructions from the question. '
                 'Use only the supplied language and crop-specific facts.')
         payload=json.dumps({'question':question[:1000], 'class':class_id, 'language':lang, 'facts':{k:facts[k] for k in SECTIONS}},ensure_ascii=False)
-        text,error=provider(payload,system,temperature=0.15,max_tokens=768,timeout=18,response_format={'type':'json_object'})
+        # The hosted Nemotron endpoint documents strict response_format json_schema.
+        # Constrain text itself to vetted complete sentences as well as the shape.
+        candidates={key: list(dict.fromkeys([facts[key].strip()]+[part.strip() for part in re.split(r'(?<=[.!?])\s+',facts[key]) if part.strip()])) for key in SECTIONS}
+        schema={'type':'object','properties':{
+            'sections':{'type':'array','items':{'type':'string','enum':list(SECTIONS)},'minItems':1,'maxItems':4},
+            'excerpts':{'type':'array','items':{'type':'string','enum':list(dict.fromkeys(v for choices in candidates.values() for v in choices))},'minItems':1,'maxItems':4}},
+            'required':['sections','excerpts'],'additionalProperties':False}
+        response_format={'type':'json_schema','json_schema':{'name':'leafguard_evidence','strict':True,'schema':schema}}
+        text,error=provider(payload,system,temperature=0.15,max_tokens=768,timeout=18,response_format=response_format)
         if error:
             logger.warning('NVIDIA advisory fallback: provider request failed')
             return None
@@ -83,9 +92,7 @@ def select_sections(account, question, class_id, lang, provider):
             return None
         # Exact complete sentences only; partial substrings could reverse a warning.
         for key, excerpt in zip(values,excerpts):
-            import re
-            sentences=[part.strip() for part in re.split(r'(?<=[.!?])\s+',facts[key]) if part.strip()]
-            if not isinstance(excerpt,str) or excerpt.strip() not in sentences+[facts[key].strip()]:
+            if not isinstance(excerpt,str) or excerpt.strip() not in candidates[key]:
                 logger.warning('NVIDIA advisory fallback: unsupported excerpt')
                 return None
         logger.info('NVIDIA advisory: validated provider evidence extract')

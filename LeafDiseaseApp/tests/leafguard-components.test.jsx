@@ -202,6 +202,15 @@ describe("Voice controls",()=>{
     expect(transcribe.disabled).toBe(true);
     fireEvent.click(screen.getByRole("checkbox"));
     expect(transcribe.disabled).toBe(false);
+    fireEvent.click(screen.getByRole("button",{name:"தமிழ்"}));
+    expect(transcribe.disabled).toBe(true);
+    fireEvent.click(screen.getByRole("checkbox"));
+    expect(transcribe.disabled).toBe(false);
+    fireEvent.change(screen.getByLabelText("Tamil transcription quality"),{target:{value:"enhanced"}});
+    expect(transcribe.disabled).toBe(true);
+    expect(screen.getByText(/enhanced Tamil speech model/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("checkbox"));
+    expect(transcribe.disabled).toBe(false);
     fireEvent.click(screen.getByRole("button",{name:"Close attachment"}));
     expect(screen.queryByRole("button",{name:"Transcribe audio"})).toBeNull();
   });

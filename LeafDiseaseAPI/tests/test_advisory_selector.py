@@ -17,7 +17,14 @@ def settings(monkeypatch):
 def test_only_authenticated_prototype_can_use_provider(settings):
     assert provider_order()==()
     called=[]
-    def mock(*args,**kwargs): called.append(args); return valid_answer()
+    def mock(*args,**kwargs):
+        called.append(args)
+        fmt=kwargs['response_format']
+        assert fmt['type']=='json_schema' and fmt['json_schema']['strict'] is True
+        props=fmt['json_schema']['schema']['properties']
+        assert 'symptoms' in props['sections']['items']['enum']
+        assert BY_CLASS['Tomato___Early_blight']['en']['symptoms'] in props['excerpts']['items']['enum']
+        return valid_answer()
     assert a.select_sections('public-user','q','Tomato___Early_blight','en',mock) is None
     assert not called
     assert a.select_sections('owner-test','q','Tomato___Early_blight','en',mock)['sections']==['symptoms']
