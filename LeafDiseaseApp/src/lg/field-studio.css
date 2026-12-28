@@ -526,3 +526,49 @@ html[lang=ta] :is(.field-home-shell,.orchard-shell) .lg-nav .field-nav-short{dis
  .field-chat-standard .field-tool-group{gap:5px}
  .field-chat-standard .field-composer-tools{gap:8px}
 }
+
+/* Chat workspace: header, scrolling conversation and composer are flex siblings.
+   No floating overlay or document scrolling while typing/reading long replies. */
+.lg-shell.field-chat-shell{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+.lg-shell.field-chat-shell .lg-header{position:static;flex:none;z-index:50}
+.lg-shell.field-chat-shell .lg-main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:12px clamp(12px,3vw,32px) 0}
+.lg-shell.field-chat-shell .lg-main>div{flex:1;display:flex;min-height:0;min-width:0}
+.lg-shell.field-chat-shell .lg-footer{display:none}
+.lg-shell.field-chat-shell .lg-bottom-nav{position:static;flex:none;inset:auto;box-shadow:none}
+.field-chat-shell .field-chat-standard{flex:1;display:flex;flex-direction:column;min-height:0;min-width:0;width:100%;max-width:860px;overflow:hidden}
+.field-chat-shell .field-chat-heading{flex:none;padding:4px 0 9px;border-bottom:1px solid var(--lg-line)}
+.field-chat-shell .field-chat-heading .lg-h1{font-size:clamp(21px,3vw,27px);line-height:1.2;margin:0}
+.field-chat-shell .field-chat-heading .lg-sub{display:none}
+.field-chat-shell .field-chat-standard .field-chat-box{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.field-chat-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-x:hidden;padding-inline:4px 10px}
+.field-chat-scroll:focus-visible{outline:2px solid var(--lg-green);outline-offset:-2px}
+.field-chat-shell .field-chat-context{padding:10px 0;gap:8px}
+.field-chat-shell .field-chat-scan{flex-wrap:nowrap;gap:8px}
+.field-chat-shell .field-chat-scan>div{flex:1 1 auto}
+.field-chat-shell .field-chat-scan p{font-size:12px}
+.field-chat-shell .field-report-action{min-height:44px;flex:none;font-size:12px}
+.field-chat-shell .field-chat-standard .lg-chat{min-height:0!important;max-height:none!important;overflow:visible!important;display:flex;flex-direction:column;align-items:stretch;gap:16px;padding:12px 0!important}
+.field-chat-shell .lg-msg-user{align-self:flex-end}
+.field-chat-shell .lg-msg-bot{align-self:flex-start}
+.field-chat-dock{flex:none;position:static;min-width:0;background:var(--lg-bg);border-top:1px solid var(--lg-line);padding:6px 0}
+.field-chat-shell .field-chat-standard .field-voice-panel{margin:0;padding:0;border:0;background:transparent}
+.field-chat-shell .field-composer{border-radius:18px;padding:7px;gap:4px}
+.field-chat-shell .field-chat-standard .field-composer-input{min-height:42px;max-height:90px;resize:none}
+.field-chat-shell .field-voice-privacy{font-size:10px;line-height:1.3;margin:4px 0 0}
+.field-chat-shell .field-attachment-panel{max-height:min(40dvh,300px);overflow-y:auto}
+.field-chat-shell .field-provider-consent{margin:0 0 6px;font-size:11px;line-height:1.3}
+.field-demo-access{display:grid;gap:5px;margin:8px 0;font-size:13px}
+.field-demo-access>div{display:flex;gap:6px}
+.field-demo-access input{min-width:0;flex:1}
+@media (width<=1099px){
+.lg-shell.field-chat-shell .lg-main{margin:0;width:100%;padding:8px 13px 0}
+.field-chat-scroll{scrollbar-gutter:auto;padding-inline:0 4px}
+.field-chat-shell .field-chat-heading .lg-h1{font-size:21px}
+.field-chat-shell .field-voice-privacy{white-space:normal}
+.field-chat-shell .field-voice-language button{min-height:35px}
+.field-chat-shell .field-report-action{padding-inline:8px}
+}
+@media (height<=480px){
+.field-chat-shell .field-chat-heading{display:none}
+.field-chat-shell .field-chat-dock{padding-block:3px}
+}

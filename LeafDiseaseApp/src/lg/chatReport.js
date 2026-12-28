@@ -4,7 +4,7 @@ import { parseClass } from "../utils/classNames.js";
 import { t } from "./i18n.js";
 
 export const replyLanguage = (question, preference) =>
-  /[\u0B80-\u0BFF]/u.test(question || "") ? "ta" : preference === "ta" ? "ta" : "en";
+  /\b(?:in|reply in|answer in)\s+english\b/i.test(question || "") ? "en" : /[\u0B80-\u0BFF]/u.test(question || "") || /\b(?:in|reply in|answer in)\s+tamil\b/i.test(question || "") ? "ta" : preference === "ta" ? "ta" : "en";
 
 export const requestsScanReport = (question) => (
   /\b(?:report|analysis|details)\b/i.test(question || "") && /\b(?:my|last|latest|this|scan|scanned|result)\b/i.test(question || "")

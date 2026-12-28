@@ -52,7 +52,7 @@ export default function AppShell({ children }) {
   };
 
   return (
-    <div className={location.pathname === "/login" && !user ? "lg-shell orchard-shell" : location.pathname === "/" ? "lg-shell field-home-shell" : "lg-shell field-workspace-shell"}>
+    <div className={location.pathname === "/login" && !user ? "lg-shell orchard-shell" : location.pathname === "/" ? "lg-shell field-home-shell" : location.pathname === "/chat" ? "lg-shell field-workspace-shell field-chat-shell" : "lg-shell field-workspace-shell"}>
       <a href="#main-content" className="lg-skip" onClick={(e) => { e.preventDefault(); document.getElementById("main-content")?.focus(); }}>{t(lang, "skip_main")}</a>
       <div className="lg-bg" aria-hidden="true" />
       <header className="lg-header">

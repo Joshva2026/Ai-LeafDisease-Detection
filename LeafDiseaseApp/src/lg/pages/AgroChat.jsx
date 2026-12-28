@@ -21,6 +21,10 @@ export default function AgroChat() {
 function ChatWorkspace({lang,user,historyUser}) {
   const copy = chatCopy(lang);
   const [statusRecord, setStatusRecord] = useState(null);
+  const [demoDraft,setDemoDraft]=useState("");
+  const [demoCode,setDemoCode]=useState("");
+  const [demoMessage,setDemoMessage]=useState("");
+  const demoHeaders=code=>code?{"X-LeafGuard-Demo-Code":code}:undefined;
   const eligibility = user && statusRecord?.username === user.username ? statusRecord.data : null;
   const [aiConsentAccount, setAiConsentAccount] = useState(null);
   const useAi = Boolean(user && aiConsentAccount === user.username);
@@ -28,7 +32,8 @@ function ChatWorkspace({lang,user,historyUser}) {
   const latest = getScans(historyUser)[0];
   const scan = isReportable(latest) ? latest : null;
   const useScan = Boolean(scan && reportRequestPayload(scan,lang) && scanContextId && scanContextId === scan.id);
-  const refresh = () => user && api.get("/api/ai/status",{timeout:8000}).then(({data})=>setStatusRecord({username:user.username,data})).catch(()=>setStatusRecord({username:user.username,data:null}));
+  const refresh = (code=demoCode) => user && api.get("/api/ai/status",{timeout:8000,...(code?{headers:demoHeaders(code)}:{})}).then(({data})=>{setStatusRecord({username:user.username,data});return data;}).catch(()=>{setStatusRecord({username:user.username,data:null});return null;});
+  const unlockDemo=async()=>{const code=demoDraft.trim();if(!code||busy)return;setAiConsentAccount(null);const data=await refresh(code);if(data?.eligible){setDemoCode(code);setDemoDraft("");setDemoMessage(lang==="ta"?"AI டெமோ தயார்":"AI demo ready");}else{setDemoCode("");setDemoMessage(lang==="ta"?"டெமோ குறியீட்டை சரிபார்க்கவும்":"Demo code not accepted");}};
   useEffect(()=>{let active=true;if(!user)return undefined;api.get("/api/ai/status",{timeout:8000}).then(({data})=>{if(active)setStatusRecord({username:user.username,data})}).catch(()=>{if(active)setStatusRecord({username:user.username,data:null})});return()=>{active=false};},[user]);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
@@ -36,6 +41,8 @@ function ChatWorkspace({lang,user,historyUser}) {
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const request = useRef(null);
+  const scrollRef=useRef(null);
+  useEffect(()=>{if(!messages.length)return;const el=scrollRef.current;if(el)el.scrollTop=el.scrollHeight;},[messages,busy]);
   useEffect(()=>()=>request.current?.abort(),[]);
 
   const send = async (text, preferredLang) => {
@@ -78,8 +85,8 @@ function ChatWorkspace({lang,user,historyUser}) {
         if (user) {
           try {
             const history = messages.filter(m=>m.contextual!==false && typeof m.text==="string").slice(-8).map(m=>({role:m.from==="user"?"user":"assistant",content:m.text.slice(0,500)}));
-            const { data } = await api.post("/api/chat", { question, lang:answerLang, history, disease:useScan&&scan?scan.disease:"", use_ai:useAi&&eligibility?.eligible===true&&(eligibility?.remaining??0)>0 }, {signal:abort.signal, timeout:25000});
-            if (!abort.signal.aborted) refresh();
+            const { data } = await api.post("/api/chat", { question, lang:answerLang, history, disease:useScan&&scan?scan.disease:"", use_ai:useAi&&eligibility?.eligible===true&&(eligibility?.remaining??0)>0 }, {signal:abort.signal, timeout:25000,...(demoCode&&useAi?{headers:demoHeaders(demoCode)}:{})});
+            if (!abort.signal.aborted) refresh(demoCode);
             if(data?.success&&typeof data.reply === "string"&&data.reply.trim()) {
               reply = data.reply;
               evidence = data;
@@ -111,6 +118,7 @@ function ChatWorkspace({lang,user,historyUser}) {
         <p className="lg-sub">{t(lang,"chat_intro")}</p>
       </header>
       <section className="field-chat-box" aria-label={t(lang,"chat_title")}>
+        <div className="field-chat-scroll" ref={scrollRef} tabIndex={0} aria-label={lang==="ta"?"உரையாடலை உருட்டு":"Scroll conversation"}>
         <div className="field-chat-context">
           <div className="field-chat-scan">
             <div>
@@ -124,9 +132,9 @@ function ChatWorkspace({lang,user,historyUser}) {
           <details className="field-ai-details">
             <summary>{copy.consentStatus} <span>{aiStatus}</span></summary>
             <p className="lg-muted">{t(lang,"ai_status_note")}</p>
-            {user&&<button type="button" className="lg-chip-btn" onClick={refresh} disabled={busy}>{t(lang,"ai_status_refresh")}</button>}
+            {user&&<><div className="field-demo-access"><label htmlFor="leaf-demo-code">{lang==="ta"?"AI டெமோ குறியீடு":"AI demo code"}</label><div><input className="lg-input" id="leaf-demo-code" type="password" autoComplete="off" maxLength={128} value={demoDraft} onChange={e=>setDemoDraft(e.target.value)} placeholder={lang==="ta"?"குறியீட்டை உள்ளிடு":"Enter demo code"}/><button className="lg-chip-btn" type="button" disabled={busy||!demoDraft.trim()} onClick={unlockDemo}>{lang==="ta"?"இயக்கு":"Unlock AI"}</button></div>{demoMessage&&<span role="status">{demoMessage}</span>}</div><button type="button" className="lg-chip-btn" onClick={()=>refresh()} disabled={busy}>{t(lang,"ai_status_refresh")}</button></>}
           </details>
-          {eligibility?.eligible && <label className="field-chat-consent field-provider-consent"><input type="checkbox" checked={useAi} onChange={e=>setAiConsentAccount(e.target.checked?user.username:null)} disabled={busy||!eligibility.remaining}/><span>{copy.providerConsent}</span></label>}
+
         </div>
         <div className="lg-chat" role="log" aria-label={t(lang, "chat_message_log")} aria-live="polite">
           {messages.length===0 && <div className="field-chat-welcome"><span className="lg-row"><Leaf size={20}/>{t(lang,"chat_assistant")}</span><p>{t(lang,"chat_intro")}</p><p className="lg-muted">{copy.replyLanguage}</p><div className="lg-pill-row">{[["chat_suggest_1","Tomato early blight"],["chat_suggest_2","Apple scab symptoms"]].map(([key,query])=><button key={key} className="lg-chip-btn" disabled={busy} onClick={()=>send(query,lang)} type="button">{t(lang,key)}</button>)}</div></div>}
@@ -144,7 +152,11 @@ function ChatWorkspace({lang,user,historyUser}) {
           })}
           {busy&&<div className="lg-msg lg-msg-bot lg-muted" role="status">{t(lang,"chat_busy")}</div>}
         </div>
+        </div>
+        <div className="field-chat-dock">
+        {eligibility?.eligible && <label className="field-chat-consent field-provider-consent"><input type="checkbox" checked={useAi} onChange={e=>setAiConsentAccount(e.target.checked?user.username:null)} disabled={busy||!eligibility.remaining}/><span>{copy.providerConsent} · {eligibility.remaining ?? 0}</span></label>}
         <VoicePanel lang={lang} disabled={busy} value={input} onChange={value=>{setInput(value);if(!value.trim())setSpeechLang(null);}} onSend={mode=>send(undefined,speechLang??mode)} onTranscript={(value,mode)=>{setInput(value.slice(0,1500));setSpeechLang(mode);}}/>
+        </div>
       </section>
     </div>
   );

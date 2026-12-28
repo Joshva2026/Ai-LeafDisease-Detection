@@ -9,6 +9,7 @@ export default [
     ],
     "aliases": [
       "early blight",
+      "early bright",
       "முன்பருவ இலைக்கருகல்",
       "முன்பருவ இலை கருகல்"
     ],

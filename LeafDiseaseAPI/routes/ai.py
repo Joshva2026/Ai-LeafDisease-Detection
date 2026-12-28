@@ -387,7 +387,7 @@ def _partial_translation(english_report):
 
 @ai_bp.route("/api/ai/status", methods=["GET"])
 def ai_status():
-    return jsonify(success=True, **prototype_status(getattr(g,'leafguard_username',None)))
+    return jsonify(success=True, **prototype_status(getattr(g,'leafguard_username',None), request.headers.get('X-LeafGuard-Demo-Code')))
 
 
 @ai_bp.route("/api/chat", methods=["POST"])
@@ -413,7 +413,7 @@ def chat():
     evidence_scan = scan_disease_context if not explicit or REGISTRY.canonical(explicit) == REGISTRY.canonical(scan_disease_context) else ""
     row, class_id, matched = retrieve(user_msg, evidence_scan)
     if row:
-        sections = select_sections(getattr(g,'leafguard_username',None),user_msg,class_id,lang,call_nvidia_ai_service) if data.get('use_ai') is True else None
+        sections = select_sections(getattr(g,'leafguard_username',None),user_msg,class_id,lang,call_nvidia_ai_service,demo_code=request.headers.get('X-LeafGuard-Demo-Code')) if data.get('use_ai') is True else None
         reply = render_selected(row,class_id,lang,sections) if sections else grounded_reply(row,user_msg,lang,class_id)
         return jsonify(success=True, provider="nvidia_ai" if sections else "offline_knowledge_base", reply=reply, response=reply,
                        provider_role="validated_evidence_extract" if sections else "local_retrieval", advisory_profile="leafguard-advisory-v2.1",
@@ -440,7 +440,7 @@ def chat():
     if resolved_disease in BY_CLASS and context_source in {"history", "scan"}:
         row, class_id, matched = retrieve(user_msg, resolved_disease)
         if row:
-            sections = select_sections(getattr(g,'leafguard_username',None),user_msg,class_id,lang,call_nvidia_ai_service) if data.get('use_ai') is True else None
+            sections = select_sections(getattr(g,'leafguard_username',None),user_msg,class_id,lang,call_nvidia_ai_service,demo_code=request.headers.get('X-LeafGuard-Demo-Code')) if data.get('use_ai') is True else None
             reply = render_selected(row,class_id,lang,sections) if sections else grounded_reply(row,user_msg,lang,class_id)
             return jsonify(success=True, provider="nvidia_ai" if sections else "offline_knowledge_base", reply=reply, response=reply,
                            provider_role="validated_evidence_extract" if sections else "local_retrieval", advisory_profile="leafguard-advisory-v2.1",

@@ -6,6 +6,10 @@ from services.provider_gateway import ProviderGateway, provider_order
 
 @pytest.mark.parametrize('question,scan,expected,source', [
  ('Tomato early blight symptoms','','Tomato___Early_blight','question'),
+ ('Tomato early bright symptoms','','Tomato___Early_blight','question'),
+ ('Potato early bright symptoms','','Potato___Early_blight','question'),
+ ('early bright','','','ambiguous'),
+ ('apple early bright','','','insufficient'),
  ('உருளைக்கிழங்கு முன்பருவ இலைக்கருகல் அறிகுறி','','Potato___Early_blight','question'),
  ('தக்காளி பின்பருவ அழுகல் நோய்','','Tomato___Late_blight','question'),
  ('tomato mosaic virus symptoms','Potato___Late_blight','Tomato___Tomato_mosaic_virus','question'),

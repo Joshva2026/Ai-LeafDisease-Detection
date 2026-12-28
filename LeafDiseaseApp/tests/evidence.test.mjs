@@ -37,6 +37,7 @@ test("Tamil language detection and report intent remain independent of interface
   assert.equal(replyLanguage("தக்காளி இலை","en"),"ta");
   assert.equal(replyLanguage("tomato leaf","ta"),"ta");
   assert.equal(replyLanguage("tomato leaf","en"),"en");
+  assert.equal(replyLanguage("Tomato early bright details in Tamil","en"),"ta");
   assert.equal(requestsScanReport("எனது சமீபத்திய இலை ஸ்கேனின் முழு அறிக்கை"),true);
   assert.equal(requestsScanReport("Create a full report from my latest scan"),true);
   assert.equal(requestsScanReport("What are tomato early blight symptoms?"),false);

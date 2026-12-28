@@ -9,7 +9,9 @@ import time
 
 
 def external_enabled():
-    if os.getenv('LEAFGUARD_AI_FREE_ONLY','').lower()=='true':
+    # A configured shared demo never unlocks the unrestricted legacy gateway,
+    # even if its free-only deployment flag is accidentally changed.
+    if os.getenv('LEAFGUARD_AI_DEMO_CODE') or os.getenv('LEAFGUARD_AI_FREE_ONLY','').lower()=='true':
         return False
     return os.getenv('LEAFGUARD_AI_ENABLED', 'false').strip().lower() in {'1','true','yes'} and os.getenv('LEAFGUARD_AI_PROVIDER','auto').strip().lower() in {'auto','nvidia','gemini'}
 
